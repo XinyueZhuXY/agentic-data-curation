@@ -1,0 +1,80 @@
+{
+ "run_id": "RUN_ID",
+ "bench": "aloha",
+ "task": "insertion",
+ "arch": "act_official",
+ "python": "$SIM_PYTHON",
+ "policy_python": "$POLICY_PYTHON",
+ "code": "$RUN_ROOT/code",
+ "task_meta": {
+  "train_file": "act",
+  "train_episodes": 50,
+  "stock_steps": 2000,
+  "steps_per_epoch": 1,
+  "collect_workers": 6,
+  "check_workers": 6,
+  "eval_workers": 5,
+  "submit_workers": 5,
+  "auto_eval_workers": 5,
+  "train_cpus": 4,
+  "train_slots": "half",
+  "policy_eval_gpu": "half",
+  "code_gpu": "one",
+  "prepare_workers": 1,
+  "demo_videos": true,
+  "prepare": [
+   "{py} -m benchmarks.aloha.render_demos {d}/demo.hdf5 {d}/act"
+  ],
+  "policy_fragment": "act_official",
+  "stills": {
+   "cameras": "top:640x480",
+   "third": "angle:640x480",
+   "assets": ""
+  },
+  "probe_frac": 0.25,
+  "visibility": {
+   "setting": "aloha_insertion_act",
+   "backend": "aloha",
+   "cameras": "top:640x480",
+   "python": "$ANALYSIS_PYTHON"
+  }
+ },
+ "caps": {
+  "collect_flags": [
+   "check",
+   "perturb"
+  ],
+  "eval_flags": [
+   "n-action-steps"
+  ],
+  "eval_records": "rollouts"
+ },
+ "gpus": [],
+ "heldout_n": 200,
+ "success_field": null,
+ "eval_python": "",
+ "renderer_jobs": false,
+ "env_source": "",
+ "check_script": "",
+ "failure_analysis_python": "",
+ "disabled": [],
+ "seeds": {
+  "heldout": 2000000,
+  "dev": 1000000,
+  "check": 4000000,
+  "precheck": 4500000,
+  "demo_block": 50000,
+  "demo_span": 1000000,
+  "demo0": 32000000
+ },
+ "recipe_locked": true,
+ "fixed_data": null,
+ "env_extra": "",
+ "max_train_demos": 1000,
+ "budget": {
+  "demos_total": 10000,
+  "steps_total": 80000,
+  "submissions_total": 3,
+  "steps_per_training": 2000
+ }
+}

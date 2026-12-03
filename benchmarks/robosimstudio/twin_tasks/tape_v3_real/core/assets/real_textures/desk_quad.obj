@@ -1,0 +1,11 @@
+# realcell: desk surface left of the mat (table frame), textured from the zed_left home frames
+v -0.300 1.000 -0.012
+v -0.300 0.110 -0.012
+v 0.857 0.110 -0.012
+v 0.857 1.000 -0.012
+vt 0.000000 0.000000
+vt 1.000000 0.000000
+vt 1.000000 1.000000
+vt 0.000000 1.000000
+f 1/1 2/2 3/3
+f 1/1 3/3 4/4

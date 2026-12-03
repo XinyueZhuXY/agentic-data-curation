@@ -1,0 +1,1202 @@
+{
+ "summary": {
+  "checkpoints_gb": 56.6,
+  "demos_core_gb": 36.1,
+  "demos_optional_images_gb": 909.0,
+  "total_core_gb": 92.7,
+  "total_with_images_gb": 1001.7
+ },
+ "items": [
+  {
+   "id": "robomimic_square_bcrnn/checkpoints/benchmark_data",
+   "repo": "model",
+   "path_in_repo": "robomimic_square_bcrnn/benchmark_data",
+   "files": [
+    "model_epoch_2000.pth"
+   ],
+   "bytes": 7985910,
+   "sha256": "47bd8a2cd48df36013bca10242d62e516970049bdd45bff217079a6c51045a98",
+   "optional": false
+  },
+  {
+   "id": "robomimic_square_bcrnn/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "robomimic_square_bcrnn/initial_code",
+   "files": [
+    "model_epoch_2000.pth"
+   ],
+   "bytes": 7985914,
+   "sha256": "c08407b4543bb5e07f8791fc408c13de2cbc047fb1324f65f9050d074aef9037",
+   "optional": false
+  },
+  {
+   "id": "robomimic_square_bcrnn/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "robomimic_square_bcrnn/final_code",
+   "files": [
+    "model_epoch_4000.pth"
+   ],
+   "bytes": 7985965,
+   "sha256": "40b0dc8244253fb1b03742fcf98167f57c541ff9a48f94f875c4983e863cd27f",
+   "optional": false
+  },
+  {
+   "id": "mimicgen_three_piece_assembly_bctransformer/checkpoints/benchmark_data",
+   "repo": "model",
+   "path_in_repo": "mimicgen_three_piece_assembly_bctransformer/benchmark_data",
+   "files": [
+    "model_epoch_2000.pth"
+   ],
+   "bytes": 75954783,
+   "sha256": "8e9cdc7cd49293f084463682a32f82d36ceabdc9a1d6b3627d916bdbc86ab947",
+   "optional": false
+  },
+  {
+   "id": "mimicgen_three_piece_assembly_bctransformer/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "mimicgen_three_piece_assembly_bctransformer/initial_code",
+   "files": [
+    "model_epoch_2000.pth"
+   ],
+   "bytes": 75954779,
+   "sha256": "d46f470b53b056efc1c116712162983d6229e7dfdab70b868ebb38d1207b23bd",
+   "optional": false
+  },
+  {
+   "id": "mimicgen_three_piece_assembly_bctransformer/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "mimicgen_three_piece_assembly_bctransformer/final_code",
+   "files": [
+    "model_epoch_10000.pth"
+   ],
+   "bytes": 75954729,
+   "sha256": "a68db0933504660f4f92efab7f565bdf71d4aa77a30af02707e7877f5f8a6c60",
+   "optional": false
+  },
+  {
+   "id": "robotwin_pick_dual_bottles_dp/checkpoints/benchmark_data",
+   "repo": "model",
+   "path_in_repo": "robotwin_pick_dual_bottles_dp/benchmark_data",
+   "files": [
+    "600.ckpt",
+    "config.yaml"
+   ],
+   "bytes": 1549144332,
+   "sha256": "50722c25ac7739a5a9249a71a23d95433427d7a13333b0fba49b0545485ce650",
+   "optional": false
+  },
+  {
+   "id": "robotwin_pick_dual_bottles_dp/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "robotwin_pick_dual_bottles_dp/initial_code",
+   "files": [
+    "600.ckpt"
+   ],
+   "bytes": 1549140285,
+   "sha256": "08fcde539122fcc8ac319a0067c0d5f577896098cdf3632431bf693fe1258cb9",
+   "optional": false
+  },
+  {
+   "id": "robotwin_pick_dual_bottles_dp/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "robotwin_pick_dual_bottles_dp/final_code",
+   "files": [
+    "600.ckpt"
+   ],
+   "bytes": 1549140319,
+   "sha256": "fde846d5bbc83053c5ecc8c97ee6be4f159473f813f354efac9962f47f56aea9",
+   "optional": false
+  },
+  {
+   "id": "mimicgen_kitchen_dp/checkpoints/benchmark_data",
+   "repo": "model",
+   "path_in_repo": "mimicgen_kitchen_dp/benchmark_data",
+   "files": [
+    "pretrained_model"
+   ],
+   "bytes": 1067249612,
+   "sha256": null,
+   "optional": false
+  },
+  {
+   "id": "mimicgen_kitchen_dp/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "mimicgen_kitchen_dp/initial_code",
+   "files": [
+    "pretrained_model"
+   ],
+   "bytes": 1067249612,
+   "sha256": null,
+   "optional": false
+  },
+  {
+   "id": "mimicgen_kitchen_dp/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "mimicgen_kitchen_dp/final_code",
+   "files": [
+    "pretrained_model"
+   ],
+   "bytes": 1067249612,
+   "sha256": null,
+   "optional": false
+  },
+  {
+   "id": "yamlab_put_pot_on_cooktop_dp/checkpoints/benchmark_data",
+   "repo": "model",
+   "path_in_repo": "yamlab_put_pot_on_cooktop_dp/benchmark_data",
+   "files": [
+    "pretrained_model"
+   ],
+   "bytes": 1083180306,
+   "sha256": null,
+   "optional": false
+  },
+  {
+   "id": "yamlab_put_pot_on_cooktop_dp/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "yamlab_put_pot_on_cooktop_dp/initial_code",
+   "files": [
+    "pretrained_model"
+   ],
+   "bytes": 1083180306,
+   "sha256": null,
+   "optional": false
+  },
+  {
+   "id": "yamlab_put_pot_on_cooktop_dp/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "yamlab_put_pot_on_cooktop_dp/final_code",
+   "files": [
+    "pretrained_model"
+   ],
+   "bytes": 1083180306,
+   "sha256": null,
+   "optional": false
+  },
+  {
+   "id": "aloha_insertion_act/checkpoints/benchmark_data",
+   "repo": "model",
+   "path_in_repo": "aloha_insertion_act/benchmark_data",
+   "files": [
+    "policy_best.ckpt",
+    "dataset_stats.pkl",
+    "config.json"
+   ],
+   "bytes": 336112242,
+   "sha256": "10bc5c84c683338fa58a8311bb644eb56b5fe73dd60e717f346a9c3f1aaa0467",
+   "optional": false
+  },
+  {
+   "id": "aloha_insertion_act/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "aloha_insertion_act/initial_code",
+   "files": [
+    "policy_best.ckpt",
+    "dataset_stats.pkl"
+   ],
+   "bytes": 336112242,
+   "sha256": "aac7694bc320e0a0664e0fe5ce6e1d5abc94b163211e51e09aa37acdd3ec9383",
+   "optional": false
+  },
+  {
+   "id": "aloha_insertion_act/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "aloha_insertion_act/final_code",
+   "files": [
+    "policy_last.ckpt",
+    "dataset_stats.pkl"
+   ],
+   "bytes": 336112242,
+   "sha256": "93af35320a8b91a1b7073af43e59916502008cccf2c4aa2ee72530bf96e26333",
+   "optional": false
+  },
+  {
+   "id": "mimicgen_coffee_act/checkpoints/benchmark_data",
+   "repo": "model",
+   "path_in_repo": "mimicgen_coffee_act/benchmark_data",
+   "files": [
+    "model_epoch_1000.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253252284,
+   "sha256": "c30adf180924e98668d5b15b9a594b8dac75bdac6bb75aa2b30cad085389f97b",
+   "optional": false
+  },
+  {
+   "id": "mimicgen_coffee_act/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "mimicgen_coffee_act/initial_code",
+   "files": [
+    "model_epoch_1000.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253252274,
+   "sha256": "09c9682078a4be4477931aeb7f004fc432ebdfc16cc1267bba4f7e4d45a76e20",
+   "optional": false
+  },
+  {
+   "id": "mimicgen_coffee_act/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "mimicgen_coffee_act/final_code",
+   "files": [
+    "model_epoch_500.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253252210,
+   "sha256": "43d4ae216e349d8965b1b44ecba0c311438d9a7ee36717eb0238653bdac1f788",
+   "optional": false
+  },
+  {
+   "id": "vabar_scissor_hanging_act/checkpoints/benchmark_data",
+   "repo": "model",
+   "path_in_repo": "vabar_scissor_hanging_act/benchmark_data",
+   "files": [
+    "model_epoch_1000.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253326725,
+   "sha256": "3680f74344e65b91ba20d45a13366d1200af7d6bc2a1db2f286b9f6c4bcaf8d0",
+   "optional": false
+  },
+  {
+   "id": "vabar_scissor_hanging_act/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "vabar_scissor_hanging_act/initial_code",
+   "files": [
+    "model_epoch_1000.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253326683,
+   "sha256": "0526e852d3a376cce2b659dbbfcd5594b2850c8aad914b16b0cc38983c7a2797",
+   "optional": false
+  },
+  {
+   "id": "vabar_scissor_hanging_act/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "vabar_scissor_hanging_act/final_code",
+   "files": [
+    "model_epoch_1000.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253326706,
+   "sha256": "639e61d796de71cdfb04e22239f0863bcb41c7278f7209139131bcf064f3e190",
+   "optional": false
+  },
+  {
+   "id": "maniskill_lift_peg_upright_act/checkpoints/benchmark_data",
+   "repo": "model",
+   "path_in_repo": "maniskill_lift_peg_upright_act/benchmark_data",
+   "files": [
+    "model_epoch_1000.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253351577,
+   "sha256": "09c154c2b21d720811f7fa71f18246934ff62b8601582ad9268a50a4a16edbee",
+   "optional": false
+  },
+  {
+   "id": "maniskill_lift_peg_upright_act/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "maniskill_lift_peg_upright_act/initial_code",
+   "files": [
+    "model_epoch_1000.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253351637,
+   "sha256": "b802d1b2bdb9f6ad9b7e569a4c4bc5c7b36f57185505a8bd24f3ddcdc6c1c5d7",
+   "optional": false
+  },
+  {
+   "id": "maniskill_lift_peg_upright_act/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "maniskill_lift_peg_upright_act/final_code",
+   "files": [
+    "model_epoch_800.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253351537,
+   "sha256": "891c12489f89abd770f5d60986d80e5aa2a1d1171ef581098790be2f0857f5b5",
+   "optional": false
+  },
+  {
+   "id": "libero_long_smolvla/checkpoints/benchmark_data",
+   "repo": "model",
+   "path_in_repo": "libero_long_smolvla/benchmark_data",
+   "files": [
+    "pretrained_model"
+   ],
+   "bytes": 906750295,
+   "sha256": null,
+   "optional": false
+  },
+  {
+   "id": "libero_long_smolvla/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "libero_long_smolvla/initial_code",
+   "files": [
+    "pretrained_model"
+   ],
+   "bytes": 906743972,
+   "sha256": null,
+   "optional": false,
+   "staged_files": {
+    "pretrained_model/train_config.json": {
+     "bytes": 6775,
+     "sha256": "344f8994430a3d8611e4d1094c61f694ec4ea9c7a1579d44e8c0d0f7818f8e07"
+    }
+   }
+  },
+  {
+   "id": "libero_long_smolvla/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "libero_long_smolvla/final_code",
+   "files": [
+    "pretrained_model"
+   ],
+   "bytes": 906744044,
+   "sha256": null,
+   "optional": false,
+   "staged_files": {
+    "pretrained_model/train_config.json": {
+     "bytes": 6769,
+     "sha256": "0c9be1171a65a47543c60239a456ace974cd8fe5b7bbc5a909e0cb5439eaf5cb"
+    }
+   }
+  },
+  {
+   "id": "robotwin_5task_pi05/checkpoints/benchmark_data",
+   "repo": "model",
+   "path_in_repo": "robotwin_5task_pi05/benchmark_data",
+   "files": [
+    "params",
+    "assets",
+    "_CHECKPOINT_METADATA",
+    "train_config.json",
+    "heldout_scenes.json",
+    "README.md"
+   ],
+   "bytes": 12440397972,
+   "sha256": null,
+   "optional": false
+  },
+  {
+   "id": "robotwin_5task_pi05/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "robotwin_5task_pi05/initial_code",
+   "files": [
+    "params",
+    "assets",
+    "_CHECKPOINT_METADATA",
+    "train_config.json",
+    "heldout_scenes.json",
+    "README.md"
+   ],
+   "bytes": 12440410219,
+   "sha256": null,
+   "optional": false
+  },
+  {
+   "id": "robotwin_5task_pi05/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "robotwin_5task_pi05/final_code",
+   "files": [
+    "params",
+    "assets",
+    "_CHECKPOINT_METADATA",
+    "train_config.json",
+    "heldout_scenes.json",
+    "README.md"
+   ],
+   "bytes": 12440392773,
+   "sha256": null,
+   "optional": false
+  },
+  {
+   "id": "robosimstudio_insert_plate_act/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "robosimstudio_insert_plate_act/initial_code",
+   "files": [
+    "model_epoch_1000.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253359483,
+   "sha256": "07af84f934e20811c3d1ef47994bf8e069a8b99689372c36050a3ec4dfe02181",
+   "optional": false
+  },
+  {
+   "id": "robosimstudio_insert_plate_act/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "robosimstudio_insert_plate_act/final_code",
+   "files": [
+    "model_epoch_500.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253356581,
+   "sha256": "e99ed362579d26864cf07ad9400065a02b92318d51d93cab36ab93d7aa327f3c",
+   "optional": false
+  },
+  {
+   "id": "robosimstudio_tape_in_drawer_act/checkpoints/initial_code",
+   "repo": "model",
+   "path_in_repo": "robosimstudio_tape_in_drawer_act/initial_code",
+   "files": [
+    "model_epoch_1000.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253359394,
+   "sha256": "8edc77e552ba12758b94c2095fae6c9f01a8eb9112b8bb70eb3be1828bcc79a8",
+   "optional": false
+  },
+  {
+   "id": "robosimstudio_tape_in_drawer_act/checkpoints/final_code",
+   "repo": "model",
+   "path_in_repo": "robosimstudio_tape_in_drawer_act/final_code",
+   "files": [
+    "model_epoch_200.pt",
+    "norm_stats.json"
+   ],
+   "bytes": 253358721,
+   "sha256": "9c170a6be9875608a2fb15524aa89142dcc0936ae551202be237010f8d322050",
+   "optional": false
+  },
+  {
+   "id": "robomimic_square_bcrnn/demos/initial_code/demos.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robomimic_square_bcrnn/initial_code/demos.hdf5",
+   "bytes": 40300000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "robomimic_square_bcrnn/demos/final_code/demos_noise0.10.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robomimic_square_bcrnn/final_code/demos_noise0.10.hdf5",
+   "bytes": 58400000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 299,
+   "used_for_training": "first 200",
+   "collection": "noise 0.1"
+  },
+  {
+   "id": "mimicgen_three_piece_assembly_bctransformer/demos/initial_code/demos.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "mimicgen_three_piece_assembly_bctransformer/initial_code/demos.hdf5",
+   "bytes": 499000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 1000,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "mimicgen_three_piece_assembly_bctransformer/demos/final_code/demos_noise0.05.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "mimicgen_three_piece_assembly_bctransformer/final_code/demos_noise0.05.hdf5",
+   "bytes": 449000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 939,
+   "used_for_training": "first 334",
+   "collection": "noise 0.05"
+  },
+  {
+   "id": "mimicgen_three_piece_assembly_bctransformer/demos/final_code/demos_noise0.10.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "mimicgen_three_piece_assembly_bctransformer/final_code/demos_noise0.10.hdf5",
+   "bytes": 413000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 791,
+   "used_for_training": "first 333",
+   "collection": "noise 0.1"
+  },
+  {
+   "id": "mimicgen_three_piece_assembly_bctransformer/demos/final_code/demos_noise0.15.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "mimicgen_three_piece_assembly_bctransformer/final_code/demos_noise0.15.hdf5",
+   "bytes": 324000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 552,
+   "used_for_training": "first 333",
+   "collection": "noise 0.15"
+  },
+  {
+   "id": "robotwin_pick_dual_bottles_dp/demos/initial_code/robotwin_episodes",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_pick_dual_bottles_dp/initial_code/robotwin_episodes",
+   "bytes": 410000000,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 50,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "robotwin_pick_dual_bottles_dp/demos/final_code/robotwin_episodes_part1",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_pick_dual_bottles_dp/final_code/robotwin_episodes_part1",
+   "bytes": 420000000,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 50,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "robotwin_pick_dual_bottles_dp/demos/final_code/robotwin_episodes_part2",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_pick_dual_bottles_dp/final_code/robotwin_episodes_part2",
+   "bytes": 420000000,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 50,
+   "used_for_training": "all",
+   "collection": "clean (first 50 of a 450-demo collection)"
+  },
+  {
+   "id": "mimicgen_kitchen_dp/demos/initial_code/demos.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "mimicgen_kitchen_dp/initial_code/demos.hdf5",
+   "bytes": 800000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 1000,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "mimicgen_kitchen_dp/demos/initial_code/lerobot",
+   "repo": "dataset",
+   "path_in_repo": "mimicgen_kitchen_dp/initial_code/lerobot",
+   "bytes": 2350000000,
+   "optional": false,
+   "format": "lerobot",
+   "demos": 1000,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "mimicgen_kitchen_dp/demos/final_code/demos_noise0.05.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "mimicgen_kitchen_dp/final_code/demos_noise0.05.hdf5",
+   "bytes": 765000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 982,
+   "used_for_training": "all",
+   "collection": "noise 0.05"
+  },
+  {
+   "id": "mimicgen_kitchen_dp/demos/final_code/lerobot",
+   "repo": "dataset",
+   "path_in_repo": "mimicgen_kitchen_dp/final_code/lerobot",
+   "bytes": 2270000000,
+   "optional": false,
+   "format": "lerobot",
+   "demos": 982,
+   "used_for_training": "all",
+   "collection": "noise 0.05"
+  },
+  {
+   "id": "yamlab_put_pot_on_cooktop_dp/demos/initial_code/demos.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "yamlab_put_pot_on_cooktop_dp/initial_code/demos.hdf5",
+   "bytes": 30000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 100,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "yamlab_put_pot_on_cooktop_dp/demos/initial_code/lerobot",
+   "repo": "dataset",
+   "path_in_repo": "yamlab_put_pot_on_cooktop_dp/initial_code/lerobot",
+   "bytes": 450000000,
+   "optional": false,
+   "format": "lerobot",
+   "demos": 100,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "yamlab_put_pot_on_cooktop_dp/demos/final_code/demos_noise0.01.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "yamlab_put_pot_on_cooktop_dp/final_code/demos_noise0.01.hdf5",
+   "bytes": 86000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 300,
+   "used_for_training": "first 100",
+   "collection": "noise 0.01"
+  },
+  {
+   "id": "yamlab_put_pot_on_cooktop_dp/demos/final_code/lerobot",
+   "repo": "dataset",
+   "path_in_repo": "yamlab_put_pot_on_cooktop_dp/final_code/lerobot",
+   "bytes": 280000000,
+   "optional": false,
+   "format": "lerobot",
+   "demos": 100,
+   "used_for_training": "all",
+   "collection": "noise 0.01"
+  },
+  {
+   "id": "aloha_insertion_act/demos/initial_code/demos.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "aloha_insertion_act/initial_code/demos.hdf5",
+   "bytes": 20000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 50,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "aloha_insertion_act/demos/initial_code/act_episodes",
+   "repo": "dataset",
+   "path_in_repo": "aloha_insertion_act/initial_code/act_episodes",
+   "bytes": 23040000000,
+   "optional": true,
+   "format": "act_episodes",
+   "demos": 50,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "aloha_insertion_act/demos/final_code/demos_part1.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "aloha_insertion_act/final_code/demos_part1.hdf5",
+   "bytes": 73000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 207,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "aloha_insertion_act/demos/final_code/demos_part2.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "aloha_insertion_act/final_code/demos_part2.hdf5",
+   "bytes": 106000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 300,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "aloha_insertion_act/demos/final_code/act_episodes_part1",
+   "repo": "dataset",
+   "path_in_repo": "aloha_insertion_act/final_code/act_episodes_part1",
+   "bytes": 95410000000,
+   "optional": true,
+   "format": "act_episodes",
+   "demos": 207,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "aloha_insertion_act/demos/final_code/act_episodes_part2",
+   "repo": "dataset",
+   "path_in_repo": "aloha_insertion_act/final_code/act_episodes_part2",
+   "bytes": 138270000000,
+   "optional": true,
+   "format": "act_episodes",
+   "demos": 300,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "mimicgen_coffee_act/demos/initial_code/demos.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "mimicgen_coffee_act/initial_code/demos.hdf5",
+   "bytes": 400000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 1000,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "mimicgen_coffee_act/demos/initial_code/images.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "mimicgen_coffee_act/initial_code/images.hdf5",
+   "bytes": 16980000000,
+   "optional": true,
+   "format": "hdf5",
+   "demos": 1000,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "mimicgen_coffee_act/demos/final_code/demos_noise0.05.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "mimicgen_coffee_act/final_code/demos_noise0.05.hdf5",
+   "bytes": 400000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 992,
+   "used_for_training": "all",
+   "collection": "noise 0.05"
+  },
+  {
+   "id": "mimicgen_coffee_act/demos/final_code/images_noise0.05.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "mimicgen_coffee_act/final_code/images_noise0.05.hdf5",
+   "bytes": 17020000000,
+   "optional": true,
+   "format": "hdf5",
+   "demos": 992,
+   "used_for_training": "all",
+   "collection": "noise 0.05"
+  },
+  {
+   "id": "vabar_scissor_hanging_act/demos/initial_code/demos.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "vabar_scissor_hanging_act/initial_code/demos.hdf5",
+   "bytes": 14159516,
+   "sha256": "d8077b665486effcdef8bb463a2d05043e3a1d45ca94fa5a02b068f5cb7f350e",
+   "optional": false,
+   "format": "hdf5",
+   "demos": 200,
+   "frames": 64009,
+   "used_for_training": "all",
+   "collection": "clean",
+   "staged": true
+  },
+  {
+   "id": "vabar_scissor_hanging_act/demos/initial_code/demos_with_images.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "vabar_scissor_hanging_act/initial_code/demos_with_images.hdf5",
+   "bytes": 22150000000,
+   "optional": true,
+   "format": "hdf5",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "vabar_scissor_hanging_act/demos/final_code/demos_part1.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "vabar_scissor_hanging_act/final_code/demos_part1.hdf5",
+   "bytes": 25000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 400,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "vabar_scissor_hanging_act/demos/final_code/demos_part2.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "vabar_scissor_hanging_act/final_code/demos_part2.hdf5",
+   "bytes": 38000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 600,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "vabar_scissor_hanging_act/demos/final_code/demos_with_images_part1.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "vabar_scissor_hanging_act/final_code/demos_with_images_part1.hdf5",
+   "bytes": 38800000000,
+   "optional": true,
+   "format": "hdf5",
+   "demos": 400,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "vabar_scissor_hanging_act/demos/final_code/demos_with_images_part2.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "vabar_scissor_hanging_act/final_code/demos_with_images_part2.hdf5",
+   "bytes": 60180000000,
+   "optional": true,
+   "format": "hdf5",
+   "demos": 600,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "maniskill_lift_peg_upright_act/demos/initial_code/demos.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "maniskill_lift_peg_upright_act/initial_code/demos.hdf5",
+   "bytes": 2240000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 1000,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "maniskill_lift_peg_upright_act/demos/final_code/demos_push25mm.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "maniskill_lift_peg_upright_act/final_code/demos_push25mm.hdf5",
+   "bytes": 2270000000,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 1000,
+   "used_for_training": "all",
+   "collection": "push: object 25 mm sideways at rotate_align, 50% of episodes"
+  },
+  {
+   "id": "libero_long_smolvla/demos/initial_code/lerobot",
+   "repo": "dataset",
+   "path_in_repo": "libero_long_smolvla/initial_code/lerobot",
+   "bytes": 598203004,
+   "optional": false,
+   "format": "lerobot",
+   "demos": 379,
+   "used_for_training": "all",
+   "collection": "clean",
+   "frames": 99454,
+   "file_count": 9,
+   "tree_sha256": "854e4f90ff6a8843aea780bebd30081b38c4aba4161eac5c7e91f533d3348760",
+   "staged": true
+  },
+  {
+   "id": "libero_long_smolvla/demos/initial_code/demos_with_images.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "libero_long_smolvla/initial_code/demos_with_images.hdf5",
+   "bytes": 20790000000,
+   "optional": true,
+   "format": "hdf5",
+   "demos": 379,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "libero_long_smolvla/demos/final_code/lerobot_v1_part1",
+   "repo": "dataset",
+   "path_in_repo": "libero_long_smolvla/final_code/lerobot_v1_part1",
+   "bytes": 289700592,
+   "optional": false,
+   "format": "lerobot",
+   "demos": 287,
+   "used_for_training": "all",
+   "collection": "clean",
+   "frames": 63674,
+   "file_count": 8,
+   "tree_sha256": "54ee0a29354e7b16c62b2a255b910fcdc8223e52e9a0fdc1d6786734544a1397",
+   "staged": true
+  },
+  {
+   "id": "libero_long_smolvla/demos/final_code/lerobot_v1_part2",
+   "repo": "dataset",
+   "path_in_repo": "libero_long_smolvla/final_code/lerobot_v1_part2",
+   "bytes": 987932460,
+   "optional": false,
+   "format": "lerobot",
+   "demos": 869,
+   "used_for_training": "all",
+   "collection": "clean",
+   "frames": 192570,
+   "file_count": 13,
+   "tree_sha256": "c7296ea3976ebf74fe8152a1c01a42382737caeb65ab0a36e31615283b779b26",
+   "staged": true
+  },
+  {
+   "id": "libero_long_smolvla/demos/final_code/lerobot_v3",
+   "repo": "dataset",
+   "path_in_repo": "libero_long_smolvla/final_code/lerobot_v3",
+   "bytes": 2128679801,
+   "optional": false,
+   "format": "lerobot",
+   "demos": 1494,
+   "used_for_training": "all",
+   "collection": "clean",
+   "frames": 350709,
+   "file_count": 16,
+   "tree_sha256": "24674a0786dd326505b0a89f5c84b0d9b9744d880709f2ff8c3f32fe267b2285",
+   "staged": true
+  },
+  {
+   "id": "libero_long_smolvla/demos/final_code/lerobot_v3_t0_t6_t9",
+   "repo": "dataset",
+   "path_in_repo": "libero_long_smolvla/final_code/lerobot_v3_t0_t6_t9",
+   "bytes": 702355047,
+   "optional": false,
+   "format": "lerobot",
+   "demos": 449,
+   "used_for_training": "all",
+   "collection": "clean",
+   "frames": 121525,
+   "file_count": 10,
+   "tree_sha256": "4d0b09d7ac179556dc0d795d2707d892682639859fed44505ee5fe41456af56c",
+   "staged": true
+  },
+  {
+   "id": "robotwin_5task_pi05/demos/initial_code/robotwin_episodes",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_5task_pi05/initial_code/robotwin_episodes",
+   "bytes": 3481544657,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 250,
+   "used_for_training": "all",
+   "collection": "clean"
+  },
+  {
+   "id": "robotwin_5task_pi05/demos/final_code/robotwin_episodes_part1",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_5task_pi05/final_code/robotwin_episodes_part1",
+   "bytes": 2397487620,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 100,
+   "used_for_training": "all",
+   "collection": "clean (initial code: the initial code data of click_bell and blocks_ranking_size)"
+  },
+  {
+   "id": "robotwin_5task_pi05/demos/final_code/robotwin_episodes_part2",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_5task_pi05/final_code/robotwin_episodes_part2",
+   "bytes": 210192410,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 50,
+   "used_for_training": "all",
+   "collection": "clean (initial code, click_bell)"
+  },
+  {
+   "id": "robotwin_5task_pi05/demos/final_code/robotwin_episodes_part3",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_5task_pi05/final_code/robotwin_episodes_part3",
+   "bytes": 1799580460,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 40,
+   "used_for_training": "all",
+   "collection": "push: hand 12-15 mm at the pick / grasp / place steps, all episodes (initial code, blocks_ranking_size)"
+  },
+  {
+   "id": "robotwin_5task_pi05/demos/final_code/robotwin_episodes_part4",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_5task_pi05/final_code/robotwin_episodes_part4",
+   "bytes": 2658203198,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 60,
+   "used_for_training": "all",
+   "collection": "push: hand 12 mm at the place steps, all episodes (initial code, blocks_ranking_size)"
+  },
+  {
+   "id": "robotwin_5task_pi05/demos/final_code/robotwin_episodes_part5",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_5task_pi05/final_code/robotwin_episodes_part5",
+   "bytes": 1238606954,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 150,
+   "used_for_training": "all",
+   "collection": "clean (final code, pick_dual_bottles)"
+  },
+  {
+   "id": "robotwin_5task_pi05/demos/final_code/robotwin_episodes_part6",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_5task_pi05/final_code/robotwin_episodes_part6",
+   "bytes": 499576678,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 60,
+   "used_for_training": "all",
+   "collection": "push: hand 12-15 mm at approach / carry, all episodes (final code, pick_dual_bottles)"
+  },
+  {
+   "id": "robotwin_5task_pi05/demos/final_code/robotwin_episodes_part7",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_5task_pi05/final_code/robotwin_episodes_part7",
+   "bytes": 1275119886,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 150,
+   "used_for_training": "all",
+   "collection": "clean (final code, move_can_pot)"
+  },
+  {
+   "id": "robotwin_5task_pi05/demos/final_code/robotwin_episodes_part8",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_5task_pi05/final_code/robotwin_episodes_part8",
+   "bytes": 508851880,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 60,
+   "used_for_training": "all",
+   "collection": "push: hand 15 mm at approach / carry, all episodes (final code, move_can_pot)"
+  },
+  {
+   "id": "robotwin_5task_pi05/demos/final_code/robotwin_episodes_part9",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_5task_pi05/final_code/robotwin_episodes_part9",
+   "bytes": 896623768,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean (final code, turn_switch)"
+  },
+  {
+   "id": "robotwin_5task_pi05/demos/final_code/robotwin_episodes_part10",
+   "repo": "dataset",
+   "path_in_repo": "robotwin_5task_pi05/final_code/robotwin_episodes_part10",
+   "bytes": 359977403,
+   "optional": false,
+   "format": "robotwin",
+   "demos": 80,
+   "used_for_training": "all",
+   "collection": "push: hand 15 mm at the press, all episodes (final code, turn_switch)"
+  },
+  {
+   "id": "robosimstudio_insert_plate_act/demos/initial_code/demos.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robosimstudio_insert_plate_act/initial_code/demos.hdf5",
+   "bytes": 26826751,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean",
+   "sha256": "85e0aaa8cc78cc72e1b49872157c90a1aa2cda46a0998873e803515570e5dd23"
+  },
+  {
+   "id": "robosimstudio_insert_plate_act/demos/initial_code/demos_with_images.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robosimstudio_insert_plate_act/initial_code/demos_with_images.hdf5",
+   "bytes": null,
+   "optional": true,
+   "format": "hdf5",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean",
+   "uploaded": false
+  },
+  {
+   "id": "robosimstudio_insert_plate_act/demos/final_code/demos_part1.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robosimstudio_insert_plate_act/final_code/demos_part1.hdf5",
+   "bytes": 109853018,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 1000,
+   "used_for_training": "all",
+   "collection": "clean",
+   "sha256": "a2446decad54fbb63b3b2e645d887dde879990135e6e0f009bbb786149e52480"
+  },
+  {
+   "id": "robosimstudio_insert_plate_act/demos/final_code/demos_with_images_part1.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robosimstudio_insert_plate_act/final_code/demos_with_images_part1.hdf5",
+   "bytes": 136629996371,
+   "optional": true,
+   "format": "hdf5",
+   "demos": 1000,
+   "used_for_training": "all",
+   "collection": "clean",
+   "uploaded": false
+  },
+  {
+   "id": "robosimstudio_tape_in_drawer_act/demos/initial_code/demos.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robosimstudio_tape_in_drawer_act/initial_code/demos.hdf5",
+   "bytes": 44574957,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean",
+   "sha256": "93a24dfea60a23a78b49b0e59b0e7c8dca5ea6e5348188deeb02f384150fc74f"
+  },
+  {
+   "id": "robosimstudio_tape_in_drawer_act/demos/initial_code/demos_with_images.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robosimstudio_tape_in_drawer_act/initial_code/demos_with_images.hdf5",
+   "bytes": null,
+   "optional": true,
+   "format": "hdf5",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean",
+   "uploaded": false
+  },
+  {
+   "id": "robosimstudio_tape_in_drawer_act/demos/final_code/demos_v19_part1.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robosimstudio_tape_in_drawer_act/final_code/demos_v19_part1.hdf5",
+   "bytes": 28035536,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean, code version v19",
+   "sha256": "92efa52094549b4e0101c1a3fbcd2f96799b0f3d81889cb7977ed61d225bbcaf"
+  },
+  {
+   "id": "robosimstudio_tape_in_drawer_act/demos/final_code/demos_v19_part2.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robosimstudio_tape_in_drawer_act/final_code/demos_v19_part2.hdf5",
+   "bytes": 28052954,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean, code version v19",
+   "sha256": "bb1d4e77871a111c2235f7c0d808683d28ae6347f396ac43e962cd9691ca46d6"
+  },
+  {
+   "id": "robosimstudio_tape_in_drawer_act/demos/final_code/demos_v19_part3.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robosimstudio_tape_in_drawer_act/final_code/demos_v19_part3.hdf5",
+   "bytes": 28028939,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean, code version v19",
+   "sha256": "2eb3b21385d0568fd21c177cfa6b479d6c4b3af5f7368670367996f15d1cce88"
+  },
+  {
+   "id": "robosimstudio_tape_in_drawer_act/demos/final_code/demos_v19_part4.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robosimstudio_tape_in_drawer_act/final_code/demos_v19_part4.hdf5",
+   "bytes": 28061208,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean, code version v19",
+   "sha256": "ebcab36d7252ea16ee31939cde273bbd87eb6c013791221b0af99c9a145445e7"
+  },
+  {
+   "id": "robosimstudio_tape_in_drawer_act/demos/final_code/demos_v19_part5.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robosimstudio_tape_in_drawer_act/final_code/demos_v19_part5.hdf5",
+   "bytes": 28101858,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean, code version v19",
+   "sha256": "c58bcb48cadd9d5c32e79fd91b1900b2936b35b4466091e70e3bc84e149d76d1"
+  },
+  {
+   "id": "robosimstudio_tape_in_drawer_act/demos/final_code/demos_v19_part6.hdf5",
+   "repo": "dataset",
+   "path_in_repo": "robosimstudio_tape_in_drawer_act/final_code/demos_v19_part6.hdf5",
+   "bytes": 28116143,
+   "optional": false,
+   "format": "hdf5",
+   "demos": 200,
+   "used_for_training": "all",
+   "collection": "clean, code version v19",
+   "sha256": "711ef05baa66385de40991321d45377ad6e21729d2f365fd9bb7dfddb8451fba"
+  }
+ ]
+}

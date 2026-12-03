@@ -1,0 +1,103 @@
+{
+  "schema_version": "agent2policy-task/2",
+  "id": "mg1_kitchen_d1",
+  "language_description": "Cook a piece of bread in a pot on a stove and serve it with a Panda robot in Kitchen_D1.",
+  "goal": "End with the bread in the pot, the pot in the serving region and the stove off, after the pot holding the bread has been on the lit burner at some point, so that the environment's native success predicate holds within 800 control steps.",
+  "environment": {
+    "adapter": "sim_adapters.backends.robosuite.mimicgen_tasks.kitchen:KitchenBackend",
+    "benchmark": "MimicGen",
+    "env_name": "Kitchen_D1",
+    "env_args": {
+      "env_name": "Kitchen_D1",
+      "env_version": "1.4.1",
+      "type": 1,
+      "env_kwargs": {
+        "has_renderer": false,
+        "has_offscreen_renderer": true,
+        "ignore_done": true,
+        "use_object_obs": true,
+        "use_camera_obs": true,
+        "control_freq": 20,
+        "controller_configs": {
+          "type": "OSC_POSE",
+          "input_max": 1,
+          "input_min": -1,
+          "output_max": [
+            0.05,
+            0.05,
+            0.05,
+            0.5,
+            0.5,
+            0.5
+          ],
+          "output_min": [
+            -0.05,
+            -0.05,
+            -0.05,
+            -0.5,
+            -0.5,
+            -0.5
+          ],
+          "kp": 150,
+          "damping": 1,
+          "impedance_mode": "fixed",
+          "kp_limits": [
+            0,
+            300
+          ],
+          "damping_limits": [
+            0,
+            10
+          ],
+          "position_limits": null,
+          "orientation_limits": null,
+          "uncouple_pos_ori": true,
+          "control_delta": true,
+          "interpolation": null,
+          "ramp_ratio": 0.2
+        },
+        "robots": [
+          "Panda"
+        ],
+        "camera_depths": false,
+        "camera_heights": 84,
+        "camera_widths": 84,
+        "render_gpu_device_id": 0,
+        "reward_shaping": false,
+        "camera_names": [
+          "agentview",
+          "robot0_eye_in_hand"
+        ]
+      }
+    },
+    "note": "env_args is benchmarks/mimicgen/tasks/kitchen_d1.env.json of this repository (MimicGen core dataset env_args: robosuite 1.4.1, mujoco 2.3.2); horizon 800 = the benchmark's eval horizon",
+    "cameras": [
+      "agentview",
+      "frontview",
+      "robot0_eye_in_hand"
+    ]
+  },
+  "privileged_state": {
+    "read_only": true,
+    "scope": "all named MuJoCo bodies, geoms, sites, joints, joint limits, contacts, observations, and task flags"
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.98,
+    "comparator": ">=",
+    "development_episode_budget": 3000,
+    "native_success_only": true,
+    "optimization_target": 1.0,
+    "splits": {
+      "development": {
+        "seed_start": 7600000,
+        "num_trials": 200,
+        "horizon": 800
+      },
+      "final": {
+        "seed_start": 7750000,
+        "num_trials": 500,
+        "horizon": 800
+      }
+    }
+  }
+}

@@ -1,0 +1,1054 @@
+{
+ "version": 3,
+ "meta": {
+  "name": "hang_scissors",
+  "description": "Hang the scissors on the hook (vision only), with bounded retries."
+ },
+ "nodes": {
+  "perceive_hook": {
+   "type": "subgraph",
+   "ref": "perceive_hook"
+  },
+  "done": {
+   "type": "end",
+   "status": "success"
+  },
+  "abort": {
+   "type": "end",
+   "status": "failure"
+  },
+  "perceive_scissors_1": {
+   "type": "subgraph",
+   "ref": "perceive_scissors"
+  },
+  "grasp_1": {
+   "type": "subgraph",
+   "inputs": {
+    "grasp_point": {
+     "$ref": "perceive_scissors_1.grasp_point"
+    },
+    "tip_point": {
+     "$ref": "perceive_scissors_1.tip_point"
+    },
+    "handle_dir": {
+     "$ref": "perceive_scissors_1.handle_dir"
+    },
+    "bow_a": {
+     "$ref": "perceive_scissors_1.bow_a"
+    },
+    "bow_b": {
+     "$ref": "perceive_scissors_1.bow_b"
+    },
+    "table_z": {
+     "$ref": "perceive_scissors_1.table_z"
+    },
+    "shaft_tip": {
+     "$ref": "perceive_hook.shaft_tip"
+    },
+    "fixture_axis": {
+     "$ref": "perceive_hook.fixture_axis"
+    }
+   },
+   "ref": "grasp"
+  },
+  "hang_1": {
+   "type": "subgraph",
+   "inputs": {
+    "pre_pose": {
+     "$ref": "grasp_1.pre_pose"
+    },
+    "bow_rel": {
+     "$ref": "grasp_1.bow_rel"
+    },
+    "jaw_axis": {
+     "$ref": "grasp_1.jaw_axis"
+    },
+    "contact_depth_m": {
+     "$ref": "grasp_1.contact_depth_m"
+    },
+    "shaft_tip": {
+     "$ref": "perceive_hook.shaft_tip"
+    },
+    "fixture_axis": {
+     "$ref": "perceive_hook.fixture_axis"
+    }
+   },
+   "ref": "hang"
+  },
+  "verify_1": {
+   "type": "subgraph",
+   "inputs": {
+    "shaft_tip": {
+     "$ref": "perceive_hook.shaft_tip"
+    },
+    "table_z": {
+     "$ref": "perceive_scissors_1.table_z"
+    }
+   },
+   "ref": "verify"
+  },
+  "reset_2": {
+   "type": "subgraph",
+   "ref": "reset"
+  },
+  "perceive_scissors_2": {
+   "type": "subgraph",
+   "ref": "perceive_scissors"
+  },
+  "grasp_2": {
+   "type": "subgraph",
+   "inputs": {
+    "grasp_point": {
+     "$ref": "perceive_scissors_2.grasp_point"
+    },
+    "tip_point": {
+     "$ref": "perceive_scissors_2.tip_point"
+    },
+    "handle_dir": {
+     "$ref": "perceive_scissors_2.handle_dir"
+    },
+    "bow_a": {
+     "$ref": "perceive_scissors_2.bow_a"
+    },
+    "bow_b": {
+     "$ref": "perceive_scissors_2.bow_b"
+    },
+    "table_z": {
+     "$ref": "perceive_scissors_2.table_z"
+    },
+    "shaft_tip": {
+     "$ref": "perceive_hook.shaft_tip"
+    },
+    "fixture_axis": {
+     "$ref": "perceive_hook.fixture_axis"
+    }
+   },
+   "ref": "grasp"
+  },
+  "hang_2": {
+   "type": "subgraph",
+   "inputs": {
+    "pre_pose": {
+     "$ref": "grasp_2.pre_pose"
+    },
+    "bow_rel": {
+     "$ref": "grasp_2.bow_rel"
+    },
+    "jaw_axis": {
+     "$ref": "grasp_2.jaw_axis"
+    },
+    "contact_depth_m": {
+     "$ref": "grasp_2.contact_depth_m"
+    },
+    "shaft_tip": {
+     "$ref": "perceive_hook.shaft_tip"
+    },
+    "fixture_axis": {
+     "$ref": "perceive_hook.fixture_axis"
+    }
+   },
+   "ref": "hang"
+  },
+  "verify_2": {
+   "type": "subgraph",
+   "inputs": {
+    "shaft_tip": {
+     "$ref": "perceive_hook.shaft_tip"
+    },
+    "table_z": {
+     "$ref": "perceive_scissors_2.table_z"
+    }
+   },
+   "ref": "verify"
+  },
+  "reset_3": {
+   "type": "subgraph",
+   "ref": "reset"
+  },
+  "perceive_scissors_3": {
+   "type": "subgraph",
+   "ref": "perceive_scissors"
+  },
+  "grasp_3": {
+   "type": "subgraph",
+   "inputs": {
+    "grasp_point": {
+     "$ref": "perceive_scissors_3.grasp_point"
+    },
+    "tip_point": {
+     "$ref": "perceive_scissors_3.tip_point"
+    },
+    "handle_dir": {
+     "$ref": "perceive_scissors_3.handle_dir"
+    },
+    "bow_a": {
+     "$ref": "perceive_scissors_3.bow_a"
+    },
+    "bow_b": {
+     "$ref": "perceive_scissors_3.bow_b"
+    },
+    "table_z": {
+     "$ref": "perceive_scissors_3.table_z"
+    },
+    "shaft_tip": {
+     "$ref": "perceive_hook.shaft_tip"
+    },
+    "fixture_axis": {
+     "$ref": "perceive_hook.fixture_axis"
+    }
+   },
+   "ref": "grasp"
+  },
+  "hang_3": {
+   "type": "subgraph",
+   "inputs": {
+    "pre_pose": {
+     "$ref": "grasp_3.pre_pose"
+    },
+    "bow_rel": {
+     "$ref": "grasp_3.bow_rel"
+    },
+    "jaw_axis": {
+     "$ref": "grasp_3.jaw_axis"
+    },
+    "contact_depth_m": {
+     "$ref": "grasp_3.contact_depth_m"
+    },
+    "shaft_tip": {
+     "$ref": "perceive_hook.shaft_tip"
+    },
+    "fixture_axis": {
+     "$ref": "perceive_hook.fixture_axis"
+    }
+   },
+   "ref": "hang"
+  },
+  "verify_3": {
+   "type": "subgraph",
+   "inputs": {
+    "shaft_tip": {
+     "$ref": "perceive_hook.shaft_tip"
+    },
+    "table_z": {
+     "$ref": "perceive_scissors_3.table_z"
+    }
+   },
+   "ref": "verify"
+  }
+ },
+ "edges": [
+  [
+   "START",
+   "perceive_hook"
+  ]
+ ],
+ "conditional_edges": {
+  "perceive_hook": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "perceive_scissors_1",
+    "not_found": "abort"
+   }
+  },
+  "perceive_scissors_1": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "grasp_1",
+    "not_found": "reset_2"
+   }
+  },
+  "grasp_1": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "hang_1",
+    "failed": "reset_2"
+   }
+  },
+  "hang_1": {
+   "router_field": "exit",
+   "mapping": {
+    "released": "verify_1",
+    "blocked": "reset_2"
+   }
+  },
+  "verify_1": {
+   "router_field": "exit",
+   "mapping": {
+    "hung": "done",
+    "dropped": "reset_2",
+    "unknown": "done"
+   }
+  },
+  "reset_2": {
+   "router_field": "exit",
+   "mapping": {
+    "ready": "perceive_scissors_2",
+    "stuck": "abort"
+   }
+  },
+  "perceive_scissors_2": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "grasp_2",
+    "not_found": "reset_3"
+   }
+  },
+  "grasp_2": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "hang_2",
+    "failed": "reset_3"
+   }
+  },
+  "hang_2": {
+   "router_field": "exit",
+   "mapping": {
+    "released": "verify_2",
+    "blocked": "reset_3"
+   }
+  },
+  "verify_2": {
+   "router_field": "exit",
+   "mapping": {
+    "hung": "done",
+    "dropped": "reset_3",
+    "unknown": "done"
+   }
+  },
+  "reset_3": {
+   "router_field": "exit",
+   "mapping": {
+    "ready": "perceive_scissors_3",
+    "stuck": "abort"
+   }
+  },
+  "perceive_scissors_3": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "grasp_3",
+    "not_found": "abort"
+   }
+  },
+  "grasp_3": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "hang_3",
+    "failed": "abort"
+   }
+  },
+  "hang_3": {
+   "router_field": "exit",
+   "mapping": {
+    "released": "verify_3",
+    "blocked": "abort"
+   }
+  },
+  "verify_3": {
+   "router_field": "exit",
+   "mapping": {
+    "hung": "done",
+    "dropped": "abort",
+    "unknown": "done"
+   }
+  }
+ },
+ "subgraphs": {
+  "perceive_hook": {
+   "skill": "perceiving-functional-features",
+   "inputs": {},
+   "outputs": {
+    "shaft_tip": {
+     "$ref": "perceive_shaft.shaft_tip"
+    },
+    "fixture_axis": {
+     "$ref": "perceive_shaft.fixture_axis"
+    },
+    "fixture_feature": {
+     "$ref": "perceive_shaft.fixture_feature"
+    }
+   },
+   "nodes": {
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "perceive_shaft": {
+     "type": "script",
+     "inputs": {
+      "observation": {
+       "$ref": "observe"
+      },
+      "fixture_description": "hook",
+      "label_keyword": "hook",
+      "camera_name": "overhead"
+     },
+     "script": "scripts/perceive_hook/perceive_protruding_shaft.py"
+    },
+    "found": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "observe"
+    ],
+    [
+     "observe",
+     "perceive_shaft"
+    ],
+    [
+     "perceive_shaft",
+     "found"
+    ],
+    [
+     "found",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "found"
+    ]
+   },
+   "on_error": "not_found"
+  },
+  "perceive_scissors": {
+   "skill": "generic",
+   "inputs": {},
+   "outputs": {
+    "grasp_point": {
+     "$ref": "perceive.grasp_point"
+    },
+    "tip_point": {
+     "$ref": "perceive.tip_point"
+    },
+    "handle_dir": {
+     "$ref": "perceive.handle_dir"
+    },
+    "bow_a": {
+     "$ref": "perceive.bow_a"
+    },
+    "bow_b": {
+     "$ref": "perceive.bow_b"
+    },
+    "table_z": {
+     "$ref": "perceive.table_z"
+    }
+   },
+   "nodes": {
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "perceive": {
+     "type": "script",
+     "inputs": {
+      "cameras": {
+       "$ref": "observe.cameras"
+      },
+      "grasp_from_handle_end_m": 0.08
+     },
+     "script": "scripts/perceive_scissors/perceive_scissors.py"
+    },
+    "found": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "observe"
+    ],
+    [
+     "observe",
+     "perceive"
+    ],
+    [
+     "perceive",
+     "found"
+    ],
+    [
+     "found",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "found"
+    ]
+   },
+   "on_error": "not_found"
+  },
+  "grasp": {
+   "skill": "grasping-direct-ik",
+   "inputs": {
+    "grasp_point": "Vec3",
+    "tip_point": "Vec3",
+    "handle_dir": "Vec3",
+    "bow_a": "Vec3",
+    "bow_b": "Vec3",
+    "table_z": "float",
+    "shaft_tip": "Vec3",
+    "fixture_axis": "Vec3"
+   },
+   "outputs": {
+    "pre_pose": {
+     "$ref": "plan_hang.pre_pose"
+    },
+    "retreat_pose": {
+     "$ref": "plan_hang.retreat_pose"
+    },
+    "bow_rel": {
+     "$ref": "plan_hang.bow_rel"
+    },
+    "jaw_axis": {
+     "$ref": "plan_hang.jaw_axis"
+    },
+    "contact_depth_m": {
+     "$ref": "plan_hang.contact_depth_m"
+    }
+   },
+   "nodes": {
+    "open": {
+     "type": "tool",
+     "inputs": {
+      "settle_steps": 40
+     },
+     "tool": "robot.open_gripper"
+    },
+    "pregrip": {
+     "type": "tool",
+     "inputs": {
+      "width_m": 0.034
+     },
+     "tool": "robot.set_grip"
+    },
+    "plan": {
+     "type": "script",
+     "inputs": {
+      "grasp_mode": "center",
+      "grasp_point": {
+       "$ref": "in.grasp_point"
+      },
+      "handle_dir": {
+       "$ref": "in.handle_dir"
+      },
+      "bow_a": {
+       "$ref": "in.bow_a"
+      },
+      "bow_b": {
+       "$ref": "in.bow_b"
+      },
+      "table_z": {
+       "$ref": "in.table_z"
+      },
+      "shaft_tip": {
+       "$ref": "in.shaft_tip"
+      },
+      "fixture_axis": {
+       "$ref": "in.fixture_axis"
+      },
+      "grasp_height_m": 0.0165
+     },
+     "script": "scripts/grasp/plan_grasp.py"
+    },
+    "pre_hover": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "offset.pose"
+      },
+      "settle_steps": 10,
+      "tolerance_m": 0.03,
+      "tolerance_deg": 10.0
+     },
+     "script": "scripts/grasp/joint_move.py"
+    },
+    "hover": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "plan.hover_pose"
+      },
+      "grasp_profile": {
+       "position_tolerance_m": 0.008,
+       "angular_tolerance_deg": 30.0
+      }
+     },
+     "script": "scripts/grasp/execute_grasp_align.py"
+    },
+    "roll_fix": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "plan.hover_pose"
+      },
+      "mode": "cartesian",
+      "roll_symmetric": true,
+      "tolerance_deg": 4.0
+     },
+     "script": "scripts/grasp/move_verified.py"
+    },
+    "descend": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "plan.grasp_pose"
+      },
+      "mode": "slow_line",
+      "tolerance_m": 0.006,
+      "roll_symmetric": true,
+      "tolerance_deg": 6.0,
+      "step_m": 0.003
+     },
+     "script": "scripts/grasp/move_verified.py"
+    },
+    "capture": {
+     "type": "tool",
+     "tool": "robot.get_ee_pose"
+    },
+    "close": {
+     "type": "tool",
+     "inputs": {
+      "settle_steps": 40
+     },
+     "tool": "robot.close_gripper"
+    },
+    "grip_closed": {
+     "type": "script",
+     "inputs": {
+      "min_fraction": 0.03,
+      "max_fraction": 0.6
+     },
+     "script": "scripts/grasp/check_held.py"
+    },
+    "plan_hang": {
+     "type": "script",
+     "inputs": {
+      "ee_pose_at_grasp": {
+       "$ref": "capture.pose"
+      },
+      "bow_a": {
+       "$ref": "in.bow_a"
+      },
+      "bow_b": {
+       "$ref": "in.bow_b"
+      },
+      "bow_index": {
+       "$ref": "plan.bow_index"
+      },
+      "handle_dir": {
+       "$ref": "in.handle_dir"
+      },
+      "table_z": {
+       "$ref": "in.table_z"
+      },
+      "shaft_tip": {
+       "$ref": "in.shaft_tip"
+      },
+      "fixture_axis": {
+       "$ref": "in.fixture_axis"
+      }
+     },
+     "script": "scripts/grasp/compute_hang_dangle.py"
+    },
+    "lift": {
+     "type": "script",
+     "inputs": {
+      "handle_dir": {
+       "$ref": "in.handle_dir"
+      },
+      "tip_point": {
+       "$ref": "in.tip_point"
+      }
+     },
+     "script": "scripts/grasp/pivot_lift.py"
+    },
+    "check_held": {
+     "type": "script",
+     "inputs": {
+      "min_fraction": 0.08
+     },
+     "script": "scripts/grasp/check_held.py"
+    },
+    "grasped": {
+     "type": "noop"
+    },
+    "look_close": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "look_lift": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "offset": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "plan.hover_pose"
+      }
+     },
+     "script": "scripts/grasp/offset_pose.py"
+    },
+    "hover_fix": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "plan.hover_pose"
+      },
+      "settle_steps": 10,
+      "step_rad": 0.006,
+      "tolerance_m": 0.02,
+      "tolerance_deg": 10.0
+     },
+     "script": "scripts/grasp/joint_move.py"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "open"
+    ],
+    [
+     "open",
+     "pregrip"
+    ],
+    [
+     "pregrip",
+     "plan"
+    ],
+    [
+     "hover",
+     "roll_fix"
+    ],
+    [
+     "roll_fix",
+     "descend"
+    ],
+    [
+     "descend",
+     "capture"
+    ],
+    [
+     "capture",
+     "plan_hang"
+    ],
+    [
+     "plan_hang",
+     "close"
+    ],
+    [
+     "close",
+     "grip_closed"
+    ],
+    [
+     "check_held",
+     "grasped"
+    ],
+    [
+     "grasped",
+     "END"
+    ],
+    [
+     "grip_closed",
+     "look_close"
+    ],
+    [
+     "look_close",
+     "lift"
+    ],
+    [
+     "lift",
+     "look_lift"
+    ],
+    [
+     "look_lift",
+     "check_held"
+    ],
+    [
+     "plan",
+     "offset"
+    ],
+    [
+     "offset",
+     "pre_hover"
+    ],
+    [
+     "pre_hover",
+     "hover_fix"
+    ],
+    [
+     "hover_fix",
+     "hover"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "grasped"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "hang": {
+   "skill": "executing-feature-mating",
+   "inputs": {
+    "pre_pose": "Se3Pose",
+    "bow_rel": "Vec3",
+    "jaw_axis": "Vec3",
+    "contact_depth_m": "float",
+    "shaft_tip": "Vec3",
+    "fixture_axis": "Vec3"
+   },
+   "outputs": {},
+   "nodes": {
+    "approach": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "in.pre_pose"
+      },
+      "settle_steps": 30
+     },
+     "script": "scripts/hang/joint_move.py"
+    },
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "register": {
+     "type": "script",
+     "inputs": {
+      "cameras": {
+       "$ref": "observe.cameras"
+      },
+      "bow_rel": {
+       "$ref": "in.bow_rel"
+      },
+      "jaw_axis": {
+       "$ref": "in.jaw_axis"
+      },
+      "contact_depth_m": {
+       "$ref": "in.contact_depth_m"
+      },
+      "shaft_tip": {
+       "$ref": "in.shaft_tip"
+      },
+      "fixture_axis": {
+       "$ref": "in.fixture_axis"
+      },
+      "insert_m": 0.028
+     },
+     "script": "scripts/hang/register_tilt.py"
+    },
+    "realign": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "register.pre_pose"
+      },
+      "settle_steps": 10
+     },
+     "script": "scripts/hang/joint_move.py"
+    },
+    "insert": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "register.insert_pose"
+      },
+      "settle_steps": 10,
+      "step_rad": 0.008
+     },
+     "script": "scripts/hang/joint_move.py"
+    },
+    "release": {
+     "type": "script",
+     "inputs": {
+      "final_pose": {
+       "$ref": "insert.final_pose"
+      },
+      "retreat_axis": {
+       "$ref": "in.fixture_axis"
+      },
+      "relation": "loop_over_shaft",
+      "retract_m": 0.08,
+      "open_settle_steps": 30,
+      "settle_steps": 250,
+      "contact_profile": {
+       "vertical_retreat_fraction": -0.15
+      }
+     },
+     "script": "scripts/hang/release_and_retract.py"
+    },
+    "released": {
+     "type": "noop"
+    },
+    "look_ins": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "look_rel": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "approach"
+    ],
+    [
+     "approach",
+     "observe"
+    ],
+    [
+     "observe",
+     "register"
+    ],
+    [
+     "register",
+     "realign"
+    ],
+    [
+     "realign",
+     "insert"
+    ],
+    [
+     "released",
+     "END"
+    ],
+    [
+     "insert",
+     "look_ins"
+    ],
+    [
+     "release",
+     "look_rel"
+    ],
+    [
+     "look_rel",
+     "released"
+    ],
+    [
+     "look_ins",
+     "release"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "released"
+    ]
+   },
+   "on_error": "blocked"
+  },
+  "verify": {
+   "skill": "generic",
+   "inputs": {
+    "shaft_tip": "Vec3",
+    "table_z": "float"
+   },
+   "outputs": {},
+   "nodes": {
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "check": {
+     "type": "script",
+     "inputs": {
+      "cameras": {
+       "$ref": "observe.cameras"
+      },
+      "shaft_tip": {
+       "$ref": "in.shaft_tip"
+      },
+      "table_z": {
+       "$ref": "in.table_z"
+      }
+     },
+     "script": "scripts/verify/verify_hung.py"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "observe"
+    ],
+    [
+     "observe",
+     "check"
+    ],
+    [
+     "check",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": "route",
+    "success_values": [
+     "hung",
+     "dropped"
+    ]
+   },
+   "on_error": "unknown"
+  },
+  "reset": {
+   "skill": "generic",
+   "inputs": {},
+   "outputs": {},
+   "nodes": {
+    "open": {
+     "type": "tool",
+     "inputs": {
+      "settle_steps": 30
+     },
+     "tool": "robot.open_gripper"
+    },
+    "home": {
+     "type": "tool",
+     "tool": "robot.go_home"
+    },
+    "ready": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "open"
+    ],
+    [
+     "open",
+     "home"
+    ],
+    [
+     "home",
+     "ready"
+    ],
+    [
+     "ready",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "ready"
+    ]
+   },
+   "on_error": "stuck"
+  }
+ }
+}

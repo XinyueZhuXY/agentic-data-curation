@@ -1,0 +1,34 @@
+[project]
+name = "agentic-data-curation"
+version = "0.1.0"
+description = "Agentic Data Curation: privileged code, data recipes and the coding-agent harness that trains robot policies to privileged-code success rates."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  # The graph runtime the privileged code is written for (Graph-as-Policy, https://graph-robots.github.io/gap/).
+  # Pinned to the commit the released programs were validated on.
+  "graph-as-policy @ git+https://github.com/graph-robots/graph-as-policy.git@4052ff1f02a5225d39679b270aacf66421c339eb",
+  "graph-as-policy-core @ git+https://github.com/graph-robots/graph-as-policy.git@4052ff1f02a5225d39679b270aacf66421c339eb#subdirectory=gap-core",
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "h5py>=3.0",
+  "pyyaml>=6.0",
+  "huggingface_hub>=0.23",
+  "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.urls]
+"Homepage" = "https://xinyuezhu.com/agentic-data-curation/"
+"Repository" = "https://github.com/XinyueZhuXY/agentic-data-curation"
+"Graph-as-Policy" = "https://github.com/graph-robots/graph-as-policy"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["sim_adapters*"]
+
+[tool.setuptools.package-data]
+sim_adapters = ["tasks/**/*.json", "prompts/*.md", "perturb/presets/*.toml"]

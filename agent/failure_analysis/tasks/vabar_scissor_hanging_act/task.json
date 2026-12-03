@@ -1,0 +1,44 @@
+{
+ "id": "scissors_level1",
+ "env_name": "tool_hanging/scissors_level1",
+ "language_description": "Hang the scissors on the hook.",
+ "primary_arm": "left",
+ "semantic_entities": {
+  "scissors_1": {"role": "manipulated_object", "body": "scissors_1"},
+  "scissor_hook_1": {"role": "support_target", "body": "scissor_hook_1"},
+  "pegboard": {"role": "fixture", "body": "pegboard"},
+  "table": {"role": "support_surface", "body": "table"},
+  "gripper": {"role": "end_effector", "frame": "gripper0_grip_site"}
+ },
+ "stages": [
+  {"id": "task", "objective": "The whole task."}
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {"name": "scissors_in_gripper", "relation": "relative_pose", "subject": "scissors_1", "target": "gripper"},
+     {"name": "scissors_to_hook", "relation": "relative_pose", "subject": "scissors_1", "target": "scissor_hook_1"},
+     {"name": "gripper_to_hook", "relation": "relative_pose", "subject": "gripper", "target": "scissor_hook_1"},
+     {"name": "scissors_grasped", "relation": "boolean", "source": "scissors_1.held"},
+     {"name": "scissors_on_table", "relation": "boolean", "source": "scissors_1.supported.table"},
+     {"name": "scissors_on_hook", "relation": "boolean", "source": "scissors_1.supported.scissor_hook_1"},
+     {"name": "gripper_open", "relation": "scalar", "source": "gripper.opening", "scale_floor": 5.0}
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {"scissors_1": {"up_axis": 2}},
+  "surfaces": ["table", "scissor_hook_1"],
+  "joints": [],
+  "goal": "scissor_hook_1"
+ },
+ "data_conventions": [
+  "Robot: YAM bimanual; the left arm is the work arm (`gripper` = its TCP), the right arm is parked. Control 60 Hz; demos and recorded runs are stored every 6 control steps (10 Hz), one frame per policy decision.",
+  "Demos (`demo.hdf5` from collect.py) and recorded runs store `states` = the simulator's joint_q (arm and finger coordinates, then the scissors' x y z qx qy qz qw); demos also `step_index` into `step_names` (the GaP node running). Contacts are computed from each state by collision detection (no physics step); `supported` means touching.",
+  "Success is VABAR's goal (a handle bow of the scissors encloses the hook's shank, the scissors bear on the hook with >= 0.2 N, at rest) held for 120 control steps with no robot part touching the scissors; episodes end then or at 3,000 steps."
+ ]
+}

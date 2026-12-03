@@ -1,0 +1,27 @@
+{
+ "world_plane": [
+  -0.05280169912215272,
+  0.019249665381243817,
+  0.9984194664330838,
+  0.02330130670389354
+ ],
+ "note": "n.p + d = 0 in world (left base) frame, n up; from fingertip touches of both arms on the mat (13 left + 6 right, measured joints, plane RMS 2.2 mm, held-out touch error 2.7 mm RMS).",
+ "source": "fingertip touch probe",
+ "rms_mm": {
+  "touch_both_arms": 2.1854935607698707
+ },
+ "previous": {
+  "world_plane": [
+   -0.03742025807383396,
+   0.033584953989742435,
+   0.9987350875738744,
+   0.0180963321334977
+  ],
+  "note": "n.p + d = 0 in world (left base) frame, n up; from left wrist depth over all snapshots (solve_calib.py)",
+  "rms_mm": {
+   "left": 2.4865525780366737,
+   "right": 2.5800023043622455,
+   "overhead": 2.0558385844107985
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "id": "pick_dual_bottles",
+ "language_description": "Pick up both bottles, one with each arm, and lift them.",
+ "primary_arm": "left",
+ "semantic_entities": {
+  "bottle1": {
+   "role": "manipulated_object",
+   "body": "bottle1"
+  },
+  "bottle2": {
+   "role": "manipulated_object",
+   "body": "bottle2"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_grip_site"
+  },
+  "table": {
+   "role": "support_surface",
+   "body": "table"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "bottle1_in_gripper",
+      "relation": "relative_pose",
+      "subject": "bottle1",
+      "target": "gripper"
+     },
+     {
+      "name": "bottle1_grasped",
+      "relation": "boolean",
+      "source": "bottle1.held"
+     },
+     {
+      "name": "bottle2_grasped",
+      "relation": "boolean",
+      "source": "bottle2.held"
+     },
+     {
+      "name": "bottle1_on_table",
+      "relation": "boolean",
+      "source": "bottle1.supported.table"
+     },
+     {
+      "name": "bottle2_on_table",
+      "relation": "boolean",
+      "source": "bottle2.supported.table"
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "bottle1": {
+    "up_axis": 2
+   },
+   "bottle2": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "table"
+  ],
+  "joints": [],
+  "goal": "table"
+ },
+ "data_conventions": [
+  "Robot: aloha-agilex, two 6-joint arms with parallel grippers; `gripper` is the primary arm's end effector; finger contacts count either hand. One step = one policy action (RoboTwin take_action).",
+  "Demos (`demo.hdf5` from collect.py) and recorded runs store `states` = RoboTwin's flat SAPIEN state (attribute `state_layout`), `step_index` per step and `step_names` (one step per privileged code move)."
+ ]
+}

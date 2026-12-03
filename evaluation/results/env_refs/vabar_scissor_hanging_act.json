@@ -1,0 +1,25 @@
+{
+ "attempts": 3,
+ "kept": 3,
+ "demos": [
+  {
+   "seed": 3000000,
+   "length": 250,
+   "actions_sha256": "a17bb56081c468d3"
+  },
+  {
+   "seed": 3000001,
+   "length": 250,
+   "actions_sha256": "bc44a087bdee92a8"
+  },
+  {
+   "seed": 3000002,
+   "length": 252,
+   "actions_sha256": "84579e49b4252d26"
+  }
+ ],
+ "setting": "vabar_scissor_hanging_act",
+ "program": "final",
+ "n": 3,
+ "seed_start": 3000000
+}

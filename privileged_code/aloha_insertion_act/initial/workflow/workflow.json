@@ -1,0 +1,589 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "aloha_insertion_vision",
+    "description": "Vision-only bimanual peg-in-socket: locate both parts by height above the fitted table, pick each from its rear end with the nearer arm, carry them coaxial in the air, align the peg to the socket mouth by looking with the fixed cameras, push."
+  },
+  "nodes": {
+    "locate_parts": {
+      "type": "subgraph",
+      "ref": "locate_parts"
+    },
+    "grasp_parts": {
+      "type": "subgraph",
+      "ref": "grasp_parts"
+    },
+    "present_parts": {
+      "type": "subgraph",
+      "ref": "present_parts"
+    },
+    "align_insert": {
+      "type": "subgraph",
+      "ref": "align_insert"
+    },
+    "done": {
+      "type": "end",
+      "status": "success"
+    },
+    "failed": {
+      "type": "end",
+      "status": "failure"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "locate_parts"
+    ]
+  ],
+  "conditional_edges": {
+    "locate_parts": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "grasp_parts",
+        "not_found": "failed",
+        "not_found_error": "failed"
+      }
+    },
+    "grasp_parts": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "present_parts",
+        "missed": "failed",
+        "unreachable": "failed"
+      }
+    },
+    "present_parts": {
+      "router_field": "exit",
+      "mapping": {
+        "presented": "align_insert",
+        "blocked": "failed"
+      }
+    },
+    "align_insert": {
+      "router_field": "exit",
+      "mapping": {
+        "pushed": "done",
+        "not_aligned_error": "failed"
+      }
+    }
+  },
+  "subgraphs": {
+    "locate_parts": {
+      "skill": "perceiving-objects-by-height",
+      "inputs": {},
+      "outputs": {
+        "peg": {
+          "$ref": "identify.peg"
+        },
+        "socket": {
+          "$ref": "identify.socket"
+        },
+        "peg_arm": {
+          "$ref": "identify.peg_arm"
+        },
+        "socket_arm": {
+          "$ref": "identify.socket_arm"
+        },
+        "table_z": {
+          "$ref": "identify.table_z"
+        }
+      },
+      "nodes": {
+        "settle": {
+          "type": "tool",
+          "inputs": {
+            "steps": 20
+          },
+          "tool": "robot.wait_steps"
+        },
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "surface": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "top",
+            "max_tilt_deg": 5.0,
+            "roi_center": [
+              0.0,
+              0.55,
+              0.0
+            ],
+            "roi_radius_m": 0.35
+          },
+          "script": "scripts/locate_parts/perceive_support.py"
+        },
+        "find": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "top",
+            "plane_point": {
+              "$ref": "surface.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "surface.plane_normal"
+            },
+            "min_height_m": 0.006,
+            "max_height_m": 0.09,
+            "max_footprint_m": 0.3,
+            "min_points": 30,
+            "roi_center": [
+              0.0,
+              0.55,
+              0.0
+            ],
+            "roi_radius_m": 0.4
+          },
+          "script": "scripts/locate_parts/perceive_by_height.py"
+        },
+        "identify": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "candidates": {
+              "$ref": "find.candidates"
+            },
+            "plane_point": {
+              "$ref": "surface.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "surface.plane_normal"
+            },
+            "fuse_cameras": [
+              "top",
+              "angle"
+            ]
+          },
+          "script": "scripts/locate_parts/identify_parts.py"
+        },
+        "found": {
+          "type": "noop"
+        },
+        "not_found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "settle"
+        ],
+        [
+          "settle",
+          "observe"
+        ],
+        [
+          "observe",
+          "surface"
+        ],
+        [
+          "identify",
+          "found"
+        ],
+        [
+          "found",
+          "END"
+        ],
+        [
+          "not_found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "surface": {
+          "router_field": "route",
+          "mapping": {
+            "found": "find",
+            "not_found": "not_found"
+          }
+        },
+        "find": {
+          "router_field": "route",
+          "mapping": {
+            "found": "identify",
+            "not_found": "not_found"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "found",
+          "not_found"
+        ]
+      },
+      "on_error": "not_found_error"
+    },
+    "grasp_parts": {
+      "skill": "picking-objects-by-axis",
+      "inputs": {
+        "peg": "SceneEntity",
+        "socket": "SceneEntity",
+        "peg_arm": "int",
+        "socket_arm": "int",
+        "table_z": "float"
+      },
+      "outputs": {
+        "peg_grasp": {
+          "$ref": "grasp.peg_grasp"
+        },
+        "socket_grasp": {
+          "$ref": "grasp.socket_grasp"
+        },
+        "command": {
+          "$ref": "grasp.command"
+        }
+      },
+      "nodes": {
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "peg": {
+              "$ref": "in.peg"
+            },
+            "socket": {
+              "$ref": "in.socket"
+            },
+            "peg_arm": {
+              "$ref": "in.peg_arm"
+            },
+            "socket_arm": {
+              "$ref": "in.socket_arm"
+            },
+            "table_z": {
+              "$ref": "in.table_z"
+            },
+            "pitch_deg": 60.0,
+            "peg_grasp_from_rear_m": 0.045,
+            "socket_grasp_from_rear_m": 0.03,
+            "peg_tcp_height_m": 0.028,
+            "socket_tcp_height_m": 0.032,
+            "standoff_m": 0.06,
+            "lift_m": 0.06
+          },
+          "script": "scripts/grasp_parts/build_grasp.py"
+        },
+        "grasp": {
+          "type": "script",
+          "inputs": {
+            "peg_plan": {
+              "$ref": "plan.peg_plan"
+            },
+            "socket_plan": {
+              "$ref": "plan.socket_plan"
+            },
+            "hover_joint_speed": 1.6,
+            "approach_speed_mps": 0.15,
+            "lift_speed_mps": 0.15,
+            "close_steps": 25
+          },
+          "script": "scripts/grasp_parts/execute_grasp.py"
+        },
+        "grasped": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "plan"
+        ],
+        [
+          "plan",
+          "grasp"
+        ],
+        [
+          "grasped",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "grasp": {
+          "router_field": "route",
+          "mapping": {
+            "grasped": "grasped",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped",
+          "missed"
+        ]
+      },
+      "on_error": "unreachable"
+    },
+    "present_parts": {
+      "skill": "planning-held-object-motion",
+      "inputs": {
+        "peg_grasp": "AttachedObject",
+        "socket_grasp": "AttachedObject",
+        "command": "JointState"
+      },
+      "outputs": {
+        "peg_hold": {
+          "$ref": "carry.peg_hold"
+        },
+        "socket_hold": {
+          "$ref": "carry.socket_hold"
+        },
+        "command": {
+          "$ref": "carry.command"
+        }
+      },
+      "nodes": {
+        "carry": {
+          "type": "script",
+          "inputs": {
+            "peg_grasp": {
+              "$ref": "in.peg_grasp"
+            },
+            "socket_grasp": {
+              "$ref": "in.socket_grasp"
+            },
+            "command": {
+              "$ref": "in.command"
+            },
+            "mouth_point": [
+              0.0,
+              0.5,
+              0.12
+            ],
+            "standoff_m": 0.03,
+            "move_speed_mps": 0.25
+          },
+          "script": "scripts/present_parts/plan_clearance_motion.py"
+        },
+        "presented": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "carry"
+        ],
+        [
+          "carry",
+          "presented"
+        ],
+        [
+          "presented",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "presented"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "align_insert": {
+      "skill": "aligning-held-tool-to-hole",
+      "inputs": {
+        "peg_hold": "AttachedObject",
+        "socket_hold": "AttachedObject",
+        "command": "JointState"
+      },
+      "outputs": {
+        "depth_mm": {
+          "$ref": "push_2.depth_mm"
+        }
+      },
+      "nodes": {
+        "align_1": {
+          "type": "script",
+          "inputs": {
+            "peg_hold": {
+              "$ref": "in.peg_hold"
+            },
+            "socket_hold": {
+              "$ref": "in.socket_hold"
+            },
+            "command": {
+              "$ref": "in.command"
+            },
+            "standoff_m": 0.02,
+            "tolerance_m": 0.0015,
+            "tolerance_deg": 1.5,
+            "gain": 0.9,
+            "rot_gain": 0.9,
+            "max_rounds": 4,
+            "move_speed_mps": 0.08
+          },
+          "script": "scripts/align_and_insert/align_tool_to_hole.py"
+        },
+        "push_1": {
+          "type": "script",
+          "inputs": {
+            "peg_hold": {
+              "$ref": "in.peg_hold"
+            },
+            "hole_world": {
+              "$ref": "align_1.hole_world"
+            },
+            "hole_axis_world": {
+              "$ref": "align_1.hole_axis_world"
+            },
+            "tip_in_tcp": {
+              "$ref": "align_1.tip_in_tcp"
+            },
+            "command": {
+              "$ref": "align_1.command"
+            },
+            "depth_m": 0.035,
+            "standoff_m": 0.02,
+            "speed_mps": 0.08
+          },
+          "script": "scripts/align_and_insert/push_peg.py"
+        },
+        "align_2": {
+          "type": "script",
+          "inputs": {
+            "peg_hold": {
+              "$ref": "in.peg_hold"
+            },
+            "socket_hold": {
+              "$ref": "in.socket_hold"
+            },
+            "command": {
+              "$ref": "retreat_1.command"
+            },
+            "standoff_m": 0.02,
+            "tolerance_m": 0.0015,
+            "tolerance_deg": 1.5,
+            "gain": 0.9,
+            "rot_gain": 0.9,
+            "max_rounds": 4,
+            "move_speed_mps": 0.08
+          },
+          "script": "scripts/align_and_insert/align_tool_to_hole.py"
+        },
+        "push_2": {
+          "type": "script",
+          "inputs": {
+            "peg_hold": {
+              "$ref": "in.peg_hold"
+            },
+            "hole_world": {
+              "$ref": "align_2.hole_world"
+            },
+            "hole_axis_world": {
+              "$ref": "align_2.hole_axis_world"
+            },
+            "tip_in_tcp": {
+              "$ref": "align_2.tip_in_tcp"
+            },
+            "command": {
+              "$ref": "align_2.command"
+            },
+            "depth_m": 0.035,
+            "standoff_m": 0.02,
+            "speed_mps": 0.08
+          },
+          "script": "scripts/align_and_insert/push_peg.py"
+        },
+        "retreat_1": {
+          "type": "script",
+          "inputs": {
+            "peg_hold": {
+              "$ref": "in.peg_hold"
+            },
+            "hole_world": {
+              "$ref": "align_1.hole_world"
+            },
+            "hole_axis_world": {
+              "$ref": "align_1.hole_axis_world"
+            },
+            "tip_in_tcp": {
+              "$ref": "align_1.tip_in_tcp"
+            },
+            "command": {
+              "$ref": "push_1.command"
+            },
+            "retreat": true,
+            "standoff_m": 0.02,
+            "speed_mps": 0.08
+          },
+          "script": "scripts/align_and_insert/push_peg.py"
+        },
+        "pushed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "align_1"
+        ],
+        [
+          "retreat_1",
+          "align_2"
+        ],
+        [
+          "pushed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "align_1": {
+          "router_field": "route",
+          "mapping": {
+            "aligned": "push_1",
+            "not_aligned": "push_1"
+          }
+        },
+        "push_1": {
+          "router_field": "route",
+          "mapping": {
+            "pushed": "retreat_1",
+            "blocked": "retreat_1"
+          }
+        },
+        "align_2": {
+          "router_field": "route",
+          "mapping": {
+            "aligned": "push_2",
+            "not_aligned": "push_2"
+          }
+        },
+        "push_2": {
+          "router_field": "route",
+          "mapping": {
+            "pushed": "pushed",
+            "blocked": "pushed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "pushed"
+        ]
+      },
+      "on_error": "not_aligned_error"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": "agent2policy-task/2",
+  "id": "aloha_act_insertion",
+  "language_description": "Bimanual insertion in the ALOHA simulation of the ACT paper (two ViperX 300s arms; the ACT repository's sim_env, MuJoCo 2.3.7 + dm_control 1.0.14): a red peg and a blue socket lie on the table.",
+  "goal": "End with the peg inserted into the socket so that the environment's native success predicate (reward 4: the peg touches the pin inside the socket while neither the peg nor the socket touches the table) holds at some control step within 500 control steps.",
+  "environment": {
+    "benchmark": "ALOHA sim (ACT)",
+    "env_name": "sim_insertion_human",
+    "adapter": "sim_adapters.backends.aloha.backend:AlohaBackend",
+    "aloha_task": "insertion",
+    "cameras": [
+      "top",
+      "angle",
+      "front_close",
+      "left_pillar",
+      "right_pillar",
+      "left_wrist",
+      "right_wrist"
+    ],
+    "camera_width": 640,
+    "camera_height": 480,
+    "control_freq": 50,
+    "note": "env = tonyzhaozh/act @742c753 sim_env.make_sim_env('sim_insertion_human'); scene of seed s = np.random.seed(s) + utils.sample_insertion_pose()"
+  },
+  "privileged_state": {
+    "read_only": true,
+    "scope": "peg and socket poses, contacts, reward; evaluator and debugging only under the vision profile"
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.98,
+    "comparator": ">=",
+    "optimization_target": 1.0,
+    "native_success_only": true,
+    "development_episode_budget": 1500,
+    "splits": {
+      "development": {
+        "seed_start": 9000000,
+        "num_trials": 200,
+        "horizon": 500
+      },
+      "final": {
+        "seed_start": 9100000,
+        "num_trials": 500,
+        "horizon": 500
+      }
+    }
+  }
+}

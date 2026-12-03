@@ -1,0 +1,186 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "click_bell",
+    "description": "Find the bell by depth, press its top button with the closed gripper of the arm on its side."
+  },
+  "subgraphs": {
+    "locate_bell": {
+      "skill": "perceiving-objects-by-height",
+      "inputs": {},
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "perceive": {
+          "type": "script",
+          "script": "scripts/locate/perceive_by_height.py",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "head_camera",
+            "min_height_m": 0.008,
+            "max_height_m": 0.16,
+            "roi_center": [
+              0.0,
+              -0.1,
+              0.74
+            ],
+            "roi_radius_m": 0.34,
+            "select": "largest"
+          }
+        },
+        "button": {
+          "type": "script",
+          "script": "scripts/locate/button_from_cloud.py",
+          "inputs": {
+            "cloud": {
+              "$ref": "perceive.cloud"
+            }
+          }
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "perceive"
+        ],
+        [
+          "perceive",
+          "button"
+        ],
+        [
+          "button",
+          "END"
+        ]
+      ],
+      "outputs": {
+        "button": {
+          "$ref": "button.button"
+        },
+        "arm_id": {
+          "$ref": "button.arm_id"
+        },
+        "engagement_pose": {
+          "$ref": "button.engagement_pose"
+        }
+      },
+      "exit": {
+        "router_field": "route",
+        "success_values": [
+          "found"
+        ]
+      },
+      "on_error": "not_found"
+    },
+    "press_bell": {
+      "skill": "actuating-controls",
+      "inputs": {
+        "engagement_pose": "Se3Pose",
+        "arm_id": "int"
+      },
+      "nodes": {
+        "press": {
+          "type": "script",
+          "script": "scripts/press/actuate_until.py",
+          "inputs": {
+            "engagement_pose": {
+              "$ref": "in.engagement_pose"
+            },
+            "arm_id": {
+              "$ref": "in.arm_id"
+            },
+            "sweep_direction": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": -1.0
+            },
+            "success_condition": {
+              "kind": "contact_stall",
+              "lag_m": 0.004
+            },
+            "step_m": 0.01,
+            "max_distance_m": 0.12
+          }
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "press"
+        ],
+        [
+          "press",
+          "END"
+        ]
+      ],
+      "outputs": {
+        "verification": {
+          "$ref": "press.verification"
+        }
+      },
+      "exit": {
+        "router_field": "route",
+        "success_values": [
+          "activated"
+        ]
+      },
+      "on_error": "failed"
+    }
+  },
+  "nodes": {
+    "locate_bell": {
+      "type": "subgraph",
+      "ref": "locate_bell"
+    },
+    "press_bell": {
+      "type": "subgraph",
+      "ref": "press_bell",
+      "inputs": {
+        "engagement_pose": {
+          "$ref": "locate_bell.engagement_pose"
+        },
+        "arm_id": {
+          "$ref": "locate_bell.arm_id"
+        }
+      }
+    },
+    "done": {
+      "type": "end",
+      "status": "success"
+    },
+    "abort": {
+      "type": "end",
+      "status": "failure"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "locate_bell"
+    ]
+  ],
+  "conditional_edges": {
+    "locate_bell": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "press_bell",
+        "not_found": "abort"
+      }
+    },
+    "press_bell": {
+      "router_field": "exit",
+      "mapping": {
+        "activated": "done",
+        "not_activated": "abort",
+        "failed": "abort"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "control_dt": 0.05,
+ "max_joint_vel_rad_s": 3.0,
+ "max_gripper_rate_per_s": 5.0,
+ "arm_filter_timeconst_s": 0.025,
+ "gripper_filter_timeconst_s": 0.03,
+ "evidence": {
+  "max_joint_vel_rad_s": "every real ACT run (max_vel 3.0), applied by RealYamEnv._rate_limited",
+  "max_gripper_rate_per_s": "real setting (5 strokes/s; the default real_env DEFAULT_SAFETY is 1.0). The physical gripper tracks commands up to >=4.8 strokes/s with ~20 ms delay and ~15 ms lag (teleoperation logs at 200 Hz), so with the 5/s setting the commanded ramp is what the fingers do.",
+  "arm_filter_timeconst_s": "100 Hz linear interpolation of 20 Hz targets = 25 ms mean delay on ramps; from replayed real commands against measured joints",
+  "gripper_filter_timeconst_s": "first-order fit of real gripper response, 11-16 teleop data: delay 10-30 ms + time constant 10-20 ms"
+ },
+ "arm_model": "a1",
+ "arm_model_doc": "a1 = real_arm_a1.py: rough model of the real adaptive A1 controller (delay + lag + decaying landing offset + fast-stop overshoot, right arm larger), stiff servos patched in memory. \"filter\" = the old identified filterexact actuators."
+}

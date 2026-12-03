@@ -1,0 +1,25 @@
+{
+ "attempts": 3,
+ "kept": 3,
+ "demos": [
+  {
+   "seed": 3000000,
+   "length": 56,
+   "actions_sha256": "0952f94ed3c29b94"
+  },
+  {
+   "seed": 3000001,
+   "length": 59,
+   "actions_sha256": "360255fbb617a22d"
+  },
+  {
+   "seed": 3000002,
+   "length": 60,
+   "actions_sha256": "8d0cfdf8a1fb2889"
+  }
+ ],
+ "setting": "maniskill_lift_peg_upright_act",
+ "program": "final",
+ "n": 3,
+ "seed_start": 3000000
+}

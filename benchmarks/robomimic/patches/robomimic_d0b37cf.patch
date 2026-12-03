@@ -1,0 +1,56 @@
+robomimic 0.3.1 (commit d0b37cf): an optional gradient-norm clip for BC (off by default) and run_trained_agent support
+for wrapped environments and a per-episode success flag. Applied by setup/robomimic.sh and setup/mimicgen.sh.
+
+diff --git a/robomimic/algo/bc.py b/robomimic/algo/bc.py
+index 091be78..f33a638 100644
+--- a/robomimic/algo/bc.py
++++ b/robomimic/algo/bc.py
+@@ -208,6 +208,7 @@ class BC(PolicyAlgo):
+             net=self.nets["policy"],
+             optim=self.optimizers["policy"],
+             loss=losses["action_loss"],
++            max_grad_norm=self.algo_config.optim_params.policy.get("max_grad_norm", None),
+         )
+         info["policy_grad_norms"] = policy_grad_norms
+         return info
+diff --git a/robomimic/config/bc_config.py b/robomimic/config/bc_config.py
+index 1f701c6..988f36b 100644
+--- a/robomimic/config/bc_config.py
++++ b/robomimic/config/bc_config.py
+@@ -30,6 +30,7 @@ class BCConfig(BaseConfig):
+         self.algo.optim_params.policy.learning_rate.epoch_schedule = [] # epochs where LR decay occurs
+         self.algo.optim_params.policy.learning_rate.scheduler_type = "multistep" # learning rate scheduler ("multistep", "linear", etc) 
+         self.algo.optim_params.policy.regularization.L2 = 0.00          # L2 regularization strength
++        self.algo.optim_params.policy.max_grad_norm = None              # clip the policy gradient norm (None = off)
+ 
+         # loss weights
+         self.algo.loss.l2_weight = 1.0      # L2 loss weight
+diff --git a/robomimic/scripts/run_trained_agent.py b/robomimic/scripts/run_trained_agent.py
+index 95bddb2..cfc4a37 100644
+--- a/robomimic/scripts/run_trained_agent.py
++++ b/robomimic/scripts/run_trained_agent.py
+@@ -66,6 +66,7 @@ import robomimic.utils.torch_utils as TorchUtils
+ import robomimic.utils.tensor_utils as TensorUtils
+ import robomimic.utils.obs_utils as ObsUtils
+ from robomimic.envs.env_base import EnvBase
++from robomimic.envs.wrappers import EnvWrapper
+ from robomimic.algo import RolloutPolicy
+ 
+ 
+@@ -91,7 +92,7 @@ def rollout(policy, env, horizon, render=False, video_writer=None, video_skip=5,
+         stats (dict): some statistics for the rollout - such as return, horizon, and task success
+         traj (dict): dictionary that corresponds to the rollout trajectory
+     """
+-    assert isinstance(env, EnvBase)
++    assert isinstance(env, EnvBase) or isinstance(env, EnvWrapper)
+     assert isinstance(policy, RolloutPolicy)
+     assert not (render and (video_writer is not None))
+ 
+@@ -258,6 +259,7 @@ def run_trained_agent(args):
+             if "model" in traj["initial_state_dict"]:
+                 ep_data_grp.attrs["model_file"] = traj["initial_state_dict"]["model"] # model xml for this episode
+             ep_data_grp.attrs["num_samples"] = traj["actions"].shape[0] # number of transitions in this episode
++            ep_data_grp.attrs["success"] = bool(stats["Success_Rate"]) # ground-truth success flag computed live during rollout
+             total_samples += traj["actions"].shape[0]
+ 
+     rollout_stats = TensorUtils.list_of_flat_dict_to_dict_of_list(rollout_stats)

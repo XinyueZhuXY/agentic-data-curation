@@ -1,0 +1,881 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "robomimic_square_nut_on_peg",
+    "description": "Grasp the square nut by its handle, square it to peg1, thread it down, release."
+  },
+  "nodes": {
+    "locate_nut": {
+      "type": "subgraph",
+      "ref": "locate_nut"
+    },
+    "success": {
+      "type": "end",
+      "status": "success"
+    },
+    "failure": {
+      "type": "end",
+      "status": "failure"
+    },
+    "grasp_handle": {
+      "type": "subgraph",
+      "ref": "grasp_handle"
+    },
+    "carry_to_peg": {
+      "type": "subgraph",
+      "ref": "carry_to_peg"
+    },
+    "thread_on_peg": {
+      "type": "subgraph",
+      "ref": "thread_on_peg"
+    },
+    "release_nut": {
+      "type": "subgraph",
+      "ref": "release_nut"
+    },
+    "grasp_handle_2": {
+      "type": "subgraph",
+      "ref": "grasp_handle"
+    },
+    "carry_to_peg_2": {
+      "type": "subgraph",
+      "ref": "carry_to_peg"
+    },
+    "thread_on_peg_2": {
+      "type": "subgraph",
+      "ref": "thread_on_peg"
+    },
+    "release_nut_2": {
+      "type": "subgraph",
+      "ref": "release_nut"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "locate_nut"
+    ]
+  ],
+  "conditional_edges": {
+    "locate_nut": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "grasp_handle",
+        "not_found": "failure"
+      }
+    },
+    "grasp_handle": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "carry_to_peg",
+        "missed": "grasp_handle_2",
+        "failed": "failure"
+      }
+    },
+    "carry_to_peg": {
+      "router_field": "exit",
+      "mapping": {
+        "aligned": "thread_on_peg",
+        "unaligned": "thread_on_peg",
+        "dropped": "grasp_handle_2",
+        "blocked": "failure"
+      }
+    },
+    "thread_on_peg": {
+      "router_field": "exit",
+      "mapping": {
+        "seated": "release_nut",
+        "blocked": "carry_to_peg_2",
+        "failed": "failure"
+      }
+    },
+    "release_nut": {
+      "router_field": "exit",
+      "mapping": {
+        "released": "success",
+        "off_peg": "grasp_handle_2",
+        "stuck": "failure",
+        "blocked": "failure"
+      }
+    },
+    "grasp_handle_2": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "carry_to_peg_2",
+        "missed": "failure",
+        "failed": "failure"
+      }
+    },
+    "carry_to_peg_2": {
+      "router_field": "exit",
+      "mapping": {
+        "aligned": "thread_on_peg_2",
+        "unaligned": "thread_on_peg_2",
+        "dropped": "failure",
+        "blocked": "failure"
+      }
+    },
+    "thread_on_peg_2": {
+      "router_field": "exit",
+      "mapping": {
+        "seated": "release_nut_2",
+        "blocked": "failure",
+        "failed": "failure"
+      }
+    },
+    "release_nut_2": {
+      "router_field": "exit",
+      "mapping": {
+        "released": "success",
+        "off_peg": "failure",
+        "stuck": "failure",
+        "blocked": "failure"
+      }
+    }
+  },
+  "subgraphs": {
+    "locate_nut": {
+      "skill": "perceiving-objects-oneshot",
+      "inputs": {},
+      "outputs": {
+        "nut_obb": {
+          "$ref": "locate.obb"
+        }
+      },
+      "nodes": {
+        "locate": {
+          "type": "tool",
+          "inputs": {
+            "object_name": "SquareNut"
+          },
+          "tool": "sim.get_object_obb"
+        },
+        "found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "locate"
+        ],
+        [
+          "locate",
+          "found"
+        ],
+        [
+          "found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "found"
+        ]
+      },
+      "on_error": "not_found"
+    },
+    "grasp_handle": {
+      "skill": "grasping-direct-ik",
+      "inputs": {
+        "nut_obb": "OrientedBoundingBox"
+      },
+      "outputs": {},
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 4
+          },
+          "tool": "robot.open_gripper"
+        },
+        "plan_grasp": {
+          "type": "script",
+          "inputs": {
+            "target_obb": {
+              "$ref": "in.nut_obb"
+            },
+            "object_name": "SquareNut",
+            "handle_offset": 0.06,
+            "tcp_above_grip": 0.107,
+            "grasp_dz": 0.004,
+            "close_axis_tcp": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "rest_z_min": -0.082,
+            "peg_azimuth_deg": 7.8
+          },
+          "script": "scripts/grasp_handle/compute_handle_grasp.py"
+        },
+        "pre_rotate_a": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan_grasp.turn_half_pose"
+            }
+          },
+          "script": "scripts/grasp_handle/move_hand.py"
+        },
+        "pre_rotate_b": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan_grasp.turn_pose"
+            }
+          },
+          "script": "scripts/grasp_handle/move_hand.py"
+        },
+        "compute_grasp": {
+          "type": "script",
+          "inputs": {
+            "target_obb": {
+              "$ref": "in.nut_obb"
+            },
+            "object_name": "SquareNut",
+            "handle_offset": 0.06,
+            "tcp_above_grip": 0.107,
+            "grasp_dz": 0.004,
+            "close_axis_tcp": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "rest_z_min": -0.082,
+            "peg_azimuth_deg": 7.8,
+            "heading_deg": {
+              "$ref": "plan_grasp.heading_deg"
+            }
+          },
+          "script": "scripts/grasp_handle/compute_handle_grasp.py"
+        },
+        "compute_align": {
+          "type": "script",
+          "inputs": {
+            "grasp_pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            },
+            "target_obb": {
+              "$ref": "in.nut_obb"
+            },
+            "clearance": 0.08
+          },
+          "script": "scripts/grasp_handle/compute_align_pose.py"
+        },
+        "rotate_align": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.align_pose"
+            }
+          },
+          "script": "scripts/grasp_handle/move_hand.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            }
+          },
+          "script": "scripts/grasp_handle/move_hand.py"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.close_gripper"
+        },
+        "check_grasp": {
+          "type": "script",
+          "inputs": {
+            "object_name": "SquareNut"
+          },
+          "script": "scripts/grasp_handle/check_grasp.py"
+        },
+        "grasped": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "plan_grasp"
+        ],
+        [
+          "plan_grasp",
+          "pre_rotate_a"
+        ],
+        [
+          "pre_rotate_a",
+          "pre_rotate_b"
+        ],
+        [
+          "pre_rotate_b",
+          "compute_grasp"
+        ],
+        [
+          "compute_grasp",
+          "compute_align"
+        ],
+        [
+          "compute_align",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "check_grasp"
+        ],
+        [
+          "grasped",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "check_grasp": {
+          "router_field": "route",
+          "mapping": {
+            "held": "grasped",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped",
+          "missed"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "carry_to_peg": {
+      "skill": "placing-held-feature",
+      "inputs": {},
+      "outputs": {},
+      "nodes": {
+        "lift_plan": {
+          "type": "script",
+          "inputs": {
+            "nut_target_z": 0.07,
+            "object_name": "SquareNut"
+          },
+          "script": "scripts/carry_to_peg/lift_pose.py"
+        },
+        "lift": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "lift_plan.pose"
+            }
+          },
+          "script": "scripts/carry_to_peg/move_hand.py"
+        },
+        "square_1": {
+          "type": "script",
+          "inputs": {
+            "object_name": "SquareNut",
+            "tol_deg": 2.0,
+            "min_nut_z": -0.052000000000000005,
+            "peg_azimuth_deg": 7.8
+          },
+          "script": "scripts/carry_to_peg/square_to_peg.py"
+        },
+        "turn_a": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "square_1.pose_half"
+            }
+          },
+          "script": "scripts/carry_to_peg/move_hand.py"
+        },
+        "turn_b": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "square_1.pose"
+            }
+          },
+          "script": "scripts/carry_to_peg/move_hand.py"
+        },
+        "square_2": {
+          "type": "script",
+          "inputs": {
+            "object_name": "SquareNut",
+            "tol_deg": 2.0,
+            "min_nut_z": -0.052000000000000005,
+            "peg_azimuth_deg": 7.8
+          },
+          "script": "scripts/carry_to_peg/square_to_peg.py"
+        },
+        "turn_c": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "square_2.pose"
+            }
+          },
+          "script": "scripts/carry_to_peg/move_hand.py"
+        },
+        "aligned": {
+          "type": "noop"
+        },
+        "dropped": {
+          "type": "noop"
+        },
+        "unaligned": {
+          "type": "noop"
+        },
+        "mate_1": {
+          "type": "script",
+          "inputs": {
+            "target": [
+              0.79,
+              0.1,
+              0.07
+            ],
+            "object_name": "SquareNut",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/carry_to_peg/mate_feature.py"
+        },
+        "gate_1": {
+          "type": "script",
+          "inputs": {
+            "distance_m": {
+              "$ref": "mate_1.distance_m"
+            },
+            "move_m": {
+              "$ref": "mate_1.move_m"
+            },
+            "tol_m": 0.0025
+          },
+          "script": "scripts/carry_to_peg/mate_gate.py"
+        },
+        "move_1": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_1.hand_goal"
+            },
+            "tolerance": 0.001
+          },
+          "script": "scripts/carry_to_peg/move_hand.py"
+        },
+        "mate_2": {
+          "type": "script",
+          "inputs": {
+            "target": [
+              0.79,
+              0.1,
+              0.07
+            ],
+            "object_name": "SquareNut",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/carry_to_peg/mate_feature.py"
+        },
+        "gate_2": {
+          "type": "script",
+          "inputs": {
+            "distance_m": {
+              "$ref": "mate_2.distance_m"
+            },
+            "move_m": {
+              "$ref": "mate_2.move_m"
+            },
+            "tol_m": 0.0025
+          },
+          "script": "scripts/carry_to_peg/mate_gate.py"
+        },
+        "move_2": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_2.hand_goal"
+            },
+            "tolerance": 0.001
+          },
+          "script": "scripts/carry_to_peg/move_hand.py"
+        },
+        "mate_3": {
+          "type": "script",
+          "inputs": {
+            "target": [
+              0.79,
+              0.1,
+              0.07
+            ],
+            "object_name": "SquareNut",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/carry_to_peg/mate_feature.py"
+        },
+        "gate_3": {
+          "type": "script",
+          "inputs": {
+            "distance_m": {
+              "$ref": "mate_3.distance_m"
+            },
+            "move_m": {
+              "$ref": "mate_3.move_m"
+            },
+            "tol_m": 0.0025
+          },
+          "script": "scripts/carry_to_peg/mate_gate.py"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "lift_plan"
+        ],
+        [
+          "lift_plan",
+          "lift"
+        ],
+        [
+          "lift",
+          "square_1"
+        ],
+        [
+          "turn_a",
+          "turn_b"
+        ],
+        [
+          "turn_b",
+          "square_2"
+        ],
+        [
+          "turn_c",
+          "mate_1"
+        ],
+        [
+          "mate_1",
+          "gate_1"
+        ],
+        [
+          "move_1",
+          "mate_2"
+        ],
+        [
+          "mate_2",
+          "gate_2"
+        ],
+        [
+          "move_2",
+          "mate_3"
+        ],
+        [
+          "mate_3",
+          "gate_3"
+        ],
+        [
+          "aligned",
+          "END"
+        ],
+        [
+          "dropped",
+          "END"
+        ],
+        [
+          "unaligned",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "square_1": {
+          "router_field": "route",
+          "mapping": {
+            "turn": "turn_a",
+            "square": "mate_1",
+            "dropped": "dropped"
+          }
+        },
+        "square_2": {
+          "router_field": "route",
+          "mapping": {
+            "turn": "turn_c",
+            "square": "mate_1",
+            "dropped": "dropped"
+          }
+        },
+        "gate_1": {
+          "router_field": "route",
+          "mapping": {
+            "aligned": "aligned",
+            "move": "move_1"
+          }
+        },
+        "gate_2": {
+          "router_field": "route",
+          "mapping": {
+            "aligned": "aligned",
+            "move": "move_2"
+          }
+        },
+        "gate_3": {
+          "router_field": "route",
+          "mapping": {
+            "aligned": "aligned",
+            "move": "unaligned"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "aligned",
+          "dropped",
+          "unaligned"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "thread_on_peg": {
+      "skill": "placing-held-feature",
+      "inputs": {},
+      "outputs": {},
+      "nodes": {
+        "plan_descent": {
+          "type": "script",
+          "inputs": {
+            "target": [
+              0.79,
+              0.1,
+              -0.06
+            ],
+            "object_name": "SquareNut",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/thread_on_peg/mate_feature.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan_descent.hand_goal"
+            },
+            "cartesian": true
+          },
+          "script": "scripts/thread_on_peg/move_hand.py"
+        },
+        "check_seated": {
+          "type": "script",
+          "inputs": {
+            "peg_xy": [
+              0.79,
+              0.1
+            ],
+            "peg_top_z": 0.038,
+            "object_name": "SquareNut"
+          },
+          "script": "scripts/thread_on_peg/check_seated.py"
+        },
+        "seated": {
+          "type": "noop"
+        },
+        "blocked": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "plan_descent"
+        ],
+        [
+          "plan_descent",
+          "descend"
+        ],
+        [
+          "descend",
+          "check_seated"
+        ],
+        [
+          "seated",
+          "END"
+        ],
+        [
+          "blocked",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "check_seated": {
+          "router_field": "route",
+          "mapping": {
+            "seated": "seated",
+            "blocked": "blocked"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "seated",
+          "blocked"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "release_nut": {
+      "skill": "executing-feature-mating",
+      "inputs": {},
+      "outputs": {},
+      "nodes": {
+        "read_pose": {
+          "type": "tool",
+          "tool": "robot.get_ee_pose"
+        },
+        "release": {
+          "type": "script",
+          "inputs": {
+            "final_pose": {
+              "$ref": "read_pose.pose"
+            },
+            "retract_m": 0.08,
+            "open_settle_steps": 6,
+            "settle_steps": 3
+          },
+          "script": "scripts/release_nut/release_and_retract.py"
+        },
+        "verify_1": {
+          "type": "script",
+          "inputs": {
+            "peg_xy": [
+              0.79,
+              0.1
+            ],
+            "object_name": "SquareNut"
+          },
+          "script": "scripts/release_nut/verify_success.py"
+        },
+        "settle": {
+          "type": "script",
+          "inputs": {
+            "steps": 10
+          },
+          "script": "scripts/release_nut/wait_settle.py"
+        },
+        "verify_2": {
+          "type": "script",
+          "inputs": {
+            "peg_xy": [
+              0.79,
+              0.1
+            ],
+            "object_name": "SquareNut"
+          },
+          "script": "scripts/release_nut/verify_success.py"
+        },
+        "released": {
+          "type": "noop"
+        },
+        "off_peg": {
+          "type": "noop"
+        },
+        "stuck": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "read_pose"
+        ],
+        [
+          "read_pose",
+          "release"
+        ],
+        [
+          "release",
+          "verify_1"
+        ],
+        [
+          "settle",
+          "verify_2"
+        ],
+        [
+          "released",
+          "END"
+        ],
+        [
+          "off_peg",
+          "END"
+        ],
+        [
+          "stuck",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "verify_1": {
+          "router_field": "route",
+          "mapping": {
+            "success": "released",
+            "settling": "settle",
+            "off_peg": "off_peg"
+          }
+        },
+        "verify_2": {
+          "router_field": "route",
+          "mapping": {
+            "success": "released",
+            "settling": "stuck",
+            "off_peg": "off_peg"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "released",
+          "off_peg",
+          "stuck"
+        ]
+      },
+      "on_error": "blocked"
+    }
+  }
+}

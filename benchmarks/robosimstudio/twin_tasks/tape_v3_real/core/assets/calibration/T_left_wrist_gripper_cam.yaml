@@ -1,0 +1,45 @@
+name: T_left_wrist_gripper_cam
+matrix:
+- - 0.019229139702306924
+  - 0.9050699509403342
+  - 0.4248277581457811
+  - -0.06745644395398101
+- - 0.999803547402067
+  - -0.01944961589482993
+  - -0.0038182514042731375
+  - -0.015210460578765727
+- - 0.0048069521062538145
+  - 0.42481772131869067
+  - -0.9052661469783587
+  - -0.07857470917143498
+- - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+metadata:
+  method: solve_cell.py model zed_base (ChArUco, arm FK anchored)
+  runs:
+  - calibration/checkerboard_method/samples_zedxm/run_001
+  - calibration/checkerboard_method/samples_right/run_001
+  - calibration/checkerboard_method/samples_zedxm/run_002
+  - calibration/checkerboard_method/samples_right/run_002
+  - calibration/checkerboard_method/samples_zedxm/run_003
+  - calibration/checkerboard_method/samples_right/run_003
+  camera: ZED X Mini S/N SERIAL rectified left eye
+  held_out:
+    left_wrist:
+      median_px: 5.258
+      p90_px: 9.989
+      n: 839
+    left_wrist_right:
+      median_px: 4.969
+      p90_px: 9.23
+      n: 790
+    right_wrist:
+      median_px: 2.608
+      p90_px: 4.902
+      n: 683
+    zed_left:
+      median_px: 0.636
+      p90_px: 1.269
+      n: 1296

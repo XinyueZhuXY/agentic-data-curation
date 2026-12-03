@@ -1,0 +1,3 @@
+{"step_objects": {"locate_nut": "SquareNut", "grasp_handle": "SquareNut", "grasp_handle_2": "SquareNut",
+                  "carry_to_peg": "SquareNut", "carry_to_peg_2": "SquareNut", "thread_on_peg": "SquareNut",
+                  "thread_on_peg_2": "SquareNut", "release_nut": "SquareNut", "release_nut_2": "SquareNut"}}

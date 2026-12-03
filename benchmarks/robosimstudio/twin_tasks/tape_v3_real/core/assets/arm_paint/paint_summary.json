@@ -1,0 +1,48 @@
+{
+ "link2": {
+  "rule": "black within r of the listed joint centres (body frame; elbow/shoulder/wrist housings), rest white; radii set by comparing with real zed frames q0/q14/q20",
+  "joints": [
+   [
+    [
+     0.264,
+     0.0,
+     -0.06375
+    ],
+    0.055
+   ],
+   [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    0.06
+   ]
+  ],
+  "white_faces": 6846,
+  "faces": 8000
+ },
+ "link3": {
+  "rule": "black within r of the listed joint centres (body frame; elbow/shoulder/wrist housings), rest white; radii set by comparing with real zed frames q0/q14/q20",
+  "joints": [
+   [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    0.055
+   ],
+   [
+    [
+     0.06,
+     -0.245,
+     -0.002
+    ],
+    0.07
+   ]
+  ],
+  "white_faces": 6715,
+  "faces": 8000
+ }
+}

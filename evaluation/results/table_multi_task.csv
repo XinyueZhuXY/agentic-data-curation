@@ -1,0 +1,18 @@
+setting,task_id,task,privileged_code,benchmark_data,initial_code_data,final_code_data,delta,status
+robotwin_5task_pi05,click_bell,Click Bell,100.0,48,100,100,52,final
+robotwin_5task_pi05,turn_switch,Turn Switch,98.6,50,22,92,42,final
+robotwin_5task_pi05,move_can_pot,Move Can to Pot,100.0,66,100,100,34,final
+robotwin_5task_pi05,pick_dual_bottles,Pick Dual Bottles,99.2,60,96,100,40,final
+robotwin_5task_pi05,blocks_ranking_size,Blocks Ranking by Size,99.6,14,96,92,78,final
+robotwin_5task_pi05,mean,Mean,99.5,47.6,82.8,96.8,49.2,final
+libero_long_smolvla,t0,Soup and Sauce in Basket,100.0,62,14,92,30,final
+libero_long_smolvla,t1,Cheese and Butter in Basket,98.4,78,62,84,6,final
+libero_long_smolvla,t2,Moka Pot on Stove,100.0,80,52,94,14,final
+libero_long_smolvla,t3,Bowl in Drawer,99.6,92,60,96,4,final
+libero_long_smolvla,t4,Two Mugs on Plates,100.0,72,42,98,26,final
+libero_long_smolvla,t5,Book in Caddy,100.0,92,36,100,8,final
+libero_long_smolvla,t6,"Mug on Plate, Pudding",98.4,42,28,98,56,final
+libero_long_smolvla,t7,Soup and Cheese in Basket,99.8,66,14,90,24,final
+libero_long_smolvla,t8,Both Moka Pots on Stove,100.0,54,0,94,40,final
+libero_long_smolvla,t9,Mug in Microwave,99.4,76,26,90,14,final
+libero_long_smolvla,mean,Mean,99.6,71.4,33.4,93.6,22.2,final

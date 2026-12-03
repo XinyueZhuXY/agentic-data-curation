@@ -1,0 +1,298 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "pick_dual_bottles_vision",
+    "description": "Measure both bottles from depth, side-grasp them together, lift and hold them at the targets."
+  },
+  "nodes": {
+    "perceive_bottles": {
+      "type": "subgraph",
+      "ref": "perceive_bottles"
+    },
+    "grasp_bottles": {
+      "type": "subgraph",
+      "ref": "grasp_bottles"
+    },
+    "lift_and_carry": {
+      "type": "subgraph",
+      "ref": "lift_and_carry"
+    },
+    "success": {
+      "type": "end",
+      "status": "success"
+    },
+    "failure": {
+      "type": "end",
+      "status": "failure"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "perceive_bottles"
+    ]
+  ],
+  "conditional_edges": {
+    "perceive_bottles": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "grasp_bottles",
+        "not_found": "failure",
+        "failed": "failure"
+      }
+    },
+    "grasp_bottles": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "lift_and_carry",
+        "failed": "failure"
+      }
+    },
+    "lift_and_carry": {
+      "router_field": "exit",
+      "mapping": {
+        "holding": "success",
+        "failed": "failure"
+      }
+    }
+  },
+  "subgraphs": {
+    "perceive_bottles": {
+      "skill": "perceiving-standing-bottles",
+      "inputs": {},
+      "outputs": {
+        "left_bottle": {
+          "$ref": "locate.left_obb"
+        },
+        "right_bottle": {
+          "$ref": "locate.right_obb"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            }
+          },
+          "script": "scripts/perceive_bottles/locate_bottles.py"
+        },
+        "found": {
+          "type": "noop"
+        },
+        "not_found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate"
+        ],
+        [
+          "found",
+          "END"
+        ],
+        [
+          "not_found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "locate": {
+          "router_field": "route",
+          "mapping": {
+            "found": "found",
+            "not_found": "not_found"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "found",
+          "not_found"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "grasp_bottles": {
+      "skill": "grasping-bottles-side",
+      "inputs": {
+        "left_bottle": "OrientedBoundingBox",
+        "right_bottle": "OrientedBoundingBox"
+      },
+      "outputs": {
+        "left_lift": {
+          "$ref": "plan.left_lift"
+        },
+        "right_lift": {
+          "$ref": "plan.right_lift"
+        },
+        "left_carry": {
+          "$ref": "plan.left_carry"
+        },
+        "right_carry": {
+          "$ref": "plan.right_carry"
+        }
+      },
+      "nodes": {
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "left_obb": {
+              "$ref": "in.left_bottle"
+            },
+            "right_obb": {
+              "$ref": "in.right_bottle"
+            }
+          },
+          "script": "scripts/grasp_bottles/plan_bottle_grasps.py"
+        },
+        "pregrasp": {
+          "type": "tool",
+          "inputs": {
+            "left_pose": {
+              "$ref": "plan.left_pregrasp"
+            },
+            "right_pose": {
+              "$ref": "plan.right_pregrasp"
+            }
+          },
+          "tool": "robot.move_arms"
+        },
+        "approach": {
+          "type": "tool",
+          "inputs": {
+            "left_pose": {
+              "$ref": "plan.left_grasp"
+            },
+            "right_pose": {
+              "$ref": "plan.right_grasp"
+            }
+          },
+          "tool": "robot.move_arms"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "left_gripper": 0.0,
+            "right_gripper": 0.0
+          },
+          "tool": "robot.move_arms"
+        },
+        "grasped": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "plan"
+        ],
+        [
+          "plan",
+          "pregrasp"
+        ],
+        [
+          "pregrasp",
+          "approach"
+        ],
+        [
+          "approach",
+          "close"
+        ],
+        [
+          "close",
+          "grasped"
+        ],
+        [
+          "grasped",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "lift_and_carry": {
+      "skill": "carrying-held-bottles",
+      "inputs": {
+        "left_lift": "Se3Pose",
+        "right_lift": "Se3Pose",
+        "left_carry": "Se3Pose",
+        "right_carry": "Se3Pose"
+      },
+      "outputs": {},
+      "nodes": {
+        "lift": {
+          "type": "tool",
+          "inputs": {
+            "left_pose": {
+              "$ref": "in.left_lift"
+            },
+            "right_pose": {
+              "$ref": "in.right_lift"
+            }
+          },
+          "tool": "robot.move_arms"
+        },
+        "carry": {
+          "type": "tool",
+          "inputs": {
+            "left_pose": {
+              "$ref": "in.left_carry"
+            },
+            "right_pose": {
+              "$ref": "in.right_carry"
+            }
+          },
+          "tool": "robot.move_arms"
+        },
+        "holding": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "lift"
+        ],
+        [
+          "lift",
+          "carry"
+        ],
+        [
+          "carry",
+          "holding"
+        ],
+        [
+          "holding",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "holding"
+        ]
+      },
+      "on_error": "failed"
+    }
+  }
+}

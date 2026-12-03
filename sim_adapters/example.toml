@@ -1,0 +1,36 @@
+# Optional settings of sim_adapters. Copy to sim_adapters.toml at the repository root (or point $SIM_ADAPTERS_SITE at
+# a copy); every value has a default, and environment variables (sim_adapters/site.py) take precedence.
+
+[python]
+# The interpreter that runs GaP graphs in subprocesses (default: the current one; env GAP_PYTHON).
+# harness = "/path/to/venv/bin/python"
+
+[paths]
+# Ledgers and scratch output (default: <repo>/work/gap_runs; env GAP_RUNS).
+# runs = "/path/to/gap_runs"
+# Folders appended to sys.path for simulator packages that are not pip-installed.
+sys_path = []
+
+[gpus]
+# GPU ids episodes may use (default: the visible GPUs).
+# devices = [0]
+
+[skills]
+# GaP skill registries per profile, e.g. a clone of https://github.com/graph-robots/open-robot-skills
+# (env GAP_SKILL_REGISTRIES, ':'-separated, for every profile). Each profile loads them as views
+# (sim_adapters/README.md, "Skills"): the cuRobo-only bundles are left out, and a registry that only `privileged`
+# names (e.g. sim-privileged-skills) contributes the core privileged skills only.
+vision = []                                   # e.g. ["/path/to/open-robot-skills"]
+privileged = []                               # e.g. ["/path/to/sim-privileged-skills", "/path/to/open-robot-skills"]
+# hybrid = []                                 # default: the vision registries, then the privileged ones
+
+[backends.libero]
+# root = "/path/to/LIBERO"            # env LIBERO_ROOT
+
+[backends.aloha]
+# act_repo = "/path/to/act"           # env ALOHA_ACT_ROOT
+
+[backends.robotwin]
+# python = "/path/to/robotwin/bin/python"   # env ROBOTWIN_PYTHON
+# devices = [0]
+# render_cap = 2

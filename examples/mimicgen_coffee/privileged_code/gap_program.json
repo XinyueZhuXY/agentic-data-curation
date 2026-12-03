@@ -1,0 +1,7 @@
+{
+ "self_learning": {
+  "task": "mimicgen/mg1_coffee_d1.json",
+  "profile": "vision",
+  "render_gpu": 0
+ }
+}

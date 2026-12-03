@@ -1,0 +1,10 @@
+{
+ "demos_used": 0,
+ "demos_total": 10000,
+ "steps_used": 0,
+ "steps_total": 4000000,
+ "submissions_used": 0,
+ "submissions_total": 3,
+ "collect_blocks": 0,
+ "steps_per_training": 100000
+}

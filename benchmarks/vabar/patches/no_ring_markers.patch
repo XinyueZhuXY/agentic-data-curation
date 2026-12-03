@@ -1,0 +1,24 @@
+Remove the scissors' visual ring markers from the camera images (the policy sees the plain scissors).
+Apply in $VABAR_ROOT (VABAR c421a21): git apply /path/to/benchmarks/vabar/patches/no_ring_markers.patch
+
+diff --git a/tasks/tool_hanging/assets/records.py b/tasks/tool_hanging/assets/records.py
+--- a/tasks/tool_hanging/assets/records.py
++++ b/tasks/tool_hanging/assets/records.py
+@@ -691,7 +691,7 @@ def scissor_pair_1() -> ObjectSpec:
+         quat=(0.0, 0.0, s, s),
+         density=2600.0,
+         friction=0.7,
+-        visual_markers=_scissor_ring_markers(SCISSOR_PAIR_1, 0.0070),
++        visual_markers=(),
+     )
+ 
+ 
+@@ -714,7 +714,7 @@ def scissor_pair_2() -> ObjectSpec:
+         quat=(0.0, 0.0, -s, s),
+         density=5600.0,
+         friction=0.7,
+-        visual_markers=_scissor_ring_markers(SCISSOR_PAIR_2, 0.0053),
++        visual_markers=(),
+     )
+ 
+ 

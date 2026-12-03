@@ -1,0 +1,49 @@
+{
+  "schema_version": "agent2policy-task/2",
+  "id": "libero10_t1",
+  "language_description": "Put both the cream cheese box and the butter in the basket.",
+  "goal": "LIBERO's native success predicate for this task holds within 520 control steps: In(cream_cheese_1, basket_1_contain_region) AND In(butter_1, basket_1_contain_region), all on the same step.",
+  "environment": {
+    "benchmark": "LIBERO",
+    "env_name": "libero_10/1",
+    "adapter": "sim_adapters.backends.robosuite.libero:LiberoBackend",
+    "suite": "libero_10",
+    "task_id": 1,
+    "controller": "OSC_POSE",
+    "control_freq": 20,
+    "settle_steps": 10,
+    "initial_states": "sampled",
+    "fixture_samplers": "fresh_env",
+    "vision_sim_tools": [],
+    "cameras": [
+      "agentview",
+      "robot0_eye_in_hand"
+    ],
+    "camera_width": 512,
+    "camera_height": 512,
+    "note": "the env of benchmarks/libero/env.py (hf-libero 0.1.4, robosuite 1.4.0, mujoco 3.8.1; 10 settle steps; 520 steps); scenes from LIBERO's placement sampler seeded with the trial seed (never the official init states); cameras = the policy's two views (agentview, wrist), rendered at 512x512 for the graph (the policy sees them at 256x256)"
+  },
+  "privileged_state": {
+    "read_only": true,
+    "scope": "all named MuJoCo bodies, geoms, sites, joints, contacts, observations, and LIBERO goal predicates"
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.98,
+    "comparator": ">=",
+    "optimization_target": 1.0,
+    "native_success_only": true,
+    "development_episode_budget": 3000,
+    "splits": {
+      "development": {
+        "seed_start": 81000000,
+        "num_trials": 200,
+        "horizon": 520
+      },
+      "final": {
+        "seed_start": 81100000,
+        "num_trials": 500,
+        "horizon": 520
+      }
+    }
+  }
+}

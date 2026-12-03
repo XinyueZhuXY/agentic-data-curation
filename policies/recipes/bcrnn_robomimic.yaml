@@ -1,0 +1,44 @@
+# BC-RNN, low-dim (robomimic 0.3.x trainer, algo "bc"): the robomimic paper recipe.
+# LSTM 2 x 400, sequence length 10, GMM head with 5 modes, no actor MLP, batch 100, 2000 epochs x 100 steps
+# (= 200,000 steps); low-dim obs = eef_pos, eef_quat, gripper_qpos per robot + object.
+# Learning rate: robomimic 1e-4 (scripts/generate_paper_configs.py, ph datasets); MimicGen datasets 1e-3
+# (MimicGen utils/config_utils.py), chosen from the dataset's env_name.
+# No rollouts during training: the last checkpoint is evaluated on the fixed held-out scenes.
+# Fixed. A training may change only its length (--steps).
+
+steps: 200000                 # default when --steps is not given; num_epochs = steps / steps_per_epoch
+steps_per_epoch: 100          # robomimic experiment.epoch_every_n_steps
+save_every_frac: 0.1          # checkpoint every 10% of training (every 200 epochs), plus last
+low_dim_keys: auto            # auto = eef_pos, eef_quat, gripper_qpos per robot in the data + object
+
+# the benchmark is read from the dataset's env_args env_name; anything not listed is "mimicgen"
+robomimic_envs: [Lift, PickPlaceCan, NutAssemblySquare, TwoArmTransport, ToolHang]
+benchmark_overrides:
+  robomimic:
+    algo.optim_params.policy.learning_rate.initial: 0.0001
+  mimicgen: {}
+
+robomimic:                    # dotted robomimic config keys
+  algo.rnn.enabled: true
+  algo.rnn.horizon: 10
+  algo.rnn.hidden_dim: 400
+  algo.rnn.num_layers: 2
+  algo.rnn.rnn_type: LSTM
+  algo.gmm.enabled: true
+  algo.gmm.num_modes: 5
+  algo.actor_layer_dims: []
+  algo.optim_params.policy.learning_rate.initial: 0.001   # robomimic data: 1e-4 (benchmark_overrides)
+  train.seq_length: 10
+  train.batch_size: 100
+  train.hdf5_cache_mode: low_dim
+  train.hdf5_normalize_obs: false
+  train.num_data_workers: 0   # whole low-dim dataset is cached in memory; workers only cost CPU
+  train.hdf5_filter_key: null # all demos (robomimic paper and MimicGen train on the full set)
+  experiment.validate: false
+  experiment.rollout.enabled: false
+  experiment.save.enabled: true
+  experiment.save.on_best_validation: false
+  experiment.save.on_best_rollout_return: false
+  experiment.save.on_best_rollout_success_rate: false
+  experiment.logging.log_tb: true
+  experiment.logging.log_wandb: false

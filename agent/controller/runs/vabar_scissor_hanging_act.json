@@ -1,0 +1,79 @@
+{
+ "run_id": "RUN_ID",
+ "bench": "vabar",
+ "task": "scissors_level1",
+ "arch": "act",
+ "python": "$SIM_PYTHON",
+ "policy_python": "$POLICY_PYTHON",
+ "code": "$RUN_ROOT/code",
+ "task_meta": {
+  "train_file": "demo.hdf5",
+  "train_episodes": 200,
+  "stock_steps": 100000,
+  "steps_per_epoch": 100,
+  "policy_fragment": "act_c_vabar",
+  "recipe": {
+   "image_keys": "eye_in_hand_left_rgb,eye_in_hand_right_rgb",
+   "proprio_keys": "state",
+   "student_env": "yam",
+   "num_workers": "12"
+  },
+  "collect_workers": 2,
+  "check_workers": 2,
+  "eval_workers": 5,
+  "submit_workers": 5,
+  "auto_eval_workers": 3,
+  "train_cpus": 12,
+  "train_slots": "whole",
+  "policy_eval_gpu": "half",
+  "code_gpu": "whole",
+  "probe_frac": 0.25,
+  "visibility": {
+   "setting": "vabar_scissor_hanging_act",
+   "backend": "vabar",
+   "cameras": "eye_in_hand_left:320x180,eye_in_hand_right:320x180",
+   "python": "$SIM_PYTHON",
+   "gpu": "one",
+   "workers": 1
+  }
+ },
+ "caps": {
+  "collect_flags": [
+   "check",
+   "check_n"
+  ],
+  "eval_flags": [
+   "n-action-steps"
+  ],
+  "eval_records": "rollouts"
+ },
+ "gpus": [],
+ "heldout_n": 200,
+ "success_field": null,
+ "eval_python": "",
+ "renderer_jobs": false,
+ "env_source": "",
+ "check_script": "",
+ "failure_analysis_python": "$ANALYSIS_PYTHON",
+ "action_noise": false,
+ "disabled": [],
+ "seeds": {
+  "heldout": 2000000,
+  "dev": 1000000,
+  "check": 4000000,
+  "precheck": 4500000,
+  "demo_block": 50000,
+  "demo_span": 1000000,
+  "demo0": 47000000
+ },
+ "recipe_locked": true,
+ "fixed_data": null,
+ "env_extra": "",
+ "max_train_demos": 1000,
+ "budget": {
+  "demos_total": 10000,
+  "steps_total": 4000000,
+  "submissions_total": 3,
+  "steps_per_training": 100000
+ }
+}

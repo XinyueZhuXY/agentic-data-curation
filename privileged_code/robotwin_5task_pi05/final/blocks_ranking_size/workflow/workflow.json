@@ -1,0 +1,1511 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "blocks_ranking_size",
+    "description": "Rank three cubes by size from head-camera depth and set them in a row, largest left, smallest right."
+  },
+  "nodes": {
+    "done": {
+      "type": "end",
+      "status": "success"
+    },
+    "abort": {
+      "type": "end",
+      "status": "failure"
+    },
+    "perceive": {
+      "type": "subgraph",
+      "ref": "perceive_cubes"
+    },
+    "grasp_large": {
+      "type": "subgraph",
+      "ref": "grasp_large"
+    },
+    "grasp_large_retry": {
+      "type": "subgraph",
+      "ref": "grasp_large_other_arm"
+    },
+    "place_large": {
+      "type": "subgraph",
+      "ref": "place_large"
+    },
+    "regrasp_large": {
+      "type": "subgraph",
+      "ref": "grasp_large"
+    },
+    "replace_large": {
+      "type": "subgraph",
+      "ref": "place_large"
+    },
+    "grasp_medium": {
+      "type": "subgraph",
+      "ref": "grasp_medium"
+    },
+    "grasp_medium_retry": {
+      "type": "subgraph",
+      "ref": "grasp_medium_other_arm"
+    },
+    "place_medium": {
+      "type": "subgraph",
+      "ref": "place_medium"
+    },
+    "regrasp_medium": {
+      "type": "subgraph",
+      "ref": "grasp_medium"
+    },
+    "replace_medium": {
+      "type": "subgraph",
+      "ref": "place_medium"
+    },
+    "grasp_small": {
+      "type": "subgraph",
+      "ref": "grasp_small"
+    },
+    "grasp_small_retry": {
+      "type": "subgraph",
+      "ref": "grasp_small_other_arm"
+    },
+    "place_small": {
+      "type": "subgraph",
+      "ref": "place_small"
+    },
+    "regrasp_small": {
+      "type": "subgraph",
+      "ref": "grasp_small"
+    },
+    "replace_small": {
+      "type": "subgraph",
+      "ref": "place_small"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "perceive"
+    ]
+  ],
+  "conditional_edges": {
+    "perceive": {
+      "router_field": "exit",
+      "mapping": {
+        "planned": "grasp_large",
+        "not_found": "abort",
+        "failed": "abort"
+      }
+    },
+    "grasp_large": {
+      "router_field": "exit",
+      "mapping": {
+        "held": "place_large",
+        "missed": "grasp_large_retry",
+        "not_found": "abort",
+        "failed": "grasp_large_retry"
+      }
+    },
+    "grasp_large_retry": {
+      "router_field": "exit",
+      "mapping": {
+        "held": "place_large",
+        "missed": "abort",
+        "not_found": "abort",
+        "failed": "abort"
+      }
+    },
+    "place_large": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "grasp_medium",
+        "not_placed": "regrasp_large",
+        "failed": "replace_large"
+      }
+    },
+    "regrasp_large": {
+      "router_field": "exit",
+      "mapping": {
+        "held": "replace_large",
+        "missed": "abort",
+        "not_found": "abort",
+        "failed": "abort"
+      }
+    },
+    "replace_large": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "grasp_medium",
+        "not_placed": "grasp_medium",
+        "failed": "abort"
+      }
+    },
+    "grasp_medium": {
+      "router_field": "exit",
+      "mapping": {
+        "held": "place_medium",
+        "missed": "grasp_medium_retry",
+        "not_found": "abort",
+        "failed": "grasp_medium_retry"
+      }
+    },
+    "grasp_medium_retry": {
+      "router_field": "exit",
+      "mapping": {
+        "held": "place_medium",
+        "missed": "abort",
+        "not_found": "abort",
+        "failed": "abort"
+      }
+    },
+    "place_medium": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "grasp_small",
+        "not_placed": "regrasp_medium",
+        "failed": "replace_medium"
+      }
+    },
+    "regrasp_medium": {
+      "router_field": "exit",
+      "mapping": {
+        "held": "replace_medium",
+        "missed": "abort",
+        "not_found": "abort",
+        "failed": "abort"
+      }
+    },
+    "replace_medium": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "grasp_small",
+        "not_placed": "grasp_small",
+        "failed": "abort"
+      }
+    },
+    "grasp_small": {
+      "router_field": "exit",
+      "mapping": {
+        "held": "place_small",
+        "missed": "grasp_small_retry",
+        "not_found": "abort",
+        "failed": "grasp_small_retry"
+      }
+    },
+    "grasp_small_retry": {
+      "router_field": "exit",
+      "mapping": {
+        "held": "place_small",
+        "missed": "abort",
+        "not_found": "abort",
+        "failed": "abort"
+      }
+    },
+    "place_small": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "done",
+        "not_placed": "regrasp_small",
+        "failed": "replace_small"
+      }
+    },
+    "regrasp_small": {
+      "router_field": "exit",
+      "mapping": {
+        "held": "replace_small",
+        "missed": "abort",
+        "not_found": "abort",
+        "failed": "abort"
+      }
+    },
+    "replace_small": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "done",
+        "not_placed": "done",
+        "failed": "abort"
+      }
+    }
+  },
+  "subgraphs": {
+    "perceive_cubes": {
+      "skill": "generic",
+      "inputs": {},
+      "outputs": {
+        "row_plan": {
+          "$ref": "plan.plan_json"
+        }
+      },
+      "nodes": {
+        "look": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "cubes": {
+              "$ref": "look.cubes"
+            }
+          },
+          "script": "scripts/perceive_cubes/plan_line.py"
+        },
+        "planned": {
+          "type": "noop"
+        },
+        "not_found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "look"
+        ],
+        [
+          "plan",
+          "planned"
+        ],
+        [
+          "planned",
+          "END"
+        ],
+        [
+          "not_found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "look": {
+          "router_field": "route",
+          "mapping": {
+            "found": "plan",
+            "not_found": "not_found"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "planned",
+          "not_found"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "grasp_large": {
+      "skill": "generic",
+      "inputs": {
+        "row_plan": "str"
+      },
+      "outputs": {
+        "large_grasp": {
+          "$ref": "grasp.record"
+        }
+      },
+      "nodes": {
+        "look": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "rank": "large",
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "blobs": {
+              "$ref": "look.blobs"
+            }
+          },
+          "script": "scripts/move_cube/locate_cube.py"
+        },
+        "hover": {
+          "type": "script",
+          "inputs": {
+            "cube": {
+              "$ref": "locate.cube"
+            },
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "other_arm": false
+          },
+          "script": "scripts/move_cube/hover_over.py"
+        },
+        "look_close": {
+          "type": "script",
+          "inputs": {
+            "camera_name": {
+              "$ref": "hover.camera_name"
+            }
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "grasp": {
+          "type": "script",
+          "inputs": {
+            "hover": {
+              "$ref": "hover"
+            },
+            "close_blobs": {
+              "$ref": "look_close.blobs"
+            }
+          },
+          "script": "scripts/move_cube/grasp_cube.py"
+        },
+        "relook": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "check_held": {
+          "type": "script",
+          "inputs": {
+            "grasp": {
+              "$ref": "grasp"
+            },
+            "blobs": {
+              "$ref": "relook.blobs"
+            }
+          },
+          "script": "scripts/move_cube/check_held.py"
+        },
+        "held": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        },
+        "not_found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "look"
+        ],
+        [
+          "look",
+          "locate"
+        ],
+        [
+          "hover",
+          "look_close"
+        ],
+        [
+          "look_close",
+          "grasp"
+        ],
+        [
+          "grasp",
+          "relook"
+        ],
+        [
+          "relook",
+          "check_held"
+        ],
+        [
+          "held",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ],
+        [
+          "not_found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "locate": {
+          "router_field": "route",
+          "mapping": {
+            "found": "hover",
+            "not_found": "not_found"
+          }
+        },
+        "check_held": {
+          "router_field": "route",
+          "mapping": {
+            "held": "held",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "held",
+          "missed",
+          "not_found"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "grasp_large_other_arm": {
+      "skill": "generic",
+      "inputs": {
+        "row_plan": "str"
+      },
+      "outputs": {
+        "large_grasp": {
+          "$ref": "grasp.record"
+        }
+      },
+      "nodes": {
+        "look": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "rank": "large",
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "blobs": {
+              "$ref": "look.blobs"
+            }
+          },
+          "script": "scripts/move_cube/locate_cube.py"
+        },
+        "hover": {
+          "type": "script",
+          "inputs": {
+            "cube": {
+              "$ref": "locate.cube"
+            },
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "other_arm": true
+          },
+          "script": "scripts/move_cube/hover_over.py"
+        },
+        "look_close": {
+          "type": "script",
+          "inputs": {
+            "camera_name": {
+              "$ref": "hover.camera_name"
+            }
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "grasp": {
+          "type": "script",
+          "inputs": {
+            "hover": {
+              "$ref": "hover"
+            },
+            "close_blobs": {
+              "$ref": "look_close.blobs"
+            }
+          },
+          "script": "scripts/move_cube/grasp_cube.py"
+        },
+        "relook": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "check_held": {
+          "type": "script",
+          "inputs": {
+            "grasp": {
+              "$ref": "grasp"
+            },
+            "blobs": {
+              "$ref": "relook.blobs"
+            }
+          },
+          "script": "scripts/move_cube/check_held.py"
+        },
+        "held": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        },
+        "not_found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "look"
+        ],
+        [
+          "look",
+          "locate"
+        ],
+        [
+          "hover",
+          "look_close"
+        ],
+        [
+          "look_close",
+          "grasp"
+        ],
+        [
+          "grasp",
+          "relook"
+        ],
+        [
+          "relook",
+          "check_held"
+        ],
+        [
+          "held",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ],
+        [
+          "not_found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "locate": {
+          "router_field": "route",
+          "mapping": {
+            "found": "hover",
+            "not_found": "not_found"
+          }
+        },
+        "check_held": {
+          "router_field": "route",
+          "mapping": {
+            "held": "held",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "held",
+          "missed",
+          "not_found"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "place_large": {
+      "skill": "generic",
+      "inputs": {
+        "large_grasp": "str",
+        "row_plan": "str"
+      },
+      "outputs": {},
+      "nodes": {
+        "place": {
+          "type": "script",
+          "inputs": {
+            "grasp": {
+              "$ref": "in.large_grasp"
+            },
+            "plan": {
+              "$ref": "in.row_plan"
+            }
+          },
+          "script": "scripts/move_cube/place_cube.py"
+        },
+        "relook": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "check_placed": {
+          "type": "script",
+          "inputs": {
+            "grasp": {
+              "$ref": "in.large_grasp"
+            },
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "blobs": {
+              "$ref": "relook.blobs"
+            }
+          },
+          "script": "scripts/move_cube/check_placed.py"
+        },
+        "placed": {
+          "type": "noop"
+        },
+        "not_placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "place"
+        ],
+        [
+          "place",
+          "relook"
+        ],
+        [
+          "relook",
+          "check_placed"
+        ],
+        [
+          "placed",
+          "END"
+        ],
+        [
+          "not_placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "check_placed": {
+          "router_field": "route",
+          "mapping": {
+            "placed": "placed",
+            "not_placed": "not_placed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed",
+          "not_placed"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "grasp_medium": {
+      "skill": "generic",
+      "inputs": {
+        "row_plan": "str"
+      },
+      "outputs": {
+        "medium_grasp": {
+          "$ref": "grasp.record"
+        }
+      },
+      "nodes": {
+        "look": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "rank": "medium",
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "blobs": {
+              "$ref": "look.blobs"
+            }
+          },
+          "script": "scripts/move_cube/locate_cube.py"
+        },
+        "hover": {
+          "type": "script",
+          "inputs": {
+            "cube": {
+              "$ref": "locate.cube"
+            },
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "other_arm": false
+          },
+          "script": "scripts/move_cube/hover_over.py"
+        },
+        "look_close": {
+          "type": "script",
+          "inputs": {
+            "camera_name": {
+              "$ref": "hover.camera_name"
+            }
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "grasp": {
+          "type": "script",
+          "inputs": {
+            "hover": {
+              "$ref": "hover"
+            },
+            "close_blobs": {
+              "$ref": "look_close.blobs"
+            }
+          },
+          "script": "scripts/move_cube/grasp_cube.py"
+        },
+        "relook": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "check_held": {
+          "type": "script",
+          "inputs": {
+            "grasp": {
+              "$ref": "grasp"
+            },
+            "blobs": {
+              "$ref": "relook.blobs"
+            }
+          },
+          "script": "scripts/move_cube/check_held.py"
+        },
+        "held": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        },
+        "not_found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "look"
+        ],
+        [
+          "look",
+          "locate"
+        ],
+        [
+          "hover",
+          "look_close"
+        ],
+        [
+          "look_close",
+          "grasp"
+        ],
+        [
+          "grasp",
+          "relook"
+        ],
+        [
+          "relook",
+          "check_held"
+        ],
+        [
+          "held",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ],
+        [
+          "not_found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "locate": {
+          "router_field": "route",
+          "mapping": {
+            "found": "hover",
+            "not_found": "not_found"
+          }
+        },
+        "check_held": {
+          "router_field": "route",
+          "mapping": {
+            "held": "held",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "held",
+          "missed",
+          "not_found"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "grasp_medium_other_arm": {
+      "skill": "generic",
+      "inputs": {
+        "row_plan": "str"
+      },
+      "outputs": {
+        "medium_grasp": {
+          "$ref": "grasp.record"
+        }
+      },
+      "nodes": {
+        "look": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "rank": "medium",
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "blobs": {
+              "$ref": "look.blobs"
+            }
+          },
+          "script": "scripts/move_cube/locate_cube.py"
+        },
+        "hover": {
+          "type": "script",
+          "inputs": {
+            "cube": {
+              "$ref": "locate.cube"
+            },
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "other_arm": true
+          },
+          "script": "scripts/move_cube/hover_over.py"
+        },
+        "look_close": {
+          "type": "script",
+          "inputs": {
+            "camera_name": {
+              "$ref": "hover.camera_name"
+            }
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "grasp": {
+          "type": "script",
+          "inputs": {
+            "hover": {
+              "$ref": "hover"
+            },
+            "close_blobs": {
+              "$ref": "look_close.blobs"
+            }
+          },
+          "script": "scripts/move_cube/grasp_cube.py"
+        },
+        "relook": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "check_held": {
+          "type": "script",
+          "inputs": {
+            "grasp": {
+              "$ref": "grasp"
+            },
+            "blobs": {
+              "$ref": "relook.blobs"
+            }
+          },
+          "script": "scripts/move_cube/check_held.py"
+        },
+        "held": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        },
+        "not_found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "look"
+        ],
+        [
+          "look",
+          "locate"
+        ],
+        [
+          "hover",
+          "look_close"
+        ],
+        [
+          "look_close",
+          "grasp"
+        ],
+        [
+          "grasp",
+          "relook"
+        ],
+        [
+          "relook",
+          "check_held"
+        ],
+        [
+          "held",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ],
+        [
+          "not_found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "locate": {
+          "router_field": "route",
+          "mapping": {
+            "found": "hover",
+            "not_found": "not_found"
+          }
+        },
+        "check_held": {
+          "router_field": "route",
+          "mapping": {
+            "held": "held",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "held",
+          "missed",
+          "not_found"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "place_medium": {
+      "skill": "generic",
+      "inputs": {
+        "medium_grasp": "str",
+        "row_plan": "str"
+      },
+      "outputs": {},
+      "nodes": {
+        "place": {
+          "type": "script",
+          "inputs": {
+            "grasp": {
+              "$ref": "in.medium_grasp"
+            },
+            "plan": {
+              "$ref": "in.row_plan"
+            }
+          },
+          "script": "scripts/move_cube/place_cube.py"
+        },
+        "relook": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "check_placed": {
+          "type": "script",
+          "inputs": {
+            "grasp": {
+              "$ref": "in.medium_grasp"
+            },
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "blobs": {
+              "$ref": "relook.blobs"
+            }
+          },
+          "script": "scripts/move_cube/check_placed.py"
+        },
+        "placed": {
+          "type": "noop"
+        },
+        "not_placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "place"
+        ],
+        [
+          "place",
+          "relook"
+        ],
+        [
+          "relook",
+          "check_placed"
+        ],
+        [
+          "placed",
+          "END"
+        ],
+        [
+          "not_placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "check_placed": {
+          "router_field": "route",
+          "mapping": {
+            "placed": "placed",
+            "not_placed": "not_placed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed",
+          "not_placed"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "grasp_small": {
+      "skill": "generic",
+      "inputs": {
+        "row_plan": "str"
+      },
+      "outputs": {
+        "small_grasp": {
+          "$ref": "grasp.record"
+        }
+      },
+      "nodes": {
+        "look": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "rank": "small",
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "blobs": {
+              "$ref": "look.blobs"
+            }
+          },
+          "script": "scripts/move_cube/locate_cube.py"
+        },
+        "hover": {
+          "type": "script",
+          "inputs": {
+            "cube": {
+              "$ref": "locate.cube"
+            },
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "other_arm": false
+          },
+          "script": "scripts/move_cube/hover_over.py"
+        },
+        "look_close": {
+          "type": "script",
+          "inputs": {
+            "camera_name": {
+              "$ref": "hover.camera_name"
+            }
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "grasp": {
+          "type": "script",
+          "inputs": {
+            "hover": {
+              "$ref": "hover"
+            },
+            "close_blobs": {
+              "$ref": "look_close.blobs"
+            }
+          },
+          "script": "scripts/move_cube/grasp_cube.py"
+        },
+        "relook": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "check_held": {
+          "type": "script",
+          "inputs": {
+            "grasp": {
+              "$ref": "grasp"
+            },
+            "blobs": {
+              "$ref": "relook.blobs"
+            }
+          },
+          "script": "scripts/move_cube/check_held.py"
+        },
+        "held": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        },
+        "not_found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "look"
+        ],
+        [
+          "look",
+          "locate"
+        ],
+        [
+          "hover",
+          "look_close"
+        ],
+        [
+          "look_close",
+          "grasp"
+        ],
+        [
+          "grasp",
+          "relook"
+        ],
+        [
+          "relook",
+          "check_held"
+        ],
+        [
+          "held",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ],
+        [
+          "not_found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "locate": {
+          "router_field": "route",
+          "mapping": {
+            "found": "hover",
+            "not_found": "not_found"
+          }
+        },
+        "check_held": {
+          "router_field": "route",
+          "mapping": {
+            "held": "held",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "held",
+          "missed",
+          "not_found"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "grasp_small_other_arm": {
+      "skill": "generic",
+      "inputs": {
+        "row_plan": "str"
+      },
+      "outputs": {
+        "small_grasp": {
+          "$ref": "grasp.record"
+        }
+      },
+      "nodes": {
+        "look": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "rank": "small",
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "blobs": {
+              "$ref": "look.blobs"
+            }
+          },
+          "script": "scripts/move_cube/locate_cube.py"
+        },
+        "hover": {
+          "type": "script",
+          "inputs": {
+            "cube": {
+              "$ref": "locate.cube"
+            },
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "other_arm": true
+          },
+          "script": "scripts/move_cube/hover_over.py"
+        },
+        "look_close": {
+          "type": "script",
+          "inputs": {
+            "camera_name": {
+              "$ref": "hover.camera_name"
+            }
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "grasp": {
+          "type": "script",
+          "inputs": {
+            "hover": {
+              "$ref": "hover"
+            },
+            "close_blobs": {
+              "$ref": "look_close.blobs"
+            }
+          },
+          "script": "scripts/move_cube/grasp_cube.py"
+        },
+        "relook": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "check_held": {
+          "type": "script",
+          "inputs": {
+            "grasp": {
+              "$ref": "grasp"
+            },
+            "blobs": {
+              "$ref": "relook.blobs"
+            }
+          },
+          "script": "scripts/move_cube/check_held.py"
+        },
+        "held": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        },
+        "not_found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "look"
+        ],
+        [
+          "look",
+          "locate"
+        ],
+        [
+          "hover",
+          "look_close"
+        ],
+        [
+          "look_close",
+          "grasp"
+        ],
+        [
+          "grasp",
+          "relook"
+        ],
+        [
+          "relook",
+          "check_held"
+        ],
+        [
+          "held",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ],
+        [
+          "not_found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "locate": {
+          "router_field": "route",
+          "mapping": {
+            "found": "hover",
+            "not_found": "not_found"
+          }
+        },
+        "check_held": {
+          "router_field": "route",
+          "mapping": {
+            "held": "held",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "held",
+          "missed",
+          "not_found"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "place_small": {
+      "skill": "generic",
+      "inputs": {
+        "small_grasp": "str",
+        "row_plan": "str"
+      },
+      "outputs": {},
+      "nodes": {
+        "place": {
+          "type": "script",
+          "inputs": {
+            "grasp": {
+              "$ref": "in.small_grasp"
+            },
+            "plan": {
+              "$ref": "in.row_plan"
+            }
+          },
+          "script": "scripts/move_cube/place_cube.py"
+        },
+        "relook": {
+          "type": "script",
+          "inputs": {
+            "camera_name": "head_camera"
+          },
+          "script": "scripts/perceive_cubes/find_cubes.py"
+        },
+        "check_placed": {
+          "type": "script",
+          "inputs": {
+            "grasp": {
+              "$ref": "in.small_grasp"
+            },
+            "plan": {
+              "$ref": "in.row_plan"
+            },
+            "blobs": {
+              "$ref": "relook.blobs"
+            }
+          },
+          "script": "scripts/move_cube/check_placed.py"
+        },
+        "placed": {
+          "type": "noop"
+        },
+        "not_placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "place"
+        ],
+        [
+          "place",
+          "relook"
+        ],
+        [
+          "relook",
+          "check_placed"
+        ],
+        [
+          "placed",
+          "END"
+        ],
+        [
+          "not_placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "check_placed": {
+          "router_field": "route",
+          "mapping": {
+            "placed": "placed",
+            "not_placed": "not_placed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed",
+          "not_placed"
+        ]
+      },
+      "on_error": "failed"
+    }
+  }
+}

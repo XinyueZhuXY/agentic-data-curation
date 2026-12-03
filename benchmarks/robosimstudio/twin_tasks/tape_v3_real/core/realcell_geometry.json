@@ -1,0 +1,69 @@
+{
+ "_doc": "Real-cell near-field structure as simple visual-only 3D geometry (table frame, metres); colliders of the inherited cell unchanged. Fitted to camera frames (edge chamfer, zed_left + left_wrist home frames). Far field (beyond the window) is the only photo: a large plane far behind the glass.",
+ "desk_top_z": -0.13,
+ "desk_x": [
+  -0.4,
+  0.86
+ ],
+ "desk_y": [
+  0.11,
+  1.1
+ ],
+ "sill_front_x": 0.67,
+ "sill_back_x": 0.72,
+ "sill_top_z": 0.008,
+ "post_xy": [
+  0.6691,
+  0.1906
+ ],
+ "post_half": [
+  0.01,
+  0.01
+ ],
+ "post_top_z": 1.2,
+ "far_x": 3.0,
+ "colours": {
+  "desk": [
+   0.8,
+   0.8,
+   0.78
+  ],
+  "sill": [
+   0.62,
+   0.42,
+   0.2
+  ],
+  "post": [
+   0.62,
+   0.63,
+   0.64
+  ],
+  "plate": [
+   0.06,
+   0.06,
+   0.065
+  ],
+  "apron": [
+   0.8,
+   0.8,
+   0.78
+  ]
+ },
+ "plate_x": [
+  -0.4,
+  0.67
+ ],
+ "plate_y": [
+  0.115,
+  1.1
+ ],
+ "plate_thick": 0.006,
+ "sill_y": [
+  -1.4,
+  1.1
+ ],
+ "_fit": "zed_left and left_wrist home frames: near-field fixture chamfer 5.6 px mean",
+ "sill_cap_thick": 0.008,
+ "_layout": "window sill: white painted front face (apron, desk level to sill top) with a wooden top cap; black desk plate in front of it on the left of the mat",
+ "_note_sill": "sill front moved to the mat back edge (.67; the real mat butts against the wood, no white face visible behind the mat), top 8 mm above the mat (right-wrist view)"
+}

@@ -1,0 +1,577 @@
+{
+ "version": 3,
+ "meta": {
+  "name": "libero10_t6_vision",
+  "description": "Put the white mug on the plate and the chocolate pudding to the right of the plate."
+ },
+ "nodes": {
+  "perceive_scene": {
+   "type": "subgraph",
+   "ref": "perceive_scene"
+  },
+  "grasp_mug": {
+   "type": "subgraph",
+   "inputs": {
+    "mug_obb": {
+     "$ref": "perceive_scene.mug_obb"
+    }
+   },
+   "ref": "grasp_mug"
+  },
+  "place_mug": {
+   "type": "subgraph",
+   "inputs": {
+    "anchor_obb": {
+     "$ref": "perceive_scene.plate_obb"
+    },
+    "table_z": {
+     "$ref": "perceive_scene.table_z"
+    },
+    "held_offset": {
+     "$ref": "grasp_mug.grasp_offset"
+    }
+   },
+   "ref": "place_mug"
+  },
+  "grasp_pudding": {
+   "type": "subgraph",
+   "inputs": {
+    "pudding_obb": {
+     "$ref": "perceive_scene.pudding_obb"
+    }
+   },
+   "ref": "grasp_pudding"
+  },
+  "place_pudding": {
+   "type": "subgraph",
+   "inputs": {
+    "anchor_obb": {
+     "$ref": "perceive_scene.plate_obb"
+    },
+    "table_z": {
+     "$ref": "perceive_scene.table_z"
+    }
+   },
+   "ref": "place_pudding"
+  },
+  "done": {
+   "type": "end",
+   "status": "success"
+  },
+  "abort": {
+   "type": "end",
+   "status": "failure"
+  }
+ },
+ "edges": [
+  [
+   "START",
+   "perceive_scene"
+  ]
+ ],
+ "conditional_edges": {
+  "perceive_scene": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "grasp_pudding",
+    "not_found": "abort"
+   }
+  },
+  "grasp_pudding": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "place_pudding",
+    "failed": "abort"
+   }
+  },
+  "place_pudding": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "grasp_mug",
+    "blocked": "abort"
+   }
+  },
+  "grasp_mug": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "place_mug",
+    "failed": "abort"
+   }
+  },
+  "place_mug": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "done",
+    "blocked": "abort"
+   }
+  }
+ },
+ "subgraphs": {
+  "perceive_scene": {
+   "skill": "perceiving-objects-by-height",
+   "inputs": {},
+   "outputs": {
+    "mug_obb": {
+     "$ref": "perceive.mug_obb"
+    },
+    "plate_obb": {
+     "$ref": "perceive.plate_obb"
+    },
+    "pudding_obb": {
+     "$ref": "perceive.pudding_obb"
+    },
+    "table_z": {
+     "$ref": "perceive.table_z"
+    }
+   },
+   "nodes": {
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "perceive": {
+     "type": "script",
+     "inputs": {
+      "cameras": {
+       "$ref": "observe.cameras"
+      }
+     },
+     "script": "scripts/perceive_scene/perceive_by_height.py"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "observe"
+    ],
+    [
+     "observe",
+     "perceive"
+    ],
+    [
+     "perceive",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": "route",
+    "success_values": [
+     "found"
+    ]
+   },
+   "on_error": "not_found"
+  },
+  "grasp_mug": {
+   "skill": "grasping-direct-ik",
+   "inputs": {
+    "mug_obb": "OrientedBoundingBox"
+   },
+   "outputs": {
+    "grasp_pose": {
+     "$ref": "compute_grasp.grasp_pose"
+    },
+    "grasp_offset": {
+     "$ref": "compute_grasp.grasp_offset"
+    }
+   },
+   "nodes": {
+    "open": {
+     "type": "tool",
+     "inputs": {
+      "settle_steps": 4
+     },
+     "tool": "robot.open_gripper"
+    },
+    "compute_grasp": {
+     "type": "script",
+     "inputs": {
+      "mug_obb": {
+       "$ref": "in.mug_obb"
+      },
+      "side_deg": 0.0,
+      "depth_below_rim": 0.025,
+      "mode": "radial"
+     },
+     "script": "scripts/grasp_mug/rim_grasp_pose.py"
+    },
+    "compute_align": {
+     "type": "script",
+     "inputs": {
+      "grasp_pose": {
+       "$ref": "compute_grasp.grasp_pose"
+      },
+      "target_obb": {
+       "$ref": "in.mug_obb"
+      },
+      "clearance": 0.06
+     },
+     "script": "scripts/grasp_mug/compute_align_pose.py"
+    },
+    "rotate_align": {
+     "type": "tool",
+     "inputs": {
+      "pose": {
+       "$ref": "compute_align.align_pose"
+      }
+     },
+     "tool": "robot.go_to_pose_cartesian"
+    },
+    "descend": {
+     "type": "tool",
+     "inputs": {
+      "pose": {
+       "$ref": "compute_grasp.grasp_pose"
+      }
+     },
+     "tool": "robot.go_to_pose_cartesian"
+    },
+    "close": {
+     "type": "script",
+     "inputs": {
+      "close": true,
+      "max_steps": 20
+     },
+     "script": "scripts/common/grip_until_still.py"
+    },
+    "grasped": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "open"
+    ],
+    [
+     "open",
+     "compute_grasp"
+    ],
+    [
+     "compute_grasp",
+     "compute_align"
+    ],
+    [
+     "compute_align",
+     "rotate_align"
+    ],
+    [
+     "rotate_align",
+     "descend"
+    ],
+    [
+     "descend",
+     "close"
+    ],
+    [
+     "close",
+     "grasped"
+    ],
+    [
+     "grasped",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "grasped"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "place_mug": {
+   "skill": "transporting-objects",
+   "inputs": {
+    "anchor_obb": "OrientedBoundingBox",
+    "table_z": "float",
+    "held_offset": "Vec3"
+   },
+   "outputs": {
+    "target": {
+     "$ref": "compute_drop.target"
+    }
+   },
+   "nodes": {
+    "compute_drop": {
+     "type": "script",
+     "inputs": {
+      "anchor_obb": {
+       "$ref": "in.anchor_obb"
+      },
+      "held_base_z": {
+       "$ref": "in.table_z"
+      },
+      "held_offset": {
+       "$ref": "in.held_offset"
+      },
+      "release_gap": 0.006,
+      "carry_clearance": 0.04,
+      "offset_x": 0.01,
+      "offset_y": -0.017
+     },
+     "script": "scripts/place_mug/compute_drop_pose.py"
+    },
+    "move_above": {
+     "type": "script",
+     "inputs": {
+      "above_pose": {
+       "$ref": "compute_drop.above_pose"
+      }
+     },
+     "script": "scripts/place_mug/carry_to.py"
+    },
+    "release": {
+     "type": "script",
+     "inputs": {
+      "drop_pose": {
+       "$ref": "compute_drop.drop_pose"
+      }
+     },
+     "script": "scripts/place_mug/descend_release.py"
+    },
+    "placed": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "compute_drop"
+    ],
+    [
+     "compute_drop",
+     "move_above"
+    ],
+    [
+     "move_above",
+     "release"
+    ],
+    [
+     "release",
+     "placed"
+    ],
+    [
+     "placed",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "placed"
+    ]
+   },
+   "on_error": "blocked"
+  },
+  "grasp_pudding": {
+   "skill": "grasping-direct-ik",
+   "inputs": {
+    "pudding_obb": "OrientedBoundingBox"
+   },
+   "outputs": {
+    "grasp_pose": {
+     "$ref": "compute_grasp.grasp_pose"
+    }
+   },
+   "nodes": {
+    "open": {
+     "type": "script",
+     "inputs": {
+      "close": false,
+      "max_steps": 12
+     },
+     "script": "scripts/common/grip_until_still.py"
+    },
+    "compute_grasp": {
+     "type": "script",
+     "inputs": {
+      "target_obb": {
+       "$ref": "in.pudding_obb"
+      }
+     },
+     "script": "scripts/grasp_pudding/short_axis_pose.py"
+    },
+    "compute_align": {
+     "type": "script",
+     "inputs": {
+      "grasp_pose": {
+       "$ref": "compute_grasp.grasp_pose"
+      },
+      "target_obb": {
+       "$ref": "in.pudding_obb"
+      },
+      "clearance": 0.06
+     },
+     "script": "scripts/grasp_pudding/compute_align_pose.py"
+    },
+    "rotate_align": {
+     "type": "tool",
+     "inputs": {
+      "pose": {
+       "$ref": "compute_align.align_pose"
+      }
+     },
+     "tool": "robot.go_to_pose_cartesian"
+    },
+    "descend": {
+     "type": "tool",
+     "inputs": {
+      "pose": {
+       "$ref": "compute_grasp.grasp_pose"
+      }
+     },
+     "tool": "robot.go_to_pose_cartesian"
+    },
+    "close": {
+     "type": "script",
+     "inputs": {
+      "close": true,
+      "max_steps": 20
+     },
+     "script": "scripts/common/grip_until_still.py"
+    },
+    "grasped": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "open"
+    ],
+    [
+     "open",
+     "compute_grasp"
+    ],
+    [
+     "compute_grasp",
+     "compute_align"
+    ],
+    [
+     "compute_align",
+     "rotate_align"
+    ],
+    [
+     "rotate_align",
+     "descend"
+    ],
+    [
+     "descend",
+     "close"
+    ],
+    [
+     "close",
+     "grasped"
+    ],
+    [
+     "grasped",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "grasped"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "place_pudding": {
+   "skill": "transporting-objects",
+   "inputs": {
+    "anchor_obb": "OrientedBoundingBox",
+    "table_z": "float"
+   },
+   "outputs": {
+    "target": {
+     "$ref": "compute_drop.target"
+    }
+   },
+   "nodes": {
+    "compute_drop": {
+     "type": "script",
+     "inputs": {
+      "anchor_obb": {
+       "$ref": "in.anchor_obb"
+      },
+      "held_base_z": {
+       "$ref": "in.table_z"
+      },
+      "support_z": {
+       "$ref": "in.table_z"
+      },
+      "offset_x": 0.0,
+      "offset_y": 0.115,
+      "release_gap": 0.008,
+      "clamp_x": [
+       0.635,
+       0.685
+      ],
+      "clamp_y": [
+       0.125,
+       0.138
+      ],
+      "carry_clearance": 0.05
+     },
+     "script": "scripts/place_pudding/compute_drop_pose.py"
+    },
+    "move_above": {
+     "type": "script",
+     "inputs": {
+      "above_pose": {
+       "$ref": "compute_drop.above_pose"
+      }
+     },
+     "script": "scripts/place_pudding/carry_to.py"
+    },
+    "release": {
+     "type": "script",
+     "inputs": {
+      "drop_pose": {
+       "$ref": "compute_drop.drop_pose"
+      },
+      "open_fraction": 0.75
+     },
+     "script": "scripts/place_pudding/descend_release.py"
+    },
+    "placed": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "compute_drop"
+    ],
+    [
+     "compute_drop",
+     "move_above"
+    ],
+    [
+     "move_above",
+     "release"
+    ],
+    [
+     "release",
+     "placed"
+    ],
+    [
+     "placed",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "placed"
+    ]
+   },
+   "on_error": "blocked"
+  }
+ }
+}

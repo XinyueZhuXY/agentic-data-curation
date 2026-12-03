@@ -1,0 +1,6 @@
+{
+ "split": "final",
+ "episodes": 500,
+ "num_success": 500,
+ "success_rate": 1.0
+}

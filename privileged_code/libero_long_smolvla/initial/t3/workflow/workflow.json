@@ -1,0 +1,723 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "libero10_t3_bowl_into_bottom_drawer",
+    "description": "Put the black bowl in the bottom drawer of the cabinet and close it (vision only)."
+  },
+  "nodes": {
+    "perceive_table": {
+      "type": "subgraph",
+      "ref": "perceive_table"
+    },
+    "perceive_bowl": {
+      "type": "subgraph",
+      "ref": "perceive_bowl"
+    },
+    "perceive_drawer": {
+      "type": "subgraph",
+      "ref": "perceive_drawer"
+    },
+    "grasp_bowl": {
+      "type": "subgraph",
+      "ref": "grasp_bowl"
+    },
+    "place_in_drawer": {
+      "type": "subgraph",
+      "ref": "place_in_drawer"
+    },
+    "close_drawer": {
+      "type": "subgraph",
+      "ref": "close_drawer"
+    },
+    "success": {
+      "type": "end",
+      "status": "success"
+    },
+    "failure": {
+      "type": "end",
+      "status": "failure",
+      "recovery": [
+        {
+          "tool": "robot.open_gripper",
+          "inputs": {
+            "settle_steps": 5
+          }
+        }
+      ]
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "perceive_table"
+    ]
+  ],
+  "conditional_edges": {
+    "perceive_table": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "perceive_bowl",
+        "not_found": "failure"
+      }
+    },
+    "perceive_bowl": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "perceive_drawer",
+        "not_found": "failure"
+      }
+    },
+    "perceive_drawer": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "grasp_bowl",
+        "not_found": "failure"
+      }
+    },
+    "grasp_bowl": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "place_in_drawer",
+        "failed": "failure"
+      }
+    },
+    "place_in_drawer": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "close_drawer",
+        "blocked": "failure"
+      }
+    },
+    "close_drawer": {
+      "router_field": "exit",
+      "mapping": {
+        "closed": "success",
+        "open": "failure",
+        "blocked": "failure"
+      }
+    }
+  },
+  "subgraphs": {
+    "perceive_table": {
+      "skill": "perceiving-support-surfaces",
+      "inputs": {},
+      "outputs": {
+        "plane_point": {
+          "$ref": "support.plane_point"
+        },
+        "plane_normal": {
+          "$ref": "support.plane_normal"
+        },
+        "support_z": {
+          "$ref": "support.height"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "support": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "agentview"
+          },
+          "script": "scripts/perceive_table/perceive_support.py"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "support"
+        ],
+        [
+          "support",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": "route",
+        "success_values": [
+          "found"
+        ]
+      },
+      "on_error": "not_found"
+    },
+    "perceive_bowl": {
+      "skill": "perceiving-objects-by-height",
+      "inputs": {
+        "plane_point": "Vec3",
+        "plane_normal": "Vec3"
+      },
+      "outputs": {
+        "bowl_center": {
+          "$ref": "fit_rim.center"
+        },
+        "bowl_rim_z": {
+          "$ref": "fit_rim.rim_z"
+        },
+        "bowl_radius": {
+          "$ref": "fit_rim.rim_radius_m"
+        },
+        "bowl_obb": {
+          "$ref": "fit_rim.obb"
+        },
+        "bowl_mask": {
+          "$ref": "perceive.mask"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "perceive": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "agentview",
+            "plane_point": {
+              "$ref": "in.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "in.plane_normal"
+            },
+            "min_height_m": 0.006,
+            "max_height_m": 0.075,
+            "max_footprint_m": 0.15,
+            "min_points": 150,
+            "select": "largest"
+          },
+          "script": "scripts/perceive_bowl/perceive_by_height.py"
+        },
+        "fit_rim": {
+          "type": "script",
+          "inputs": {
+            "cloud": {
+              "$ref": "perceive.cloud"
+            },
+            "plane_point": {
+              "$ref": "in.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "in.plane_normal"
+            },
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "agentview"
+          },
+          "script": "scripts/perceive_bowl/fit_bowl_rim.py"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "perceive"
+        ],
+        [
+          "perceive",
+          "fit_rim"
+        ],
+        [
+          "fit_rim",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": "route",
+        "success_values": [
+          "found"
+        ]
+      },
+      "on_error": "not_found"
+    },
+    "perceive_drawer": {
+      "skill": "locating-fixture-faces",
+      "inputs": {
+        "plane_point": "Vec3",
+        "plane_normal": "Vec3"
+      },
+      "outputs": {
+        "front_point": {
+          "$ref": "drawer.front_point"
+        },
+        "face_point": {
+          "$ref": "drawer.face_point"
+        },
+        "facing": {
+          "$ref": "drawer.facing"
+        },
+        "floor_z": {
+          "$ref": "drawer.floor_z"
+        },
+        "opening_m": {
+          "$ref": "drawer.opening_m"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "face": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "agentview",
+            "work_volume": [
+              [
+                0.35,
+                1.0
+              ],
+              [
+                0.1,
+                0.5
+              ],
+              [
+                0.08,
+                0.25
+              ]
+            ],
+            "facing": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "width_range_m": [
+              0.18,
+              0.3
+            ]
+          },
+          "script": "scripts/perceive_drawer/locate_fixture_face.py"
+        },
+        "drawer": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "agentview",
+            "face_route": {
+              "$ref": "face.route"
+            },
+            "face_center": {
+              "$ref": "face.face_center"
+            },
+            "face_normal": {
+              "$ref": "face.face_normal"
+            },
+            "face_width_m": {
+              "$ref": "face.width_m"
+            },
+            "plane_point": {
+              "$ref": "in.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "in.plane_normal"
+            }
+          },
+          "script": "scripts/perceive_drawer/locate_open_drawer.py"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "face"
+        ],
+        [
+          "face",
+          "drawer"
+        ],
+        [
+          "drawer",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": "route",
+        "success_values": [
+          "found"
+        ]
+      },
+      "on_error": "not_found"
+    },
+    "grasp_bowl": {
+      "skill": "grasping-direct-ik",
+      "inputs": {
+        "bowl_center": "Vec3",
+        "bowl_rim_z": "float",
+        "bowl_radius": "float",
+        "bowl_obb": "OrientedBoundingBox"
+      },
+      "outputs": {
+        "ee_pose_at_grasp": {
+          "$ref": "observe.arms.0.ee_pose"
+        },
+        "grasp_pose": {
+          "$ref": "compute_grasp.grasp_pose"
+        }
+      },
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.open_gripper"
+        },
+        "compute_grasp": {
+          "type": "script",
+          "inputs": {
+            "bowl_center": {
+              "$ref": "in.bowl_center"
+            },
+            "bowl_rim_z": {
+              "$ref": "in.bowl_rim_z"
+            },
+            "bowl_radius": {
+              "$ref": "in.bowl_radius"
+            },
+            "heading_deg": -90.0,
+            "pad_below_rim_m": 0.01
+          },
+          "script": "scripts/grasp_bowl/rim_grasp_pose.py"
+        },
+        "compute_align": {
+          "type": "script",
+          "inputs": {
+            "grasp_pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            },
+            "target_obb": {
+              "$ref": "in.bowl_obb"
+            },
+            "clearance": 0.08
+          },
+          "script": "scripts/grasp_bowl/compute_align_pose.py"
+        },
+        "rotate_align": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.align_pose"
+            },
+            "tol_m": 0.02
+          },
+          "script": "scripts/grasp_bowl/servo_to_pose.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            },
+            "linear": true,
+            "tol_m": 0.012
+          },
+          "script": "scripts/grasp_bowl/servo_to_pose.py"
+        },
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 25
+          },
+          "tool": "robot.close_gripper"
+        },
+        "grasped": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "compute_grasp"
+        ],
+        [
+          "compute_grasp",
+          "compute_align"
+        ],
+        [
+          "compute_align",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "descend"
+        ],
+        [
+          "descend",
+          "observe"
+        ],
+        [
+          "observe",
+          "close"
+        ],
+        [
+          "close",
+          "grasped"
+        ],
+        [
+          "grasped",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "place_in_drawer": {
+      "skill": "transporting-objects",
+      "inputs": {
+        "bowl_center": "Vec3",
+        "bowl_radius": "float",
+        "bowl_rim_z": "float",
+        "ee_pose_at_grasp": "Se3Pose",
+        "support_z": "float",
+        "front_point": "Vec3",
+        "face_point": "Vec3",
+        "facing": "Vec3",
+        "floor_z": "float"
+      },
+      "outputs": {
+        "place_pose": {
+          "$ref": "compute_place.place_pose"
+        },
+        "bowl_target": {
+          "$ref": "compute_place.bowl_target"
+        }
+      },
+      "nodes": {
+        "compute_place": {
+          "type": "script",
+          "inputs": {
+            "bowl_center": {
+              "$ref": "in.bowl_center"
+            },
+            "bowl_radius": {
+              "$ref": "in.bowl_radius"
+            },
+            "ee_pose_at_grasp": {
+              "$ref": "in.ee_pose_at_grasp"
+            },
+            "support_z": {
+              "$ref": "in.support_z"
+            },
+            "front_point": {
+              "$ref": "in.front_point"
+            },
+            "face_point": {
+              "$ref": "in.face_point"
+            },
+            "facing": {
+              "$ref": "in.facing"
+            },
+            "floor_z": {
+              "$ref": "in.floor_z"
+            },
+            "heading_deg": -90.0
+          },
+          "script": "scripts/place_in_drawer/compute_drawer_place.py"
+        },
+        "carry": {
+          "type": "script",
+          "inputs": {
+            "drop_x": {
+              "$ref": "compute_place.place_pose.position.x"
+            },
+            "drop_y": {
+              "$ref": "compute_place.place_pose.position.y"
+            },
+            "drop_rotation": {
+              "$ref": "compute_place.place_pose.rotation"
+            },
+            "safe_height": 0.3
+          },
+          "script": "scripts/place_in_drawer/waypoint_move.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_place.place_pose"
+            },
+            "tol_m": 0.045,
+            "retries": 0,
+            "tolerance": 0.006,
+            "max_steps": 60
+          },
+          "script": "scripts/place_in_drawer/servo_to_pose.py"
+        },
+        "release": {
+          "type": "script",
+          "inputs": {
+            "place_position": {
+              "$ref": "compute_place.place_pose.position"
+            },
+            "heading_deg": -90.0
+          },
+          "script": "scripts/place_in_drawer/release_and_retreat.py"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "compute_place"
+        ],
+        [
+          "compute_place",
+          "carry"
+        ],
+        [
+          "carry",
+          "descend"
+        ],
+        [
+          "descend",
+          "release"
+        ],
+        [
+          "release",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "close_drawer": {
+      "skill": "generic",
+      "inputs": {
+        "front_point": "Vec3",
+        "face_point": "Vec3",
+        "facing": "Vec3",
+        "support_z": "float"
+      },
+      "outputs": {
+        "past_face_m": {
+          "$ref": "push.past_face_m"
+        },
+        "points_in_front": {
+          "$ref": "check.points_in_front"
+        }
+      },
+      "nodes": {
+        "push": {
+          "type": "script",
+          "inputs": {
+            "front_point": {
+              "$ref": "in.front_point"
+            },
+            "face_point": {
+              "$ref": "in.face_point"
+            },
+            "facing": {
+              "$ref": "in.facing"
+            },
+            "support_z": {
+              "$ref": "in.support_z"
+            },
+            "heading_deg": -90.0
+          },
+          "script": "scripts/close_drawer/push_drawer_closed.py"
+        },
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "check": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "face_point": {
+              "$ref": "in.face_point"
+            },
+            "facing": {
+              "$ref": "in.facing"
+            },
+            "support_z": {
+              "$ref": "in.support_z"
+            }
+          },
+          "script": "scripts/close_drawer/check_drawer_closed.py"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "push"
+        ],
+        [
+          "push",
+          "observe"
+        ],
+        [
+          "observe",
+          "check"
+        ],
+        [
+          "check",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": "route",
+        "success_values": [
+          "closed",
+          "open"
+        ]
+      },
+      "on_error": "blocked"
+    }
+  }
+}

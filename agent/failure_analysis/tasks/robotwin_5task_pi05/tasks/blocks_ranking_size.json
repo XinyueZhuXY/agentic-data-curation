@@ -1,0 +1,107 @@
+{
+ "id": "blocks_ranking_size",
+ "language_description": "Line the three cubes up from large (left) to small (right).",
+ "primary_arm": "by_side",
+ "side_object": "block1",
+ "semantic_entities": {
+  "block1": {
+   "role": "manipulated_object",
+   "body": "block1"
+  },
+  "block2": {
+   "role": "manipulated_object",
+   "body": "block2"
+  },
+  "block3": {
+   "role": "manipulated_object",
+   "body": "block3"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_grip_site"
+  },
+  "table": {
+   "role": "support_surface",
+   "body": "table"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "block1_in_gripper",
+      "relation": "relative_pose",
+      "subject": "block1",
+      "target": "gripper"
+     },
+     {
+      "name": "block2_from_block1",
+      "relation": "relative_pose",
+      "subject": "block2",
+      "target": "block1"
+     },
+     {
+      "name": "block3_from_block2",
+      "relation": "relative_pose",
+      "subject": "block3",
+      "target": "block2"
+     },
+     {
+      "name": "block1_grasped",
+      "relation": "boolean",
+      "source": "block1.held"
+     },
+     {
+      "name": "block2_grasped",
+      "relation": "boolean",
+      "source": "block2.held"
+     },
+     {
+      "name": "block3_grasped",
+      "relation": "boolean",
+      "source": "block3.held"
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "block1": {
+    "up_axis": 2
+   },
+   "block2": {
+    "up_axis": 2
+   },
+   "block3": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "table"
+  ],
+  "joints": []
+ },
+ "data_conventions": [
+  "Robot: aloha-agilex, two 6-joint arms with parallel grippers; `gripper` is the primary arm's end effector; finger contacts count either hand. One step = one policy action (RoboTwin take_action).",
+  "Demos (`demo.hdf5` from collect.py) and recorded runs store `states` = RoboTwin's flat SAPIEN state (attribute `state_layout`), `step_index` per step and `step_names` (one step per privileged code move).",
+  "Ten-task row (robotwin10): this is one task's analysis. Demos = this task's demos of the data set (attribute `task_id`); recorded runs = this task's (`rollouts/<task>_shard<k>.hdf5` of the evaluation), each named by its scene seed (the merged eval.json calls it `scene_seed`; its `seed` there is (task id + 1) * 100,000,000 + scene seed).",
+  "`gripper` = the arm on the side `block1` starts on (left if x < 0, else right), per episode.",
+  "block1 = large, block2 = medium, block3 = small cube; `gripper` follows the arm on block1's side."
+ ]
+}

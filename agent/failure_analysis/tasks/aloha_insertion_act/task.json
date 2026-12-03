@@ -1,0 +1,126 @@
+{
+ "id": "aloha_act_insertion",
+ "language_description": "Insert the peg into the socket.",
+ "semantic_entities": {
+  "peg": {
+   "role": "manipulated_payload",
+   "body": "peg",
+   "geom": "red_peg"
+  },
+  "socket": {
+   "role": "placement_target",
+   "body": "socket"
+  },
+  "pin": {
+   "role": "placement_target",
+   "geom": "pin"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "vx300s_right/grip_site",
+   "bodies": [
+    "vx300s_right/left_finger_link",
+    "vx300s_right/right_finger_link"
+   ]
+  },
+  "gripper_left": {
+   "role": "end_effector",
+   "frame": "vx300s_left/grip_site",
+   "bodies": [
+    "vx300s_left/left_finger_link",
+    "vx300s_left/right_finger_link"
+   ]
+  },
+  "table": {
+   "role": "support_surface",
+   "body": "table",
+   "geom": "table"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "Both objects lifted, the peg inside the socket touching the pin."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "peg_in_socket",
+      "relation": "relative_pose",
+      "subject": "peg",
+      "target": "socket"
+     },
+     {
+      "name": "peg_in_gripper",
+      "relation": "relative_pose",
+      "subject": "peg",
+      "target": "gripper"
+     },
+     {
+      "name": "socket_in_gripper_left",
+      "relation": "relative_pose",
+      "subject": "socket",
+      "target": "gripper_left"
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     },
+     {
+      "name": "peg_grasped",
+      "relation": "boolean",
+      "source": "peg.held"
+     },
+     {
+      "name": "left_finger_contact",
+      "relation": "boolean",
+      "source": "peg.left_contact"
+     },
+     {
+      "name": "right_finger_contact",
+      "relation": "boolean",
+      "source": "peg.right_contact"
+     },
+     {
+      "name": "peg_on_table",
+      "relation": "boolean",
+      "source": "peg.supported.table"
+     },
+     {
+      "name": "socket_on_table",
+      "relation": "boolean",
+      "source": "socket.supported.table"
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "peg": {
+    "up_axis": 2
+   },
+   "socket": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "socket",
+   "table"
+  ],
+  "joints": [],
+  "goal": "socket"
+ },
+ "data_conventions": [
+  "Robot: two ViperX 300 arms (6 joints + a parallel gripper each), joint-position control at 50 steps per second. Actions (14) = [left arm 6 joint targets (rad), left gripper (0 closed .. 1 open), right arm 6, right gripper]. `gripper` is the RIGHT arm's grip site (it holds the peg); `gripper_left` the left arm's (it holds the socket); finger contacts and gripper opening refer to the right arm.",
+  "Privileged-code demos (`demo.hdf5`) store `states` = [time, qpos (30), qvel (28)] of the ACT repo's joint-space model named by `model_file` (bimanual_viperx_insertion.xml), `step_index` per step and `step_names` (the GaP graph's node ids; 'hold (after success)' = the padding after the graph's first success); recorded policy runs store `states` the same way.",
+  "Success = the peg touches the pin inside the socket while neither object touches the table (reward 4)."
+ ]
+}

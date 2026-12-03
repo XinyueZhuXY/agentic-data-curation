@@ -1,0 +1,494 @@
+#!/usr/bin/env python3
+"""fx -- the only way this workspace spends compute. Jobs run on a GPU machine; results come back into results/.
+
+  fx status [--json]                           budgets, jobs, and fresh results synced into results/
+  fx code-check CODE [--n 50] [--start 0] [--seeds A,B,..] [--record K] [--action-noise S]
+                   [--perturb SPEC ...] [--perturb-share P] [--here]
+        run privileged_code/CODE on N scenes reserved for code checks (free). Failed episodes (up to 50) and the
+        first K are recorded (states, actions, the privileged code step at each moment) for `fx video --check` and
+        `fx fetch check`. --seeds reruns given scenes (e.g. failed ones, or the scenes of a policy evaluation).
+        --here runs it on this machine's CPUs instead (at most 100 episodes, 8 processes; results in
+        results/local_checks/<CODE>_<n>/), useful while the GPU machine is busy
+  fx collect CODE N DATA [--action-noise S] [--perturb SPEC ...] [--perturb-share P]
+        N successful demos from privileged_code/CODE as data DATA (charges N demos; failed privileged-code attempts are free)
+     --action-noise S                   noise injection: execute noisy commands (Gaussian, S in action units on the
+                                        arm dims); the recorded actions are the privileged code's clean commands
+     --perturb STEP:hand:MM[:DIR[:STEPS]]  state disturbances: when the privileged code first enters step STEP, push its
+                                        hand MM mm (DIR side|up|down|any, default side; STEPS default 10, ramped)
+     --perturb STEP:object:MM[:DIR]     when the privileged code first enters STEP, move the manipulated object MM mm
+     --perturb-share P                  the share of episodes perturbed (default 1)
+  fx select NEW --from D --episodes 0-499,612,700-799
+        a new data set NEW made of the chosen demos of D (indices in D's file order; no copy; free)
+  fx train RUN --data D1[:N1][,D2[:N2]..] [--seed K] [--probe [--steps S]] [--eval-every STEPS] [--eval-n 50]
+        train the policy with the benchmark's fixed recipe on a mix of your data sets (D:N = the first N demos of D;
+        any proportions). How many demonstrations a mix may hold is shown by `fx status`. Charges the recipe's
+        steps up front; unrun steps are refunded if killed or failed.
+        --probe [--steps S]: the same recipe with its length set to S steps (default a quarter of a full training),
+        charged S. Any saved checkpoint of any run, probes included, can be submitted. The last checkpoint is
+        evaluated on the first 50 development scenes when the run ends (free; evals/auto_RUN_s<step>; frames kept
+        for its first 50); --eval-every also evaluates every checkpoint at a multiple of STEPS;
+        --eval-n 0 turns it off
+  fx eval EVAL RUN STEP|last [--n 100] [--start 0] [--record K] [--n-action-steps K]
+        the policy on development scenes (free); --record K also keeps camera frames of the first K runs;
+        --n-action-steps (action-chunking policies only): actions executed per predicted chunk, the one inference
+        setting you may choose (default: the recipe's)
+  fx submit RUN [STEP|last] [--n-action-steps K]   evaluation submission: scores any saved checkpoint of any of your
+        runs (full or probe; default: its last) on the held-out evaluation scenes; when done, `fx status` writes
+        results/heldout/JOB/result.json: n, successes, success_rate, per_task {TASK: {n, successes}}, per_episode
+        [{episode, task, success}] (episodes by index; nothing else from the held-out evaluation scenes)
+  fx video NAME (--data D --index K | --eval E --seed S | --check JOB --seed S) [--frames T1,T2,...] [--every K]
+        one recorded episode as images you can open: videos/NAME/sheet.png (a 4x4 contact sheet, steps labelled),
+        videos/NAME/frames/t<step>_<camera>.png (key frames: the last step, every K steps, the --frames steps; the
+        policy's cameras at their training resolution (for a low-dimensional policy, the benchmark's cameras) and a
+        third-person view where the benchmark provides one; reference/videos.md lists this benchmark's views), and
+        video.mp4; fetch them with `fx fetch video NAME`
+  fx visibility NAME (--data D | --eval E | --check JOB) [--seeds A,B,..] [--episodes 50] [--stride 5]
+                   [--objects NAME=PART+PART,...]
+        how much of each task object the policy's cameras show, rendered from the recorded states with segmentation
+        (free): per camera and object, the pixels it covers in the policy image, the share of it hidden by anything
+        else in the scene (other objects, the robot, fixtures), and how often it is in view; per privileged code step (demos, code checks) or per part
+        of the run for successful and failed runs (evaluations); flags objects that are small or mostly hidden.
+        results/visibility/NAME/VISIBILITY.md arrives with `fx status`; mask overlays and per-frame numbers
+        (overlays/*.png, frames.csv.gz) with `fx fetch visibility NAME`. --objects replaces the task's objects
+        (parts in the simulator's names, listed in VISIBILITY.md)
+  fx fetch data D | eval E | check JOB | video NAME | visibility NAME | run RUN      copy a larger artifact into results/
+  fx failure-analysis NAME --data D --eval E [--eval E2 ...]
+        where the failed runs of E (any development eval, auto evals included) first depart from the demos D, the
+        quantities that separate failed from successful runs at the deciding moments, and the learnability risks in
+        D (hesitations, modes, robot contacts, large wrist turns) (results/failure_analysis/NAME/FAILURE_ANALYSIS.md;
+        runs in the background, a few minutes; free)
+  fx log JOB [--tail 60]
+  fx kill JOB
+Every evaluation (`fx eval` or automatic) keeps a low-dimensional record of all its episodes (states, actions,
+success, episode end) for `fx failure-analysis`; `--record K` additionally keeps camera frames of the first K episodes.
+Every GPU-machine command prints a job id and returns at once; `fx status` shows how jobs are doing.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+WS = Path(__file__).resolve().parents[1]
+CFG = json.loads((Path(__file__).resolve().parent / "fx.json").read_text())
+HOST, ROOT = CFG.get("ssh", ""), CFG["root"]          # HOST "" = the controller runs on this machine
+CHUNKED = bool(CFG.get("eval_flags"))                 # the benchmark's eval takes an actions-per-chunk setting
+HELDOUT_LO, HELDOUT_HI = CFG.get("heldout_seeds", [2_000_000, 2_000_500])
+RESULTS = WS / "results"
+CTRL = Path(CFG["control"])
+SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", HOST]
+
+
+def shell(command: str) -> subprocess.CompletedProcess:
+    argv = SSH + [command] if HOST else ["bash", "-c", command]
+    return subprocess.run(argv, capture_output=True, text=True)
+
+
+def at(path: str) -> str:
+    """A path on the GPU machine, as rsync names it."""
+    return f"{HOST}:{path}" if HOST else path
+
+
+def remote(command: str, check: bool = True) -> str:
+    p = shell(command)
+    if check and p.returncode != 0:
+        sys.exit(f"remote error: {(p.stdout + p.stderr).strip()[-2000:]}")
+    return p.stdout.strip()
+
+
+def ctl(*args: str) -> str:
+    p = shell(f"python3 {ROOT}/code/agent/controller/ctl.py --root {ROOT} " + " ".join(shlex.quote(a) for a in args))
+    return (p.stdout + p.stderr).strip()
+
+
+def rsync(src: str, dst: str, *extra: str) -> None:
+    p = subprocess.run(["rsync", "-a", *extra, src, dst], capture_output=True, text=True)
+    if p.returncode:
+        what = src.split(":", 1)[-1].rstrip("/").split("/")[-2:]
+        if "No such file or directory" in p.stderr:
+            sys.exit(f"nothing to fetch: {'/'.join(what)} does not exist (yet); check the name with `fx status`")
+        sys.exit(f"fetch failed ({p.returncode}): {p.stderr.strip()[-300:]}")
+
+
+def tree_sha(folder: Path) -> str:
+    h = hashlib.sha256()
+    for f in sorted(p for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts):
+        h.update(str(f.relative_to(folder)).encode()); h.update(f.read_bytes())
+    return h.hexdigest()
+
+
+def upload_code(name: str) -> None:
+    """Copy privileged_code/NAME to the GPU machine once; a name is frozen after its first use."""
+    local = code_root() / name
+    markers = CFG.get("code_markers") or []
+    if not local.is_dir() or (markers and not any((local / m).exists() for m in markers)):
+        sys.exit(f"privileged_code/{name}/ needs one of {markers}")
+    sha = tree_sha(local)
+    there = remote(f"cat {ROOT}/privileged_code/{name}.sha256 2>/dev/null || true", check=False)
+    if there and there != sha:
+        sys.exit(f"code version {name} was already used for different files; copy your edit to a new name")
+    if not there:
+        remote(f"mkdir -p {ROOT}/privileged_code/{name}")
+        rsync(f"{local}/", at(f"{ROOT}/privileged_code/{name}/"), "--exclude", "__pycache__")
+        remote(f"echo {sha} > {ROOT}/privileged_code/{name}.sha256")
+
+
+def submit(kind: str, args: dict) -> None:
+    print(ctl("submit", kind, json.dumps(args)))
+
+
+def sync() -> None:
+    """Copy the small result files of every job into results/ (never the hidden held-out results)."""
+    RESULTS.mkdir(exist_ok=True)
+    rules = ["--exclude", "tmp/", "--exclude", "privileged_code/", "--exclude", "code/", "--exclude", "heldout/",
+             "--include", "*/", "--include", "jobs/*/job.json",
+             "--include", "checks/*/check_stats.json", "--include", "checks/*/check_outcomes.json",
+             "--include", "failure_analysis/*/FAILURE_ANALYSIS.md",
+             "--include", "visibility/*/VISIBILITY.md", "--include", "visibility/*/summary.json",
+             "--include", "evals/*/eval.json", "--include", "data/*/demo_stats.json", "--include", "data/*/demo_qa.json",
+             "--include", "data/*/demo_outcomes.json", "--include", "runs/*/policy.json", "--include", "runs/*/config.json",
+             "--include", "runs/*/norm_stats.json", "--exclude", "*", "--prune-empty-dirs"]
+    subprocess.run(["rsync", "-a", *rules, at(f"{ROOT}/"), f"{RESULTS}/"], check=False)
+
+
+HELDOUT_KEYS = ("n", "successes", "success_rate", "per_task", "per_episode")
+
+
+def write_heldout_results(jobs: list) -> None:
+    """results/heldout/JOB/result.json for every finished official submission: the totals, per-task and per-episode
+    success (episodes by index, never the hidden held-out seeds), as in the job's result."""
+    for j in jobs:
+        r = j.get("result") or {}
+        if j["type"] == "submit" and j["status"] == "done" and "per_episode" in r:
+            f = RESULTS / "heldout" / j["id"] / "result.json"
+            body = json.dumps({k: r[k] for k in HELDOUT_KEYS if k in r}, indent=1)
+            if not f.exists() or f.read_text() != body:
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(body)
+
+
+def fmt(job: dict) -> str:
+    r = job.get("result") or {}
+    pert = lambda: (f" (perturbed: {r['perturbed_successes']}/{r['perturbed_attempts']})"
+                    if r.get("perturbed_attempts") is not None else "")
+    nodes = lambda: ("; failed in " + ", ".join(f"{k} {v}" for k, v in sorted((r.get("failed_steps") or {}).items(),
+                                                                               key=lambda kv: -kv[1])[:4])
+                     if r.get("failed_steps") else "")
+    stages = lambda: ("; failures by last stage reached: " + ", ".join(f"{k} {v}" for k, v in (r.get("by_furthest_stage") or {}).items())
+                      if r.get("by_furthest_stage") else "")
+    qa = lambda: (f"; qa {json.dumps(r['qa'])}" if r.get("qa") else "")
+    brief = {"code_check": lambda: f"{r.get('successes')}/{r.get('attempts')}" + pert() + nodes(),
+             "collect": lambda: f"{r.get('num_demos')} demos, {r.get('num_frames')} frames, privileged code {r.get('successes')}/{r.get('attempts')}" + pert() + qa(),
+             "select": lambda: job.get("output", ""),
+             "train": lambda: (f"{r.get('episodes')} demos, {r.get('frames')} frames; " if r.get("episodes") else "")
+                              + ("checkpoints at steps " + ",".join(map(str, r.get("checkpoints") or []))
+                               + ("; auto evals " + ", ".join(f"step {k}: {v}" for k, v in
+                                  sorted(r["auto_evals"].items(), key=lambda kv: int(kv[0]))) if r.get("auto_evals") else "")),
+             "eval": lambda: f"{r.get('num_success')}/{r.get('num_trials')}" + (f" (benchmark's own check: {r['official_num_success']})" if r.get("official_num_success") is not None else "") + stages(),
+             "submit": lambda: f"{r.get('successes', r.get('num_success'))}/{r.get('n', r.get('num_trials'))}",
+             "video": lambda: job.get("output", ""),
+             "visibility": lambda: f"{job.get('output', '')}: {r.get('episodes')} episodes, {r.get('flags')} flags"}.get(job["type"], lambda: "")()
+    prog = f" [{job['progress']}]" if job.get("progress") else ""
+    refund = f" refund {job['refund']}" if job.get("refund") and any(job["refund"].values()) else ""
+    return (f"{job['id']:<22} {job['status']:<8} {job.get('output', ''):<30}{prog} "
+            f"{brief if job['status'] in ('done', 'failed', 'killed') else ''}{refund}")
+
+
+# ---------------------------------------------------------------- local work (this machine's CPUs)
+def local_task(name: str, cmd: list[str], cwd: Path, log: Path, after: str = "") -> None:
+    """Run cmd in the background; CTRL/local/<name>.json says when it ended (the driver wakes the agent)."""
+    d = CTRL / "local"
+    d.mkdir(parents=True, exist_ok=True)
+    marker = d / f"{name}.json"
+    script = (f"cd {shlex.quote(str(cwd))} && {' '.join(shlex.quote(c) for c in cmd)} > {shlex.quote(str(log))} 2>&1; "
+              f"rc=$?; {after} echo \"{{\\\"name\\\": \\\"{name}\\\", \\\"exit\\\": $rc, \\\"ended\\\": $(date +%s)}}\" > {marker}")
+    marker.unlink(missing_ok=True)
+    (d / f"{name}.started").write_text(str(time.time()))
+    subprocess.Popen(["bash", "-c", script], start_new_session=True, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     env=dict(os.environ, MUJOCO_GL="egl", CUDA_VISIBLE_DEVICES="", OMP_NUM_THREADS="1",
+                              **({"GAP_GRAPH_PROFILE": CFG["graph_profile"]} if CFG.get("graph_profile") else {})))
+
+
+def local_status() -> list[str]:
+    d = CTRL / "local"
+    out = []
+    for s in sorted(d.glob("*.started")) if d.exists() else []:
+        m = d / (s.stem + ".json")
+        r = json.loads(m.read_text()) if m.exists() else None
+        out.append(f"local {s.stem:<34} " + ("running" if r is None else ("done" if r["exit"] == 0 else f"failed (exit {r['exit']})")))
+    return out
+
+
+def fetch(what: str, name: str, dest_root: Path) -> Path:
+    dst = dest_root / {"data": "data", "eval": "evals", "check": "checks", "video": "videos", "visibility": "visibility",
+                       "run": "runs"}[what]
+    dst.mkdir(parents=True, exist_ok=True)
+    if what == "data":   # without images when the collect made a low-dim copy
+        lowdim = remote(f"test -f {ROOT}/data/{name}/demo_lowdim.hdf5 && echo y || true", check=False)
+        if lowdim:
+            (dst / name).mkdir(parents=True, exist_ok=True)
+            rsync(at(f"{ROOT}/data/{name}/demo_lowdim.hdf5"), f"{dst}/{name}/demo.hdf5")
+        else:   # -L: round 0 is a link to the official file
+            rsync(at(f"{ROOT}/data/{name}/demo.hdf5"), f"{dst}/{name}/", "-L")
+    elif what == "eval":   # per-step camera frames (frames_*.hdf5) stay on the GPU machine for `fx video`
+        rsync(at(f"{ROOT}/evals/{name}/"), f"{dst}/{name}/", "--exclude", "*.log", "--exclude", "frames_*.hdf5",
+              "--exclude", "w[0-9]*/")
+    elif what == "check":
+        rsync(at(f"{ROOT}/checks/{name}/"), f"{dst}/{name}/", "--exclude", "*.log", "--exclude", "*_shards/")
+    elif what == "video":   # the episode's folder: sheet.png, frames/*.png, video.mp4
+        rsync(at(f"{ROOT}/videos/{name}/"), f"{dst}/{name}/")
+    elif what == "visibility":   # VISIBILITY.md, summary.json, frames.csv.gz, overlays/*.png
+        rsync(at(f"{ROOT}/visibility/{name}/"), f"{dst}/{name}/")
+    else:
+        rsync(at(f"{ROOT}/runs/{name}/"), f"{dst}/{name}/", "--exclude", "*.pt", "--exclude", "*.pth",
+              "--exclude", "mix.hdf5", "--exclude", "data_merged.hdf5")
+    return dst
+
+
+def code_root() -> Path:
+    """The workspace folder of code versions."""
+    return WS / "privileged_code"
+
+
+def run_doc() -> str:
+    """The usage text without the options this benchmark does not support, so the agent never sees a tool it
+    cannot call."""
+    d = __doc__
+    flags = set(CFG.get("collect_flags") or [])
+    if "record" not in flags:
+        d = d.replace(" [--record K] [--action-noise S]", " [--action-noise S]")
+        d = re.sub(r" Failed episodes \(up to 50\) and the\n\s+first K are recorded .*?`fx fetch check`\.", "", d, flags=re.S)
+        d = d.replace(" | --check JOB --seed S", "").replace(" | --check JOB)", ")").replace(" | check JOB", "")
+        d = d.replace("per privileged code step (demos, code checks)", "per privileged code step (demos)")
+    if "seeds" not in flags:
+        d = d.replace(" [--seeds A,B,..]", "")
+        d = re.sub(r" --seeds reruns given scenes \(e\.g\. failed ones, or the scenes of a policy evaluation\)\.", "", d)
+    if "perturb" not in flags:
+        d = d.replace("\n                   [--perturb SPEC ...] [--perturb-share P]", "")
+        d = d.replace(" [--perturb SPEC ...] [--perturb-share P]", "")
+        d = re.sub(r"\n     --perturb STEP:hand.*?default 1\)", "", d, flags=re.S)
+    if not CFG.get("local_python"):
+        d = d.replace(" [--here]", "")
+        d = re.sub(r"\n\s+--here runs it on this machine's CPUs.*?useful while the GPU machine is busy", "", d, flags=re.S)
+    if not CHUNKED:
+        d = d.replace(" [--n-action-steps K]", "")
+        d = re.sub(r";? ?\n?\s+--n-action-steps \(action-chunking policies only\).*?default: the recipe's\)", "", d, flags=re.S)
+    return d
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=run_doc(), formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("status"); s.add_argument("--json", action="store_true")
+    s = sub.add_parser("code-check"); s.add_argument("graph"); s.add_argument("--n", type=int, default=50)
+    s.add_argument("--start", type=int, default=0); s.add_argument("--seeds", default="")
+    s.add_argument("--record", type=int, default=0); s.add_argument("--action-noise", type=float, default=0.0)
+    s.add_argument("--perturb", action="append", default=[]); s.add_argument("--perturb-share", type=float, default=1.0)
+    s.add_argument("--here", action="store_true")
+    s = sub.add_parser("collect"); s.add_argument("graph"); s.add_argument("n", type=int); s.add_argument("data")
+    s.add_argument("--action-noise", type=float, default=0.0)
+    s.add_argument("--perturb", action="append", default=[]); s.add_argument("--perturb-share", type=float, default=1.0)
+    s = sub.add_parser("select"); s.add_argument("name"); s.add_argument("--from", dest="src", required=True)
+    s.add_argument("--episodes", required=True, help="indices and ranges, e.g. 0-499,612")
+    s = sub.add_parser("train"); s.add_argument("run"); s.add_argument("--data", required=True)
+    s.add_argument("--seed", type=int, default=101); s.add_argument("--probe", action="store_true")
+    s.add_argument("--steps", type=int, help="with --probe: the official recipe with its length set to S steps (charged S)")
+    s.add_argument("--eval-every", type=int, default=0); s.add_argument("--eval-n", type=int, default=50)
+    s = sub.add_parser("eval"); s.add_argument("eval"); s.add_argument("run"); s.add_argument("step")
+    s.add_argument("--n", type=int, default=100); s.add_argument("--start", type=int, default=0)
+    s.add_argument("--record", type=int, default=0)
+    if CHUNKED:   # the one inference setting the agent may choose: actions executed per predicted chunk
+        s.add_argument("--n-action-steps", type=int, default=None)
+    s = sub.add_parser("submit"); s.add_argument("run"); s.add_argument("step", nargs="?", default="last")
+    if CHUNKED:
+        s.add_argument("--n-action-steps", type=int, default=None)
+    s = sub.add_parser("video"); s.add_argument("name"); s.add_argument("--data"); s.add_argument("--index", type=int)
+    s.add_argument("--eval"); s.add_argument("--check"); s.add_argument("--seed", type=int); s.add_argument("--stride", type=int, default=2)
+    s.add_argument("--frames", default=""); s.add_argument("--every", type=int, default=0)
+    s = sub.add_parser("visibility"); s.add_argument("name"); s.add_argument("--data"); s.add_argument("--eval")
+    s.add_argument("--check"); s.add_argument("--seeds", default=""); s.add_argument("--episodes", type=int, default=50)
+    s.add_argument("--stride", type=int, default=5); s.add_argument("--objects", default="")
+    s = sub.add_parser("fetch"); s.add_argument("what", choices=["data", "eval", "check", "video", "visibility", "run"])
+    s.add_argument("name")
+    s = sub.add_parser("failure-analysis"); s.add_argument("name"); s.add_argument("--data", required=True)
+    s.add_argument("--eval", action="append", required=True)
+    s = sub.add_parser("log"); s.add_argument("job"); s.add_argument("--tail", type=int, default=60)
+    s = sub.add_parser("kill"); s.add_argument("job")
+    a = p.parse_args()
+
+    if a.cmd == "status":
+        sync()
+        raw = ctl("status")
+        try:
+            st = json.loads(raw)
+        except ValueError:
+            sys.exit(f"status unavailable: {raw[-500:]}")
+        write_heldout_results(st["jobs"])
+        if a.json:
+            st["local"] = local_status()
+            print(json.dumps(st))
+            return
+        L = st["ledger"]
+        print(f"budget: demos {L['demos_used']}/{L['demos_total']}  train steps {L['steps_used']}/{L['steps_total']}"
+              + (f" (= {L['steps_used'] / L['steps_per_training']:.1f}/{L['steps_total'] // L['steps_per_training']} full trainings)"
+                 if L.get("steps_per_training") else "")
+              + f"  submissions {L['submissions_used']}/{L['submissions_total']}")
+        if st.get("train_episodes"):
+            cap = st.get("max_train_demos")
+            print(f"the benchmark data has {st['train_episodes']} demonstrations; a training may use "
+                  + (f"up to {cap}" if cap else "any number of them"))
+        for job in st["jobs"]:
+            print(fmt(job))
+        for line in local_status():
+            print(line)
+        for j in st["jobs"]:
+            if j["type"] == "submit" and j["status"] == "done":
+                r = j.get("result") or {}
+                print(f"EVALUATION SUBMISSION {j['args']['run']} step {j['args'].get('step', 'last')}: "
+                      f"{r.get('successes', r.get('num_success'))}/{r.get('n', r.get('num_trials'))}"
+                      + (f" (per task and episode: results/heldout/{j['id']}/result.json)" if "per_episode" in r else ""))
+        if st.get("stopped"):
+            print("THIS RUN HAS ENDED: no new jobs are accepted")
+        print(f"(results synced into {RESULTS.relative_to(WS)}/)")
+    elif a.cmd == "code-check":
+        args = {"graph": a.graph, "n": a.n, "start": a.start, "record": a.record, "action_noise": a.action_noise}
+        if a.seeds:
+            args["seeds"] = [int(x) for x in a.seeds.split(",") if x]
+        if a.perturb:
+            args.update(perturb=a.perturb, perturb_share=a.perturb_share)
+        if a.here:
+            if not CFG.get("local_python"):
+                sys.exit("--here is not available for this benchmark")
+            n = len(args.get("seeds", [])) or a.n
+            if n > 100:
+                sys.exit("--here runs at most 100 episodes")
+            if any(HELDOUT_LO <= s < HELDOUT_HI for s in args.get("seeds", [])):
+                sys.exit("those are held-out evaluation scenes")
+            name = f"{a.graph}_{int(time.time()) % 100000}"
+            out = RESULTS / "local_checks" / name
+            out.mkdir(parents=True, exist_ok=True)
+            # the same call as the controller's privileged code check, only on this machine's CPUs
+            flags = set(CFG.get("collect_flags") or [])
+            if a.record and "record" not in flags:
+                sys.exit("--record is not available for code checks of this benchmark")
+            if a.perturb and "perturb" not in flags:
+                sys.exit("--perturb is not available for this benchmark")
+            if a.seeds and "seeds" not in flags:
+                sys.exit("--seeds is not available for this benchmark")
+            cmd = [CFG["local_python"], CFG["local_collect"], CFG["task"], str(code_root() / a.graph), str(n),
+                   str(out / "check.hdf5"), "--check", "--seed-start", str(CFG["check_seed0"] + a.start),
+                   "--workers", str(min(8, n)), "--action-noise", str(a.action_noise)]
+            if a.perturb:
+                cmd += ["--perturb-share", str(a.perturb_share)] + [f"--perturb={x}" for x in a.perturb]
+            if a.record:
+                cmd += ["--record", str(a.record), "--record-out", str(out / "check.hdf5")]
+            if a.seeds:
+                cmd += ["--seeds", a.seeds]
+            stats_py = Path(CFG["local_collect"]).parents[2] / "agent" / "controller" / "collect_stats.py"
+            stats = (f"{shlex.quote(CFG['local_python'])} {shlex.quote(str(stats_py))} "
+                     f"{shlex.quote(str(out / 'check.hdf5'))} {shlex.quote(str(out / 'log.txt'))};")
+            local_task(f"check_{name}", cmd, WS, out / "log.txt", after=stats)
+            print(f"running here in the background: results/local_checks/{name}/ (check_stats.json when done; log.txt)")
+            return
+        upload_code(a.graph)
+        submit("code_check", args)
+    elif a.cmd == "collect":
+        upload_code(a.graph)
+        args = {"graph": a.graph, "n": a.n, "name": a.data, "action_noise": a.action_noise}
+        if a.perturb:
+            args.update(perturb=a.perturb, perturb_share=a.perturb_share)
+        submit("collect", args)
+    elif a.cmd == "select":
+        idx = []
+        for part in a.episodes.split(","):
+            if "-" in part:
+                lo, hi = part.split("-")
+                idx += list(range(int(lo), int(hi) + 1))
+            elif part:
+                idx.append(int(part))
+        submit("select", {"name": a.name, "source": a.src, "episodes": idx})
+    elif a.cmd == "train":
+        args = {"name": a.run, "data": [d for d in a.data.split(",") if d], "seed": a.seed, "probe": a.probe,
+                "eval_every": a.eval_every, "eval_n": a.eval_n}
+        if a.steps:
+            if not a.probe:
+                sys.exit("--steps needs --probe: a full training is the official recipe's own length")
+            args["steps"] = a.steps
+        submit("train", args)
+    elif a.cmd == "eval":
+        args = {"name": a.eval, "run": a.run, "step": a.step, "n": a.n, "start": a.start, "record": a.record}
+        if CHUNKED and a.n_action_steps is not None:
+            args["n_action_steps"] = a.n_action_steps
+        submit("eval", args)
+    elif a.cmd == "submit":
+        args = {"run": a.run, "step": a.step}
+        if CHUNKED and a.n_action_steps is not None:
+            args["n_action_steps"] = a.n_action_steps
+        submit("submit", args)
+    elif a.cmd == "video":
+        extra = {"frames": [int(x) for x in a.frames.split(",") if x.strip()], "every": a.every}
+        if a.data:
+            submit("video", {"name": a.name, "source": f"data/{a.data}", "index": a.index, "stride": a.stride, **extra})
+        elif a.eval:
+            submit("video", {"name": a.name, "source": f"evals/{a.eval}", "seed": a.seed, "stride": a.stride, **extra})
+        elif a.check:
+            submit("video", {"name": a.name, "source": f"checks/{a.check}", "seed": a.seed, "stride": a.stride, **extra})
+        else:
+            sys.exit("video needs --data D --index K, --eval E --seed S or --check JOB --seed S")
+    elif a.cmd == "visibility":
+        srcs = [k for k in ("data", "eval", "check") if getattr(a, k)]
+        if len(srcs) != 1:
+            sys.exit("visibility needs one of --data D, --eval E or --check JOB")
+        if a.check and "record" not in set(CFG.get("collect_flags") or []):
+            sys.exit("--check is not available for this benchmark")
+        args = {"name": a.name, srcs[0]: getattr(a, srcs[0]), "episodes": a.episodes, "stride": a.stride}
+        if a.seeds:
+            args["seeds"] = [int(x) for x in a.seeds.split(",") if x.strip()]
+        if a.objects:
+            args["objects"] = a.objects
+        submit("visibility", args)
+        print(f"results/visibility/{a.name}/VISIBILITY.md arrives with `tools/fx status` when the job is done")
+    elif a.cmd == "fetch":
+        dst = fetch(a.what, a.name, RESULTS)
+        print(f"fetched into {dst.relative_to(WS)}/")
+    elif a.cmd == "failure-analysis" and CFG.get("failure_analysis_remote"):   # simulators that run only on the GPU machine
+        if (WS / "results" / "failure_analysis" / a.name).exists():
+            sys.exit(f"results/failure_analysis/{a.name} exists: choose a new name")
+        submit("failure_analysis", {"name": a.name, "data": a.data, "evals": a.eval})
+        print(f"results/failure_analysis/{a.name}/FAILURE_ANALYSIS.md arrives with `tools/fx status` when the job is done")
+    elif a.cmd == "failure-analysis":
+        fb = WS / "tools" / "failure_analysis" / "run"
+        if not fb.exists():
+            sys.exit("failure analysis is not available in this run")
+        for e in a.eval:
+            if not (RESULTS / "evals" / e / "rollouts").exists():
+                fetch("eval", e, RESULTS)
+            if not (RESULTS / "evals" / e / "rollouts").exists():
+                sys.exit(f"eval {e} has no recorded runs yet (its record appears when the eval has finished)")
+        if not (RESULTS / "data" / a.data / "demo.hdf5").exists():
+            fetch("data", a.data, RESULTS)
+        if (RESULTS / "failure_analysis" / a.name).exists():
+            sys.exit(f"results/failure_analysis/{a.name} exists: choose a new name")
+        (RESULTS / "failure_analysis").mkdir(parents=True, exist_ok=True)
+        log = RESULTS / "failure_analysis" / f"{a.name}.log"
+        py = CFG.get("analysis_python") or sys.executable
+        cmd = [py, str(fb), a.name, "--data", a.data] + [x for e in a.eval for x in ("--eval", e)] + ["--workers", "16"]
+        local_task(f"failure_analysis_{a.name}", cmd, WS, log)
+        print(f"running in the background (a few minutes): results/failure_analysis/{a.name}/FAILURE_ANALYSIS.md when done; "
+              f"log results/failure_analysis/{a.name}.log")
+    elif a.cmd == "log":
+        print(remote(f"tail -n {int(a.tail)} {ROOT}/jobs/{shlex.quote(a.job)}/log", check=False))
+    elif a.cmd == "kill":
+        print(ctl("kill", a.job))
+
+
+if __name__ == "__main__":
+    main()

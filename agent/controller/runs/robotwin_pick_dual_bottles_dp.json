@@ -1,0 +1,80 @@
+{
+ "run_id": "RUN_ID",
+ "bench": "robotwin",
+ "task": "pick_dual_bottles",
+ "arch": "dp_robotwin",
+ "python": "$SIM_PYTHON",
+ "policy_python": "$POLICY_PYTHON",
+ "code": "$RUN_ROOT/code",
+ "task_meta": {
+  "trainer": "robotwin",
+  "policy_fragment": "dp_robotwin",
+  "train_file": "native",
+  "train_episodes": 50,
+  "stock_steps": 600,
+  "steps_per_epoch": 1,
+  "collect_workers": 1,
+  "check_workers": 1,
+  "eval_workers": 1,
+  "submit_workers": 1,
+  "auto_eval_workers": 1,
+  "train_cpus": 6,
+  "failure_analysis_workers": 1,
+  "train_slots": "half",
+  "policy_eval_gpu": "half",
+  "code_gpu": "one",
+  "prepare": [
+   "{py} -m benchmarks.robotwin.prepare_native {d}"
+  ],
+  "stills": {
+   "demo": "images:head_camera,left_camera,right_camera|front_camera",
+   "eval": "images:head_camera_jpeg"
+  },
+  "probe_frac": 0.25,
+  "visibility": {
+   "setting": "robotwin_pick_dual_bottles_dp",
+   "backend": "robotwin",
+   "cameras": "head_camera:320x240",
+   "python": "$SIM_PYTHON",
+   "gpu": "one",
+   "workers": 1
+  }
+ },
+ "caps": {
+  "collect_flags": [
+   "perturb"
+  ],
+  "eval_flags": [
+   "n-action-steps"
+  ],
+  "eval_records": "robotwin_steps"
+ },
+ "gpus": [],
+ "heldout_n": 200,
+ "success_field": null,
+ "eval_python": "",
+ "renderer_jobs": true,
+ "env_source": "",
+ "check_script": "code_check.py",
+ "failure_analysis_python": "$ANALYSIS_PYTHON",
+ "disabled": [],
+ "seeds": {
+  "heldout": 2000000,
+  "dev": 1000000,
+  "check": 4000000,
+  "precheck": 4500000,
+  "demo_block": 50000,
+  "demo_span": 1000000,
+  "demo0": 35000000
+ },
+ "recipe_locked": true,
+ "fixed_data": null,
+ "env_extra": "",
+ "max_train_demos": 1000,
+ "budget": {
+  "demos_total": 10000,
+  "steps_total": 24000,
+  "submissions_total": 3,
+  "steps_per_training": 600
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "run_id": "RUN_ID",
+ "bench": "robotwin",
+ "task": "multitask",
+ "arch": "pi05",
+ "python": "$SIM_PYTHON",
+ "policy_python": "$POLICY_PYTHON",
+ "code": "$RUN_ROOT/code",
+ "task_meta": {
+  "trainer": "pi05rt",
+  "train_file": "rt_raw/episodes.json",
+  "train_episodes": 250,
+  "stock_steps": 40000,
+  "steps_per_epoch": 1,
+  "policy_fragment": "pi05_robotwin10",
+  "collect_workers": 2,
+  "check_workers": 2,
+  "eval_workers": 2,
+  "submit_workers": 2,
+  "train_cpus": 1,
+  "train_slots": "whole",
+  "policy_eval_gpu": "whole",
+  "submit_gpu": "whole",
+  "code_gpu": "one",
+  "failure_analysis_by_task": true,
+  "failure_analysis_workers": 6,
+  "auto_eval": false,
+  "demo_videos": false,
+  "prepare_workers": 2,
+  "prepare": [
+   "{py} -m benchmarks.robotwin.prepare_pi05 {d} --workers {workers}"
+  ],
+  "stills": {
+   "eval": "images:head_camera_jpeg"
+  },
+  "probe_frac": 0.25,
+  "kind_gpus": {
+   "video": [
+    0
+   ]
+  },
+  "visibility": {
+   "setting": "robotwin_5task_pi05",
+   "backend": "robotwin",
+   "cameras": "head_camera:224x168,left_camera:224x168,right_camera:224x168",
+   "python": "$SIM_PYTHON",
+   "gpu": "one",
+   "workers": 1
+  }
+ },
+ "caps": {
+  "collect_flags": [
+   "perturb"
+  ],
+  "eval_flags": [
+   "n-action-steps"
+  ],
+  "eval_records": "robotwin_steps"
+ },
+ "gpus": [],
+ "heldout_n": 250,
+ "success_field": null,
+ "eval_python": "",
+ "renderer_jobs": true,
+ "env_source": "",
+ "check_script": "code_check.py",
+ "failure_analysis_python": "$ANALYSIS_PYTHON",
+ "action_noise": true,
+ "disabled": [],
+ "seeds": {
+  "heldout": 2000000,
+  "dev": 1000000,
+  "check": 4000000,
+  "precheck": 4500000,
+  "demo_block": 50000,
+  "demo_span": 10000000,
+  "demo0": 175000000
+ },
+ "recipe_locked": true,
+ "fixed_data": null,
+ "env_extra": "",
+ "max_train_demos": 0,
+ "max_len_mult": 8,
+ "row_tasks": [
+  "click_bell",
+  "turn_switch",
+  "move_can_pot",
+  "pick_dual_bottles",
+  "blocks_ranking_size"
+ ],
+ "eval_shard": true,
+ "eval_shard_min": 25,
+ "budget": {
+  "demos_total": 20000,
+  "steps_total": 4000000,
+  "submissions_total": 5,
+  "steps_per_training": 40000
+ }
+}

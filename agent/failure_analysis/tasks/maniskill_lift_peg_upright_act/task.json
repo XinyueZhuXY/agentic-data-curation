@@ -1,0 +1,40 @@
+{
+ "id": "lift_peg_upright",
+ "env_name": "LiftPegUpright-v1",
+ "language_description": "Pick up the red and blue peg lying on the table and stand it upright on one end on the table.",
+ "semantic_entities": {
+  "peg": {"role": "manipulated_object", "body": "peg"},
+  "table": {"role": "support_surface", "body": "table-workspace"},
+  "gripper": {"role": "end_effector", "frame": "gripper0_grip_site"}
+ },
+ "stages": [
+  {"id": "task", "objective": "The whole task."}
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {"name": "peg_in_gripper", "relation": "relative_pose", "subject": "peg", "target": "gripper"},
+     {"name": "peg_on_table_pose", "relation": "relative_pose", "subject": "peg", "target": "table"},
+     {"name": "gripper_to_table", "relation": "relative_pose", "subject": "gripper", "target": "table", "components": ["position"]},
+     {"name": "peg_grasped", "relation": "boolean", "source": "peg.held"},
+     {"name": "peg_on_table", "relation": "boolean", "source": "peg.supported.table"},
+     {"name": "gripper_open", "relation": "scalar", "source": "gripper.opening", "scale_floor": 5.0}
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {"peg": {"up_axis": 0}},
+  "surfaces": ["table"],
+  "joints": []
+ },
+ "data_conventions": [
+  "Robot: Panda without a wrist camera (ManiSkill3 panda); `gripper` = its TCP (ManiSkill's agent.tcp). Control 20 Hz; actions (7) = ManiSkill's normalized pd_ee_delta_pose command (position target offset, 1 = 0.1 m; rotation, 1 = 0.1 rad; gripper +1 open, -1 closed); demos store one row per control step.",
+  "`peg` is followed at its centre; its long axis (0.24 m) is the peg's local x axis, so `peg tilt from upright` is the angle of the long axis from vertical. Success is ManiSkill's own check: long axis within 0.08 rad of vertical and the centre 0.12 m +- 5 mm above the table top (z = 0), i.e. standing on either end.",
+  "Demos (`demo.hdf5`) and recorded runs store `states` = the flat simulator state (peg, table-workspace: 13 each = position, quaternion wxyz, linear and angular velocity; robot: 31 = root pose and velocity, 9 joint positions, 9 joint velocities). Demos collected with `fx collect` have `step_index` into `step_names` (the GaP node running); round-0 demos have none, so their steps come from the gripper's close/open events. Contacts come from one physics step from each state; `supported` means touching.",
+  "Demos end at the first successful step; recorded policy runs always run 100 steps (success = success at any step)."
+ ]
+}

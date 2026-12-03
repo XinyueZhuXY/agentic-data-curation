@@ -1,0 +1,478 @@
+<mujoco model="yam_cell">
+  <compiler angle="radian" />
+
+  <option impratio="10" integrator="implicitfast" cone="elliptic" noslip_iterations="10" />
+
+  <size memory="128M" />
+
+  <visual>
+    <global offwidth="1920" offheight="1200" />
+    <headlight ambient="0.437476 0.437476 0.437476" diffuse="0.499973 0.499973 0.499973" specular="0 0 0" />
+    <map znear="0.005" />
+  </visual>
+
+  <default>
+    <default class="arm">
+      <geom type="mesh" group="2" friction="1 0.01 0.001" />
+    </default>
+    <default class="arm_visual">
+      <geom type="mesh" contype="0" conaffinity="0" group="2" />
+    </default>
+    <default class="dm4340">
+      <joint armature="0.032" damping="0.1" frictionloss="0.3" />
+    </default>
+    <default class="dm4310">
+      <joint armature="0.0018" damping="0.05" frictionloss="0.06" />
+    </default>
+    <default class="finger_joint">
+      <joint armature="0.05" damping="2" frictionloss="0.5" />
+    </default>
+    <default class="finger_col">
+      <geom type="mesh" condim="4" group="3" friction="1.2 0.03 0.001" solref="0.002" solimp="0.95 0.99" rgba="0 0 1 0.3" />
+    </default>
+    <default class="fixture">
+      <geom friction="0.8" solref="0.004" />
+    </default>
+    <default class="fixture_visual">
+      <geom contype="0" conaffinity="0" group="1" />
+    </default>
+    <default class="scissors">
+      <geom condim="4" group="3" friction="0.6" solref="0.002" solimp="0.95 0.99" rgba="1 0 0 0.3" density="0" />
+    </default>
+    <default class="tape_main">
+      <geom friction="0.8" solref="0.008" solimp="0.95 0.99" />
+    </default>
+    <default class="drawer_main">
+      <geom friction="0.8" solref="0.008" solimp="0.95 0.99" />
+    </default>
+  </default>
+
+  <asset>
+    <texture type="2d" colorspace="linear" name="backdrop_tex" file="tex_backdrop_tex.png" />
+    <texture type="skybox" colorspace="auto" name="kb_sky" builtin="gradient" rgb1="0.78 0.72 0.64" rgb2="0.468 0.432 0.384" width="64" height="384" />
+    <texture type="2d" colorspace="linear" name="kbs_tex_mat" file="tex_kbs_tex_mat.png" />
+    <material name="left_black" specular="0.3" shininess="0.3" rgba="0.08 0.08 0.09 1" />
+    <material name="right_black" specular="0.3" shininess="0.3" rgba="0.08 0.08 0.09 1" />
+    <material name="d405_grey" specular="0.3" rgba="0.7141 0.7058 0.7596 1" />
+    <material name="mat_mat" rgba="0.36 0.37 0.4 1" />
+    <material name="table_mat" rgba="0.46056 0.43136 0.35848 1" />
+    <material name="frame_black" rgba="0.05 0.05 0.06 1" />
+    <material name="mat_texmat" texture="kbs_tex_mat" specular="0.1" shininess="0.1" />
+    <material name="backdrop_texmat" texture="backdrop_tex" specular="0.1" shininess="0.1" />
+    <material name="floor_mat" rgba="0.280027 0.256136 0.158302 1" />
+    <mesh name="left_base" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/base.stl" />
+    <mesh name="left_link1" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/link1.stl" />
+    <mesh name="left_link2" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/link2.stl" />
+    <mesh name="left_link3" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/link3.stl" />
+    <mesh name="left_link4" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/link4.stl" />
+    <mesh name="left_link5" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/link5.stl" />
+    <mesh name="left_gripper" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/gripper.stl" />
+    <mesh name="left_tip_left" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left.stl" />
+    <mesh name="left_tip_right" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right.stl" />
+    <mesh name="left_tip_left_hull_00" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_00.obj" />
+    <mesh name="left_tip_left_hull_01" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_01.obj" />
+    <mesh name="left_tip_left_hull_02" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_02.obj" />
+    <mesh name="left_tip_left_hull_03" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_03.obj" />
+    <mesh name="left_tip_left_hull_04" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_04.obj" />
+    <mesh name="left_tip_left_hull_05" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_05.obj" />
+    <mesh name="left_tip_left_hull_06" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_06.obj" />
+    <mesh name="left_tip_left_hull_07" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_07.obj" />
+    <mesh name="left_tip_left_hull_08" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_08.obj" />
+    <mesh name="left_tip_left_hull_09" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_09.obj" />
+    <mesh name="left_tip_right_hull_00" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_00.obj" />
+    <mesh name="left_tip_right_hull_01" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_01.obj" />
+    <mesh name="left_tip_right_hull_02" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_02.obj" />
+    <mesh name="left_tip_right_hull_03" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_03.obj" />
+    <mesh name="left_tip_right_hull_04" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_04.obj" />
+    <mesh name="left_tip_right_hull_05" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_05.obj" />
+    <mesh name="left_tip_right_hull_06" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_06.obj" />
+    <mesh name="left_tip_right_hull_07" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_07.obj" />
+    <mesh name="left_tip_right_hull_08" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_08.obj" />
+    <mesh name="left_tip_right_hull_09" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_09.obj" />
+    <mesh name="right_base" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/base.stl" />
+    <mesh name="right_link1" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/link1.stl" />
+    <mesh name="right_link2" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/link2.stl" />
+    <mesh name="right_link3" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/link3.stl" />
+    <mesh name="right_link4" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/link4.stl" />
+    <mesh name="right_link5" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/link5.stl" />
+    <mesh name="right_gripper" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/gripper.stl" />
+    <mesh name="right_tip_left" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left.stl" />
+    <mesh name="right_tip_right" content_type="model/stl" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right.stl" />
+    <mesh name="right_tip_left_hull_00" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_00.obj" />
+    <mesh name="right_tip_left_hull_01" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_01.obj" />
+    <mesh name="right_tip_left_hull_02" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_02.obj" />
+    <mesh name="right_tip_left_hull_03" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_03.obj" />
+    <mesh name="right_tip_left_hull_04" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_04.obj" />
+    <mesh name="right_tip_left_hull_05" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_05.obj" />
+    <mesh name="right_tip_left_hull_06" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_06.obj" />
+    <mesh name="right_tip_left_hull_07" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_07.obj" />
+    <mesh name="right_tip_left_hull_08" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_08.obj" />
+    <mesh name="right_tip_left_hull_09" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_left_hull_09.obj" />
+    <mesh name="right_tip_right_hull_00" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_00.obj" />
+    <mesh name="right_tip_right_hull_01" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_01.obj" />
+    <mesh name="right_tip_right_hull_02" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_02.obj" />
+    <mesh name="right_tip_right_hull_03" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_03.obj" />
+    <mesh name="right_tip_right_hull_04" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_04.obj" />
+    <mesh name="right_tip_right_hull_05" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_05.obj" />
+    <mesh name="right_tip_right_hull_06" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_06.obj" />
+    <mesh name="right_tip_right_hull_07" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_07.obj" />
+    <mesh name="right_tip_right_hull_08" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_08.obj" />
+    <mesh name="right_tip_right_hull_09" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/yam/tip_right_hull_09.obj" />
+    <mesh name="mat_quad" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/tex/mat_quad.obj" inertia="shell" />
+    <mesh name="backdrop_quad" content_type="model/obj" file="../nominal_cell/vendor/yam_twin/scene/assets/tex/backdrop_quad.obj" inertia="shell" />
+    <mesh name="tape_ring_0_0" vertex="0.0368 0 -0.012 0.038 0 -0.012 0.0372698 0.00741343 -0.012 0.0360929 0.00717932 -0.012 0.0368 0 0.012 0.038 0 0.012 0.0372698 0.00741343 0.012 0.0360929 0.00717932 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_1" vertex="0.0360929 0.00717932 -0.012 0.0372698 0.00741343 -0.012 0.0351074 0.014542 -0.012 0.0339988 0.0140828 -0.012 0.0360929 0.00717932 0.012 0.0372698 0.00741343 0.012 0.0351074 0.014542 0.012 0.0339988 0.0140828 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_2" vertex="0.0339988 0.0140828 -0.012 0.0351074 0.014542 -0.012 0.0315958 0.0211117 -0.012 0.0305981 0.020445 -0.012 0.0339988 0.0140828 0.012 0.0351074 0.014542 0.012 0.0315958 0.0211117 0.012 0.0305981 0.020445 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_3" vertex="0.0305981 0.020445 -0.012 0.0315958 0.0211117 -0.012 0.0268701 0.0268701 -0.012 0.0260215 0.0260215 -0.012 0.0305981 0.020445 0.012 0.0315958 0.0211117 0.012 0.0268701 0.0268701 0.012 0.0260215 0.0260215 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_4" vertex="0.0260215 0.0260215 -0.012 0.0268701 0.0268701 -0.012 0.0211117 0.0315958 -0.012 0.020445 0.0305981 -0.012 0.0260215 0.0260215 0.012 0.0268701 0.0268701 0.012 0.0211117 0.0315958 0.012 0.020445 0.0305981 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_5" vertex="0.020445 0.0305981 -0.012 0.0211117 0.0315958 -0.012 0.014542 0.0351074 -0.012 0.0140828 0.0339988 -0.012 0.020445 0.0305981 0.012 0.0211117 0.0315958 0.012 0.014542 0.0351074 0.012 0.0140828 0.0339988 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_6" vertex="0.0140828 0.0339988 -0.012 0.014542 0.0351074 -0.012 0.00741343 0.0372698 -0.012 0.00717932 0.0360929 -0.012 0.0140828 0.0339988 0.012 0.014542 0.0351074 0.012 0.00741343 0.0372698 0.012 0.00717932 0.0360929 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_7" vertex="0.00717932 0.0360929 -0.012 0.00741343 0.0372698 -0.012 2.32683e-18 0.038 -0.012 2.25335e-18 0.0368 -0.012 0.00717932 0.0360929 0.012 0.00741343 0.0372698 0.012 2.32683e-18 0.038 0.012 2.25335e-18 0.0368 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_8" vertex="2.25335e-18 0.0368 -0.012 2.32683e-18 0.038 -0.012 -0.00741343 0.0372698 -0.012 -0.00717932 0.0360929 -0.012 2.25335e-18 0.0368 0.012 2.32683e-18 0.038 0.012 -0.00741343 0.0372698 0.012 -0.00717932 0.0360929 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_9" vertex="-0.00717932 0.0360929 -0.012 -0.00741343 0.0372698 -0.012 -0.014542 0.0351074 -0.012 -0.0140828 0.0339988 -0.012 -0.00717932 0.0360929 0.012 -0.00741343 0.0372698 0.012 -0.014542 0.0351074 0.012 -0.0140828 0.0339988 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_10" vertex="-0.0140828 0.0339988 -0.012 -0.014542 0.0351074 -0.012 -0.0211117 0.0315958 -0.012 -0.020445 0.0305981 -0.012 -0.0140828 0.0339988 0.012 -0.014542 0.0351074 0.012 -0.0211117 0.0315958 0.012 -0.020445 0.0305981 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_11" vertex="-0.020445 0.0305981 -0.012 -0.0211117 0.0315958 -0.012 -0.0268701 0.0268701 -0.012 -0.0260215 0.0260215 -0.012 -0.020445 0.0305981 0.012 -0.0211117 0.0315958 0.012 -0.0268701 0.0268701 0.012 -0.0260215 0.0260215 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_12" vertex="-0.0260215 0.0260215 -0.012 -0.0268701 0.0268701 -0.012 -0.0315958 0.0211117 -0.012 -0.0305981 0.020445 -0.012 -0.0260215 0.0260215 0.012 -0.0268701 0.0268701 0.012 -0.0315958 0.0211117 0.012 -0.0305981 0.020445 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_13" vertex="-0.0305981 0.020445 -0.012 -0.0315958 0.0211117 -0.012 -0.0351074 0.014542 -0.012 -0.0339988 0.0140828 -0.012 -0.0305981 0.020445 0.012 -0.0315958 0.0211117 0.012 -0.0351074 0.014542 0.012 -0.0339988 0.0140828 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_14" vertex="-0.0339988 0.0140828 -0.012 -0.0351074 0.014542 -0.012 -0.0372698 0.00741343 -0.012 -0.0360929 0.00717932 -0.012 -0.0339988 0.0140828 0.012 -0.0351074 0.014542 0.012 -0.0372698 0.00741343 0.012 -0.0360929 0.00717932 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_15" vertex="-0.0360929 0.00717932 -0.012 -0.0372698 0.00741343 -0.012 -0.038 4.65366e-18 -0.012 -0.0368 4.5067e-18 -0.012 -0.0360929 0.00717932 0.012 -0.0372698 0.00741343 0.012 -0.038 4.65366e-18 0.012 -0.0368 4.5067e-18 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_16" vertex="-0.0368 4.5067e-18 -0.012 -0.038 4.65366e-18 -0.012 -0.0372698 -0.00741343 -0.012 -0.0360929 -0.00717932 -0.012 -0.0368 4.5067e-18 0.012 -0.038 4.65366e-18 0.012 -0.0372698 -0.00741343 0.012 -0.0360929 -0.00717932 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_17" vertex="-0.0360929 -0.00717932 -0.012 -0.0372698 -0.00741343 -0.012 -0.0351074 -0.014542 -0.012 -0.0339988 -0.0140828 -0.012 -0.0360929 -0.00717932 0.012 -0.0372698 -0.00741343 0.012 -0.0351074 -0.014542 0.012 -0.0339988 -0.0140828 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_18" vertex="-0.0339988 -0.0140828 -0.012 -0.0351074 -0.014542 -0.012 -0.0315958 -0.0211117 -0.012 -0.0305981 -0.020445 -0.012 -0.0339988 -0.0140828 0.012 -0.0351074 -0.014542 0.012 -0.0315958 -0.0211117 0.012 -0.0305981 -0.020445 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_19" vertex="-0.0305981 -0.020445 -0.012 -0.0315958 -0.0211117 -0.012 -0.0268701 -0.0268701 -0.012 -0.0260215 -0.0260215 -0.012 -0.0305981 -0.020445 0.012 -0.0315958 -0.0211117 0.012 -0.0268701 -0.0268701 0.012 -0.0260215 -0.0260215 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_20" vertex="-0.0260215 -0.0260215 -0.012 -0.0268701 -0.0268701 -0.012 -0.0211117 -0.0315958 -0.012 -0.020445 -0.0305981 -0.012 -0.0260215 -0.0260215 0.012 -0.0268701 -0.0268701 0.012 -0.0211117 -0.0315958 0.012 -0.020445 -0.0305981 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_21" vertex="-0.020445 -0.0305981 -0.012 -0.0211117 -0.0315958 -0.012 -0.014542 -0.0351074 -0.012 -0.0140828 -0.0339988 -0.012 -0.020445 -0.0305981 0.012 -0.0211117 -0.0315958 0.012 -0.014542 -0.0351074 0.012 -0.0140828 -0.0339988 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_22" vertex="-0.0140828 -0.0339988 -0.012 -0.014542 -0.0351074 -0.012 -0.00741343 -0.0372698 -0.012 -0.00717932 -0.0360929 -0.012 -0.0140828 -0.0339988 0.012 -0.014542 -0.0351074 0.012 -0.00741343 -0.0372698 0.012 -0.00717932 -0.0360929 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_23" vertex="-0.00717932 -0.0360929 -0.012 -0.00741343 -0.0372698 -0.012 -6.98049e-18 -0.038 -0.012 -6.76005e-18 -0.0368 -0.012 -0.00717932 -0.0360929 0.012 -0.00741343 -0.0372698 0.012 -6.98049e-18 -0.038 0.012 -6.76005e-18 -0.0368 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_24" vertex="-6.76005e-18 -0.0368 -0.012 -6.98049e-18 -0.038 -0.012 0.00741343 -0.0372698 -0.012 0.00717932 -0.0360929 -0.012 -6.76005e-18 -0.0368 0.012 -6.98049e-18 -0.038 0.012 0.00741343 -0.0372698 0.012 0.00717932 -0.0360929 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_25" vertex="0.00717932 -0.0360929 -0.012 0.00741343 -0.0372698 -0.012 0.014542 -0.0351074 -0.012 0.0140828 -0.0339988 -0.012 0.00717932 -0.0360929 0.012 0.00741343 -0.0372698 0.012 0.014542 -0.0351074 0.012 0.0140828 -0.0339988 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_26" vertex="0.0140828 -0.0339988 -0.012 0.014542 -0.0351074 -0.012 0.0211117 -0.0315958 -0.012 0.020445 -0.0305981 -0.012 0.0140828 -0.0339988 0.012 0.014542 -0.0351074 0.012 0.0211117 -0.0315958 0.012 0.020445 -0.0305981 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_27" vertex="0.020445 -0.0305981 -0.012 0.0211117 -0.0315958 -0.012 0.0268701 -0.0268701 -0.012 0.0260215 -0.0260215 -0.012 0.020445 -0.0305981 0.012 0.0211117 -0.0315958 0.012 0.0268701 -0.0268701 0.012 0.0260215 -0.0260215 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_28" vertex="0.0260215 -0.0260215 -0.012 0.0268701 -0.0268701 -0.012 0.0315958 -0.0211117 -0.012 0.0305981 -0.020445 -0.012 0.0260215 -0.0260215 0.012 0.0268701 -0.0268701 0.012 0.0315958 -0.0211117 0.012 0.0305981 -0.020445 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_29" vertex="0.0305981 -0.020445 -0.012 0.0315958 -0.0211117 -0.012 0.0351074 -0.014542 -0.012 0.0339988 -0.0140828 -0.012 0.0305981 -0.020445 0.012 0.0315958 -0.0211117 0.012 0.0351074 -0.014542 0.012 0.0339988 -0.0140828 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_30" vertex="0.0339988 -0.0140828 -0.012 0.0351074 -0.014542 -0.012 0.0372698 -0.00741343 -0.012 0.0360929 -0.00717932 -0.012 0.0339988 -0.0140828 0.012 0.0351074 -0.014542 0.012 0.0372698 -0.00741343 0.012 0.0360929 -0.00717932 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_0_31" vertex="0.0360929 -0.00717932 -0.012 0.0372698 -0.00741343 -0.012 0.038 -9.30732e-18 -0.012 0.0368 -9.0134e-18 -0.012 0.0360929 -0.00717932 0.012 0.0372698 -0.00741343 0.012 0.038 -9.30732e-18 0.012 0.0368 -9.0134e-18 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_0" vertex="0.038 0 -0.012 0.0465 0 -0.012 0.0456065 0.0090717 -0.012 0.0372698 0.00741343 -0.012 0.038 0 0.012 0.0465 0 0.012 0.0456065 0.0090717 0.012 0.0372698 0.00741343 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_1" vertex="0.0372698 0.00741343 -0.012 0.0456065 0.0090717 -0.012 0.0429604 0.0177948 -0.012 0.0351074 0.014542 -0.012 0.0372698 0.00741343 0.012 0.0456065 0.0090717 0.012 0.0429604 0.0177948 0.012 0.0351074 0.014542 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_2" vertex="0.0351074 0.014542 -0.012 0.0429604 0.0177948 -0.012 0.0386633 0.025834 -0.012 0.0315958 0.0211117 -0.012 0.0351074 0.014542 0.012 0.0429604 0.0177948 0.012 0.0386633 0.025834 0.012 0.0315958 0.0211117 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_3" vertex="0.0315958 0.0211117 -0.012 0.0386633 0.025834 -0.012 0.0328805 0.0328805 -0.012 0.0268701 0.0268701 -0.012 0.0315958 0.0211117 0.012 0.0386633 0.025834 0.012 0.0328805 0.0328805 0.012 0.0268701 0.0268701 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_4" vertex="0.0268701 0.0268701 -0.012 0.0328805 0.0328805 -0.012 0.025834 0.0386633 -0.012 0.0211117 0.0315958 -0.012 0.0268701 0.0268701 0.012 0.0328805 0.0328805 0.012 0.025834 0.0386633 0.012 0.0211117 0.0315958 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_5" vertex="0.0211117 0.0315958 -0.012 0.025834 0.0386633 -0.012 0.0177948 0.0429604 -0.012 0.014542 0.0351074 -0.012 0.0211117 0.0315958 0.012 0.025834 0.0386633 0.012 0.0177948 0.0429604 0.012 0.014542 0.0351074 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_6" vertex="0.014542 0.0351074 -0.012 0.0177948 0.0429604 -0.012 0.0090717 0.0456065 -0.012 0.00741343 0.0372698 -0.012 0.014542 0.0351074 0.012 0.0177948 0.0429604 0.012 0.0090717 0.0456065 0.012 0.00741343 0.0372698 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_7" vertex="0.00741343 0.0372698 -0.012 0.0090717 0.0456065 -0.012 2.8473e-18 0.0465 -0.012 2.32683e-18 0.038 -0.012 0.00741343 0.0372698 0.012 0.0090717 0.0456065 0.012 2.8473e-18 0.0465 0.012 2.32683e-18 0.038 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_8" vertex="2.32683e-18 0.038 -0.012 2.8473e-18 0.0465 -0.012 -0.0090717 0.0456065 -0.012 -0.00741343 0.0372698 -0.012 2.32683e-18 0.038 0.012 2.8473e-18 0.0465 0.012 -0.0090717 0.0456065 0.012 -0.00741343 0.0372698 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_9" vertex="-0.00741343 0.0372698 -0.012 -0.0090717 0.0456065 -0.012 -0.0177948 0.0429604 -0.012 -0.014542 0.0351074 -0.012 -0.00741343 0.0372698 0.012 -0.0090717 0.0456065 0.012 -0.0177948 0.0429604 0.012 -0.014542 0.0351074 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_10" vertex="-0.014542 0.0351074 -0.012 -0.0177948 0.0429604 -0.012 -0.025834 0.0386633 -0.012 -0.0211117 0.0315958 -0.012 -0.014542 0.0351074 0.012 -0.0177948 0.0429604 0.012 -0.025834 0.0386633 0.012 -0.0211117 0.0315958 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_11" vertex="-0.0211117 0.0315958 -0.012 -0.025834 0.0386633 -0.012 -0.0328805 0.0328805 -0.012 -0.0268701 0.0268701 -0.012 -0.0211117 0.0315958 0.012 -0.025834 0.0386633 0.012 -0.0328805 0.0328805 0.012 -0.0268701 0.0268701 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_12" vertex="-0.0268701 0.0268701 -0.012 -0.0328805 0.0328805 -0.012 -0.0386633 0.025834 -0.012 -0.0315958 0.0211117 -0.012 -0.0268701 0.0268701 0.012 -0.0328805 0.0328805 0.012 -0.0386633 0.025834 0.012 -0.0315958 0.0211117 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_13" vertex="-0.0315958 0.0211117 -0.012 -0.0386633 0.025834 -0.012 -0.0429604 0.0177948 -0.012 -0.0351074 0.014542 -0.012 -0.0315958 0.0211117 0.012 -0.0386633 0.025834 0.012 -0.0429604 0.0177948 0.012 -0.0351074 0.014542 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_14" vertex="-0.0351074 0.014542 -0.012 -0.0429604 0.0177948 -0.012 -0.0456065 0.0090717 -0.012 -0.0372698 0.00741343 -0.012 -0.0351074 0.014542 0.012 -0.0429604 0.0177948 0.012 -0.0456065 0.0090717 0.012 -0.0372698 0.00741343 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_15" vertex="-0.0372698 0.00741343 -0.012 -0.0456065 0.0090717 -0.012 -0.0465 5.69461e-18 -0.012 -0.038 4.65366e-18 -0.012 -0.0372698 0.00741343 0.012 -0.0456065 0.0090717 0.012 -0.0465 5.69461e-18 0.012 -0.038 4.65366e-18 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_16" vertex="-0.038 4.65366e-18 -0.012 -0.0465 5.69461e-18 -0.012 -0.0456065 -0.0090717 -0.012 -0.0372698 -0.00741343 -0.012 -0.038 4.65366e-18 0.012 -0.0465 5.69461e-18 0.012 -0.0456065 -0.0090717 0.012 -0.0372698 -0.00741343 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_17" vertex="-0.0372698 -0.00741343 -0.012 -0.0456065 -0.0090717 -0.012 -0.0429604 -0.0177948 -0.012 -0.0351074 -0.014542 -0.012 -0.0372698 -0.00741343 0.012 -0.0456065 -0.0090717 0.012 -0.0429604 -0.0177948 0.012 -0.0351074 -0.014542 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_18" vertex="-0.0351074 -0.014542 -0.012 -0.0429604 -0.0177948 -0.012 -0.0386633 -0.025834 -0.012 -0.0315958 -0.0211117 -0.012 -0.0351074 -0.014542 0.012 -0.0429604 -0.0177948 0.012 -0.0386633 -0.025834 0.012 -0.0315958 -0.0211117 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_19" vertex="-0.0315958 -0.0211117 -0.012 -0.0386633 -0.025834 -0.012 -0.0328805 -0.0328805 -0.012 -0.0268701 -0.0268701 -0.012 -0.0315958 -0.0211117 0.012 -0.0386633 -0.025834 0.012 -0.0328805 -0.0328805 0.012 -0.0268701 -0.0268701 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_20" vertex="-0.0268701 -0.0268701 -0.012 -0.0328805 -0.0328805 -0.012 -0.025834 -0.0386633 -0.012 -0.0211117 -0.0315958 -0.012 -0.0268701 -0.0268701 0.012 -0.0328805 -0.0328805 0.012 -0.025834 -0.0386633 0.012 -0.0211117 -0.0315958 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_21" vertex="-0.0211117 -0.0315958 -0.012 -0.025834 -0.0386633 -0.012 -0.0177948 -0.0429604 -0.012 -0.014542 -0.0351074 -0.012 -0.0211117 -0.0315958 0.012 -0.025834 -0.0386633 0.012 -0.0177948 -0.0429604 0.012 -0.014542 -0.0351074 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_22" vertex="-0.014542 -0.0351074 -0.012 -0.0177948 -0.0429604 -0.012 -0.0090717 -0.0456065 -0.012 -0.00741343 -0.0372698 -0.012 -0.014542 -0.0351074 0.012 -0.0177948 -0.0429604 0.012 -0.0090717 -0.0456065 0.012 -0.00741343 -0.0372698 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_23" vertex="-0.00741343 -0.0372698 -0.012 -0.0090717 -0.0456065 -0.012 -8.54191e-18 -0.0465 -0.012 -6.98049e-18 -0.038 -0.012 -0.00741343 -0.0372698 0.012 -0.0090717 -0.0456065 0.012 -8.54191e-18 -0.0465 0.012 -6.98049e-18 -0.038 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_24" vertex="-6.98049e-18 -0.038 -0.012 -8.54191e-18 -0.0465 -0.012 0.0090717 -0.0456065 -0.012 0.00741343 -0.0372698 -0.012 -6.98049e-18 -0.038 0.012 -8.54191e-18 -0.0465 0.012 0.0090717 -0.0456065 0.012 0.00741343 -0.0372698 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_25" vertex="0.00741343 -0.0372698 -0.012 0.0090717 -0.0456065 -0.012 0.0177948 -0.0429604 -0.012 0.014542 -0.0351074 -0.012 0.00741343 -0.0372698 0.012 0.0090717 -0.0456065 0.012 0.0177948 -0.0429604 0.012 0.014542 -0.0351074 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_26" vertex="0.014542 -0.0351074 -0.012 0.0177948 -0.0429604 -0.012 0.025834 -0.0386633 -0.012 0.0211117 -0.0315958 -0.012 0.014542 -0.0351074 0.012 0.0177948 -0.0429604 0.012 0.025834 -0.0386633 0.012 0.0211117 -0.0315958 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_27" vertex="0.0211117 -0.0315958 -0.012 0.025834 -0.0386633 -0.012 0.0328805 -0.0328805 -0.012 0.0268701 -0.0268701 -0.012 0.0211117 -0.0315958 0.012 0.025834 -0.0386633 0.012 0.0328805 -0.0328805 0.012 0.0268701 -0.0268701 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_28" vertex="0.0268701 -0.0268701 -0.012 0.0328805 -0.0328805 -0.012 0.0386633 -0.025834 -0.012 0.0315958 -0.0211117 -0.012 0.0268701 -0.0268701 0.012 0.0328805 -0.0328805 0.012 0.0386633 -0.025834 0.012 0.0315958 -0.0211117 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_29" vertex="0.0315958 -0.0211117 -0.012 0.0386633 -0.025834 -0.012 0.0429604 -0.0177948 -0.012 0.0351074 -0.014542 -0.012 0.0315958 -0.0211117 0.012 0.0386633 -0.025834 0.012 0.0429604 -0.0177948 0.012 0.0351074 -0.014542 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_30" vertex="0.0351074 -0.014542 -0.012 0.0429604 -0.0177948 -0.012 0.0456065 -0.0090717 -0.012 0.0372698 -0.00741343 -0.012 0.0351074 -0.014542 0.012 0.0429604 -0.0177948 0.012 0.0456065 -0.0090717 0.012 0.0372698 -0.00741343 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+    <mesh name="tape_ring_1_31" vertex="0.0372698 -0.00741343 -0.012 0.0456065 -0.0090717 -0.012 0.0465 -1.13892e-17 -0.012 0.038 -9.30732e-18 -0.012 0.0372698 -0.00741343 0.012 0.0456065 -0.0090717 0.012 0.0465 -1.13892e-17 0.012 0.038 -9.30732e-18 0.012" face="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7" />
+  </asset>
+
+  <worldbody>
+    <geom name="floor" class="fixture" size="3 3 0.05" pos="0 0 -0.75" type="plane" material="floor_mat" />
+    <geom name="robot_frame" class="fixture" size="0.0925 0.625 0.0525" pos="-0.0675 -0.325 -0.0575" type="box" material="frame_black" />
+    <geom name="side_table" size="0.575 0.415 0.0075" pos="0.325 0.585 -0.0519006" type="box" rgba="0.46056 0.43136 0.35848 1" material="table_mat" />
+    <geom name="pegboard" size="0.003 0.275 0.2" pos="0.728 -0.455 0.216105" type="box" rgba="0.7218 0.534 0.3951 0" />
+    <camera name="overhead" quat="0.694321 -0.191527 0.14783 -0.677777" resolution="1280 720" pos="0.460594 -0.265166 0.493515" sensorsize="1280 720" focalpixel="651.249 650.198" principalpixel="4.13715 1.47955" />
+    <camera name="zed_left" quat="0.62311849642124784 0.35130160580182024 -0.34481947824602688 -0.6077911225091428" resolution="1280 720" pos="-0.12612903831937375 -0.19340203742974338 0.4306339524602153" sensorsize="1280 720" focalpixel="531.59234619140625 531.59234619140625" principalpixel="3.349365234375 15.490264892578125" />
+    <camera name="zed_right" quat="0.622508 0.35023 -0.349244 -0.606507" resolution="1280 720" pos="-0.123901 -0.310279 0.427041" sensorsize="1280 720" focalpixel="532.92 532.82" principalpixel="2.945 19.7015" />
+    <light name="key" castshadow="false" pos="0.4 -0.3 1.5" diffuse="0.624966 0.624966 0.624966" type="directional" />
+    <body name="left_base">
+      <geom class="arm" pos="-0.0374966 -0.0464005 0.187501" quat="0.707105 0 0.707108 0" material="left_black" mesh="left_base" />
+      <body name="left_link1" pos="0 0 0.067" quat="0.707105 0 0 -0.707108" gravcomp="1">
+        <inertial pos="-0.00261782 0.00744082 0.0237251" quat="0.602276 0.365837 0.642523 0.300984" mass="0.104154" diaginertia="0.000139023 0.000109628 4.8478e-05" />
+        <joint name="left_joint1" class="dm4340" range="-2.61799 3.05433" actuatorfrcrange="-10 10" />
+        <geom class="arm" pos="-0.0464 0.0374968 0.119501" quat="0.499998 0.5 0.5 -0.500002" material="left_black" mesh="left_link1" />
+        <body name="left_link2" pos="-0.0329 0.02 0.0455" quat="0.499998 0.5 -0.500002 -0.5" gravcomp="1">
+          <inertial pos="0.129165 0.000134495 -0.0321253" quat="0.499976 0.500008 0.500105 0.499911" mass="1.46908" diaginertia="0.0146686 0.014599 0.000800089" />
+          <joint name="left_joint2" class="dm4340" range="0 3.65" actuatorfrcrange="-10 10" />
+          <geom class="arm" pos="-0.0174977 -0.0740001 -0.07925" quat="0.499998 0.5 0.500002 0.5" material="left_black" mesh="left_link2" />
+          <body name="left_link3" pos="0.264 4.08431e-07 -0.06375" quat="9.38184e-07 -0.707105 -0.707108 9.38187e-07" gravcomp="1">
+            <inertial pos="0.0556042 -0.135083 -0.0340514" quat="0.704407 0.697077 0.121918 -0.0550519" mass="0.982553" diaginertia="0.00765198 0.0076296 0.000876442" />
+            <joint name="left_joint3" class="dm4340" range="0 3.66519" actuatorfrcrange="-10 10" />
+            <geom class="arm" pos="0.0740003 -0.281499 -0.0813" quat="9.38184e-07 9.38187e-07 -0.707108 -0.707105" rgba="0.41888 0.407 0.391325 1" mesh="left_link3" />
+            <body name="left_link4" pos="0.0600003 -0.244999 -0.00205" quat="1.32679e-06 0 0 -1" gravcomp="1">
+              <inertial pos="-0.0543529 0.057068 -0.0332231" quat="0.636075 0.627088 0.370444 0.254833" mass="0.46678" diaginertia="0.000817855 0.000791274 0.000295776" />
+              <joint name="left_joint4" class="dm4310" range="-1.5708 1.5708" actuatorfrcrange="-10 10" />
+              <geom class="arm" pos="-0.0138003 0.0364989 -0.0787882" quat="0.707105 0.707108 0 0" material="left_black" mesh="left_link4" />
+              <body name="left_link5" pos="-0.0403003 0.0703851 -0.0323887" quat="9.38184e-07 -0.707105 -9.38187e-07 -0.707108" gravcomp="1">
+                <inertial pos="-3.55003e-05 -0.00717397 0.0375847" quat="0.911516 0.411243 -0.00302177 -0.00303654" mass="0.403307" diaginertia="0.000219794 0.000195686 0.000169647" />
+                <joint name="left_joint5" class="dm4310" range="-1.5708 1.5708" actuatorfrcrange="-10 10" />
+                <geom class="arm" pos="-0.0463995 0.0311519 0.0265" quat="0.499998 -0.5 -0.5 -0.500002" material="left_black" mesh="left_link5" />
+                <body name="left_link6" pos="2.39858e-07 -0.0419481 0.0404996" quat="0.499998 -0.5 -0.5 -0.500002" gravcomp="1">
+                  <inertial pos="0 0 0" mass="1e-06" diaginertia="1e-09 1e-09 1e-09" />
+                  <joint name="left_joint6" class="dm4310" range="-2.0944 2.0944" actuatorfrcrange="-10 10" axis="0 0 -1" />
+                  <geom name="left_d405" class="arm" size="0.047 0.016 0.019" pos="-0.0741997 0.00974956 -0.0630655" quat="0.697127 -0.153715 -0.154073 0.683116" type="box" material="d405_grey" />
+                  <camera name="left_wrist" quat="0.69813223057631346 -0.14317158514330677 -0.1530192476632774 0.6846155093792855" resolution="1920 1200" pos="-0.06763164732979017 -0.016918927498404283 -0.080520613805501545" sensorsize="1920 1200" focalpixel="736.820068359375 736.820068359375" principalpixel="-29.593505859375 -24.98394775390625" />
+                  <camera name="left_wrist_right" quat="0.69813199365651812 -0.14317142042108835 -0.15301892567493061 0.68461585739235797" resolution="1920 1200" pos="-0.066845934713049601 0.032877688042510941 -0.079642962183691518" sensorsize="1920 1200" focalpixel="737.024 737.024" principalpixel="-29.5885 -24.9879" />
+                  <body name="left_gripper" gravcomp="1">
+                    <inertial pos="-3.57066e-05 0.000249371 -0.0293133" quat="0.667981 0.744113 -0.00433092 0.00882801" mass="0.553219" diaginertia="0.000409686 0.000369758 0.000324415" />
+                    <geom class="arm_visual" pos="-0.014 -0.0463995 0.0731" quat="1 0 0 0" material="left_black" mesh="left_gripper" />
+                    <site name="left_tcp_site" quat="0 1 0 0" rgba="1 0 0 1" />
+                    <site name="left_grasp_site" pos="0 0 -0.1347" quat="0 1 0 0" rgba="0 1 0 1" />
+                    <body name="left_tip_left" pos="-0.0238981 0.0450619 -0.0545599" quat="0.499998 -0.5 -0.5 -0.500002" gravcomp="1">
+                      <inertial pos="-0.0224716 0.0143408 -0.0426253" quat="0.498899 0.455348 -0.0576406 0.735143" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint name="left_joint7" class="finger_joint" type="slide" range="0 0.0475" axis="0 0 -1" />
+                      <geom class="arm_visual" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" material="left_black" mesh="left_tip_left" />
+                      <geom name="left_tip_left_hull_00" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="left_tip_left_hull_00" />
+                      <geom name="left_tip_left_hull_01" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="left_tip_left_hull_01" />
+                      <geom name="left_tip_left_hull_02" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="left_tip_left_hull_02" />
+                      <geom name="left_tip_left_hull_03" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="left_tip_left_hull_03" />
+                      <geom name="left_tip_left_hull_04" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="left_tip_left_hull_04" />
+                      <geom name="left_tip_left_hull_05" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="left_tip_left_hull_05" />
+                      <geom name="left_tip_left_hull_06" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="left_tip_left_hull_06" />
+                      <geom name="left_tip_left_hull_07" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="left_tip_left_hull_07" />
+                      <geom name="left_tip_left_hull_08" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="left_tip_left_hull_08" />
+                      <geom name="left_tip_left_hull_09" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="left_tip_left_hull_09" />
+                      <geom name="left_tip_left_pad" size="0.007 0.001 0.007" pos="-0.0821595 0.0239936 -0.0450428" quat="0.500001 0.500001 -0.499999 -0.499999" type="box" condim="4" group="3" friction="1.2 0.03 0.001" solref="0.002" solimp="0.95 0.99" rgba="0.08 0.08 0.08 1" density="0" />
+                    </body>
+                    <body name="left_tip_right" pos="0.0238981 -0.0450619 -0.0545599" quat="0.707105 0.707108 0 0" gravcomp="1">
+                      <inertial pos="-0.0143408 -0.0224716 -0.0426253" quat="0.281222 0.8726 0.16705 -0.362738" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint name="left_joint8" class="finger_joint" type="slide" range="0 0.0475" axis="0 0 -1" />
+                      <geom class="arm_visual" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" material="left_black" mesh="left_tip_right" />
+                      <geom name="left_tip_right_hull_00" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="left_tip_right_hull_00" />
+                      <geom name="left_tip_right_hull_01" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="left_tip_right_hull_01" />
+                      <geom name="left_tip_right_hull_02" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="left_tip_right_hull_02" />
+                      <geom name="left_tip_right_hull_03" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="left_tip_right_hull_03" />
+                      <geom name="left_tip_right_hull_04" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="left_tip_right_hull_04" />
+                      <geom name="left_tip_right_hull_05" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="left_tip_right_hull_05" />
+                      <geom name="left_tip_right_hull_06" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="left_tip_right_hull_06" />
+                      <geom name="left_tip_right_hull_07" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="left_tip_right_hull_07" />
+                      <geom name="left_tip_right_hull_08" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="left_tip_right_hull_08" />
+                      <geom name="left_tip_right_hull_09" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="left_tip_right_hull_09" />
+                      <geom name="left_tip_right_pad" size="0.007 0.001 0.007" pos="-0.0239916 -0.082589 -0.044612" quat="0.707107 0.707107 0 0" type="box" condim="4" group="3" friction="1.2 0.03 0.001" solref="0.002" solimp="0.95 0.99" rgba="0.08 0.08 0.08 1" density="0" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="right_base" pos="0.00806735 -0.5879 0.0140893" quat="0.999789 -0.019761 0.000427118 -0.00550269">
+      <geom class="arm" pos="-0.0374966 -0.0464005 0.187501" quat="0.707105 0 0.707108 0" material="right_black" mesh="right_base" />
+      <body name="right_link1" pos="0 0 0.067" quat="0.707105 0 0 -0.707108" gravcomp="1">
+        <inertial pos="-0.00261782 0.00744082 0.0237251" quat="0.602276 0.365837 0.642523 0.300984" mass="0.104154" diaginertia="0.000139023 0.000109628 4.8478e-05" />
+        <joint name="right_joint1" class="dm4340" range="-2.61799 3.05433" actuatorfrcrange="-10 10" />
+        <geom class="arm" pos="-0.0464 0.0374968 0.119501" quat="0.499998 0.5 0.5 -0.500002" material="right_black" mesh="right_link1" />
+        <body name="right_link2" pos="-0.0329 0.02 0.0455" quat="0.499998 0.5 -0.500002 -0.5" gravcomp="1">
+          <inertial pos="0.129165 0.000134495 -0.0321253" quat="0.499976 0.500008 0.500105 0.499911" mass="1.46908" diaginertia="0.0146686 0.014599 0.000800089" />
+          <joint name="right_joint2" class="dm4340" range="0 3.65" actuatorfrcrange="-10 10" />
+          <geom class="arm" pos="-0.0174977 -0.0740001 -0.07925" quat="0.499998 0.5 0.500002 0.5" material="right_black" mesh="right_link2" />
+          <body name="right_link3" pos="0.264 4.08431e-07 -0.06375" quat="9.38184e-07 -0.707105 -0.707108 9.38187e-07" gravcomp="1">
+            <inertial pos="0.0556042 -0.135083 -0.0340514" quat="0.704407 0.697077 0.121918 -0.0550519" mass="0.982553" diaginertia="0.00765198 0.0076296 0.000876442" />
+            <joint name="right_joint3" class="dm4340" range="0 3.66519" actuatorfrcrange="-10 10" />
+            <geom class="arm" pos="0.0740003 -0.281499 -0.0813" quat="9.38184e-07 9.38187e-07 -0.707108 -0.707105" rgba="0.41888 0.407 0.391325 1" mesh="right_link3" />
+            <body name="right_link4" pos="0.0600003 -0.244999 -0.00205" quat="1.32679e-06 0 0 -1" gravcomp="1">
+              <inertial pos="-0.0543529 0.057068 -0.0332231" quat="0.636075 0.627088 0.370444 0.254833" mass="0.46678" diaginertia="0.000817855 0.000791274 0.000295776" />
+              <joint name="right_joint4" class="dm4310" range="-1.5708 1.5708" actuatorfrcrange="-10 10" />
+              <geom class="arm" pos="-0.0138003 0.0364989 -0.0787882" quat="0.707105 0.707108 0 0" material="right_black" mesh="right_link4" />
+              <body name="right_link5" pos="-0.0403003 0.0703851 -0.0323887" quat="9.38184e-07 -0.707105 -9.38187e-07 -0.707108" gravcomp="1">
+                <inertial pos="-3.55003e-05 -0.00717397 0.0375847" quat="0.911516 0.411243 -0.00302177 -0.00303654" mass="0.403307" diaginertia="0.000219794 0.000195686 0.000169647" />
+                <joint name="right_joint5" class="dm4310" range="-1.5708 1.5708" actuatorfrcrange="-10 10" />
+                <geom class="arm" pos="-0.0463995 0.0311519 0.0265" quat="0.499998 -0.5 -0.5 -0.500002" material="right_black" mesh="right_link5" />
+                <body name="right_link6" pos="2.39858e-07 -0.0419481 0.0404996" quat="0.499998 -0.5 -0.5 -0.500002" gravcomp="1">
+                  <inertial pos="0 0 0" mass="1e-06" diaginertia="1e-09 1e-09 1e-09" />
+                  <joint name="right_joint6" class="dm4310" range="-2.0944 2.0944" actuatorfrcrange="-10 10" axis="0 0 -1" />
+                  <geom name="right_d405" class="arm" size="0.021 0.021 0.0115" pos="-0.076965 0.01433 -0.060786" quat="0.158915 0.706258 0.674513 0.144836" type="box" material="d405_grey" />
+                  <camera name="right_wrist" quat="0.70329694128462317 -0.1574760877844848 -0.16239005027427048 0.67394670837367132" resolution="640 480" pos="-0.072085146769319805 0.0030064372361095653 -0.072554657657127888" sensorsize="640 480" focalpixel="389.47845458984375 389.08026123046875" principalpixel="2.598968505859375 -1.8733367919921875" />
+                  <body name="right_gripper" gravcomp="1">
+                    <inertial pos="-3.57066e-05 0.000249371 -0.0293133" quat="0.667981 0.744113 -0.00433092 0.00882801" mass="0.553219" diaginertia="0.000409686 0.000369758 0.000324415" />
+                    <geom class="arm_visual" pos="-0.014 -0.0463995 0.0731" quat="1 0 0 0" material="right_black" mesh="right_gripper" />
+                    <site name="right_tcp_site" quat="0 1 0 0" rgba="1 0 0 1" />
+                    <site name="right_grasp_site" pos="0 0 -0.1347" quat="0 1 0 0" rgba="0 1 0 1" />
+                    <body name="right_tip_left" pos="-0.0238981 0.0450619 -0.0545599" quat="0.499998 -0.5 -0.5 -0.500002" gravcomp="1">
+                      <inertial pos="-0.0224716 0.0143408 -0.0426253" quat="0.498899 0.455348 -0.0576406 0.735143" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint name="right_joint7" class="finger_joint" type="slide" range="0 0.0475" axis="0 0 -1" />
+                      <geom class="arm_visual" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" material="right_black" mesh="right_tip_left" />
+                      <geom name="right_tip_left_hull_00" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="right_tip_left_hull_00" />
+                      <geom name="right_tip_left_hull_01" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="right_tip_left_hull_01" />
+                      <geom name="right_tip_left_hull_02" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="right_tip_left_hull_02" />
+                      <geom name="right_tip_left_hull_03" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="right_tip_left_hull_03" />
+                      <geom name="right_tip_left_hull_04" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="right_tip_left_hull_04" />
+                      <geom name="right_tip_left_hull_05" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="right_tip_left_hull_05" />
+                      <geom name="right_tip_left_hull_06" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="right_tip_left_hull_06" />
+                      <geom name="right_tip_left_hull_07" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="right_tip_left_hull_07" />
+                      <geom name="right_tip_left_hull_08" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="right_tip_left_hull_08" />
+                      <geom name="right_tip_left_hull_09" class="finger_col" pos="0.129783 0.00999321 -0.0914614" quat="0.499998 0.5 0.500002 0.5" mesh="right_tip_left_hull_09" />
+                      <geom name="right_tip_left_pad" size="0.007 0.001 0.007" pos="-0.0821595 0.0239936 -0.0450428" quat="0.500001 0.500001 -0.499999 -0.499999" type="box" condim="4" group="3" friction="1.2 0.03 0.001" solref="0.002" solimp="0.95 0.99" rgba="0.08 0.08 0.08 1" density="0" />
+                    </body>
+                    <body name="right_tip_right" pos="0.0238981 -0.0450619 -0.0545599" quat="0.707105 0.707108 0 0" gravcomp="1">
+                      <inertial pos="-0.0143408 -0.0224716 -0.0426253" quat="0.281222 0.8726 0.16705 -0.362738" mass="0.0710042" diaginertia="6.24193e-05 6.01079e-05 2.83591e-05" />
+                      <joint name="right_joint8" class="finger_joint" type="slide" range="0 0.0475" axis="0 0 -1" />
+                      <geom class="arm_visual" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" material="right_black" mesh="right_tip_right" />
+                      <geom name="right_tip_right_hull_00" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="right_tip_right_hull_00" />
+                      <geom name="right_tip_right_hull_01" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="right_tip_right_hull_01" />
+                      <geom name="right_tip_right_hull_02" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="right_tip_right_hull_02" />
+                      <geom name="right_tip_right_hull_03" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="right_tip_right_hull_03" />
+                      <geom name="right_tip_right_hull_04" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="right_tip_right_hull_04" />
+                      <geom name="right_tip_right_hull_05" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="right_tip_right_hull_05" />
+                      <geom name="right_tip_right_hull_06" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="right_tip_right_hull_06" />
+                      <geom name="right_tip_right_hull_07" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="right_tip_right_hull_07" />
+                      <geom name="right_tip_right_hull_08" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="right_tip_right_hull_08" />
+                      <geom name="right_tip_right_hull_09" class="finger_col" pos="-0.0379932 0.129783 0.00133753" quat="0.707105 -0.707108 0 0" mesh="right_tip_right_hull_09" />
+                      <geom name="right_tip_right_pad" size="0.007 0.001 0.007" pos="-0.0239916 -0.082589 -0.044612" quat="0.707107 0.707107 0 0" type="box" condim="4" group="3" friction="1.2 0.03 0.001" solref="0.002" solimp="0.95 0.99" rgba="0.08 0.08 0.08 1" density="0" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="table" pos="0.00123035 -0.000448542 -0.0232645" quat="0.999605 -0.00962864 -0.0264113 0">
+      <geom name="mat" class="fixture" size="0.3048 0.6096 0.005" pos="0.33 -0.4498 -0.005" type="box" rgba="0.21132 0.25271 0.2968 1" material="mat_mat" />
+      <geom name="mat_tex" class="fixture_visual" pos="0 0 0" quat="1 0 0 0" type="mesh" rgba="0.587 0.683 0.742 1" material="mat_texmat" mesh="mat_quad" />
+      <geom name="backdrop_tex" class="fixture_visual" pos="0.027 0 0" quat="1 0 0 0" type="mesh" material="backdrop_texmat" mesh="backdrop_quad" />
+      <geom name="table_top" class="fixture" size="0.55 0.76 0.015" pos="0.3 -0.59 -0.042" type="box" rgba="0.46056 0.43136 0.35848 1" material="table_mat" />
+    </body>
+    <body name="tape_tape_roll" pos="0.345084 -0.0864104 0.00869682" quat="0.999605 -0.00963536 -0.0264088 0.000254559">
+      <joint name="tape_tape_free" type="free" />
+      <geom name="tape_ring_0_0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_0" />
+      <geom name="tape_ring_0_1" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_1" />
+      <geom name="tape_ring_0_2" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_2" />
+      <geom name="tape_ring_0_3" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_3" />
+      <geom name="tape_ring_0_4" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_4" />
+      <geom name="tape_ring_0_5" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_5" />
+      <geom name="tape_ring_0_6" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_6" />
+      <geom name="tape_ring_0_7" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_7" />
+      <geom name="tape_ring_0_8" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_8" />
+      <geom name="tape_ring_0_9" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_9" />
+      <geom name="tape_ring_0_10" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_10" />
+      <geom name="tape_ring_0_11" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_11" />
+      <geom name="tape_ring_0_12" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_12" />
+      <geom name="tape_ring_0_13" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_13" />
+      <geom name="tape_ring_0_14" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_14" />
+      <geom name="tape_ring_0_15" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_15" />
+      <geom name="tape_ring_0_16" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_16" />
+      <geom name="tape_ring_0_17" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_17" />
+      <geom name="tape_ring_0_18" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_18" />
+      <geom name="tape_ring_0_19" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_19" />
+      <geom name="tape_ring_0_20" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_20" />
+      <geom name="tape_ring_0_21" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_21" />
+      <geom name="tape_ring_0_22" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_22" />
+      <geom name="tape_ring_0_23" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_23" />
+      <geom name="tape_ring_0_24" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_24" />
+      <geom name="tape_ring_0_25" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_25" />
+      <geom name="tape_ring_0_26" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_26" />
+      <geom name="tape_ring_0_27" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_27" />
+      <geom name="tape_ring_0_28" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_28" />
+      <geom name="tape_ring_0_29" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_29" />
+      <geom name="tape_ring_0_30" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_30" />
+      <geom name="tape_ring_0_31" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.64 0.55 0.38 1" mass="0.000190932" mesh="tape_ring_0_31" />
+      <geom name="tape_ring_1_0" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_0" />
+      <geom name="tape_ring_1_1" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_1" />
+      <geom name="tape_ring_1_2" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_2" />
+      <geom name="tape_ring_1_3" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_3" />
+      <geom name="tape_ring_1_4" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_4" />
+      <geom name="tape_ring_1_5" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_5" />
+      <geom name="tape_ring_1_6" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_6" />
+      <geom name="tape_ring_1_7" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_7" />
+      <geom name="tape_ring_1_8" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_8" />
+      <geom name="tape_ring_1_9" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_9" />
+      <geom name="tape_ring_1_10" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_10" />
+      <geom name="tape_ring_1_11" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_11" />
+      <geom name="tape_ring_1_12" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_12" />
+      <geom name="tape_ring_1_13" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_13" />
+      <geom name="tape_ring_1_14" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_14" />
+      <geom name="tape_ring_1_15" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_15" />
+      <geom name="tape_ring_1_16" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_16" />
+      <geom name="tape_ring_1_17" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_17" />
+      <geom name="tape_ring_1_18" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_18" />
+      <geom name="tape_ring_1_19" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_19" />
+      <geom name="tape_ring_1_20" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_20" />
+      <geom name="tape_ring_1_21" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_21" />
+      <geom name="tape_ring_1_22" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_22" />
+      <geom name="tape_ring_1_23" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_23" />
+      <geom name="tape_ring_1_24" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_24" />
+      <geom name="tape_ring_1_25" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_25" />
+      <geom name="tape_ring_1_26" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_26" />
+      <geom name="tape_ring_1_27" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_27" />
+      <geom name="tape_ring_1_28" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_28" />
+      <geom name="tape_ring_1_29" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_29" />
+      <geom name="tape_ring_1_30" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_30" />
+      <geom name="tape_ring_1_31" quat="1 0 0 0" type="mesh" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.025 0.19 0.72 1" mass="0.00152782" mesh="tape_ring_1_31" />
+    </body>
+    <body name="drawer_housing" pos="0.592084 -0.532259 0.0182364" quat="0.999555 -0.00936432 -0.0265062 -0.00998572">
+      <geom name="drawer_case_top" size="0.125 0.075 0.0015" pos="0 0 0.1535" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0846392" />
+      <geom name="drawer_case_bottom" size="0.125 0.075 0.0015" pos="0 0 0.0015" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0846392" />
+      <geom name="drawer_case_back" size="0.0015 0.072 0.0745" pos="0.1235 0 0.0775" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0484272" />
+      <geom name="drawer_case_side-1" size="0.125 0.0015 0.0745" pos="0 -0.0735 0.0775" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0840749" />
+      <geom name="drawer_case_side1" size="0.125 0.0015 0.0745" pos="0 0.0735 0.0775" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0840749" />
+      <geom name="drawer_shelf" size="0.122 0.072 0.001" pos="0 0 0.0775" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.052869" />
+      <body name="drawer_bottom_drawer" pos="0 0 0.004">
+        <joint name="drawer_bottom_drawer_slide" type="slide" range="-0.155 0" damping="1" frictionloss="0.35" axis="1 0 0" limited="true" />
+        <geom name="drawer_bottom_drawer_bottom" size="0.12 0.07 0.001" pos="0 0 0.001" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0505578" />
+        <geom name="drawer_bottom_drawer_side-1" size="0.12 0.001 0.033" pos="0 -0.069 0.034" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0238344" />
+        <geom name="drawer_bottom_drawer_side1" size="0.12 0.001 0.033" pos="0 0.069 0.034" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0238344" />
+        <geom name="drawer_bottom_drawer_back" size="0.001 0.068 0.033" pos="0.119 0 0.034" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0135062" />
+        <geom name="drawer_bottom_drawer_front_low" size="0.0015 0.07 0.023" pos="-0.119 0 0.023" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0145354" />
+        <geom name="drawer_bottom_drawer_front_ear-1" size="0.0015 0.022 0.011" pos="-0.119 -0.048 0.057" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.00218482" />
+        <geom name="drawer_bottom_drawer_front_ear1" size="0.0015 0.022 0.011" pos="-0.119 0.048 0.057" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.00218482" />
+      </body>
+      <body name="drawer_top_drawer" pos="-0.155 0 0.08">
+        <joint name="drawer_top_drawer_slide" type="slide" range="0 0.155" damping="1" frictionloss="0.35" axis="1 0 0" limited="true" />
+        <geom name="drawer_top_drawer_bottom" size="0.12 0.07 0.001" pos="0 0 0.001" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0505578" />
+        <geom name="drawer_top_drawer_side-1" size="0.12 0.001 0.033" pos="0 -0.069 0.034" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0238344" />
+        <geom name="drawer_top_drawer_side1" size="0.12 0.001 0.033" pos="0 0.069 0.034" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0238344" />
+        <geom name="drawer_top_drawer_back" size="0.001 0.068 0.033" pos="0.119 0 0.034" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0135062" />
+        <geom name="drawer_top_drawer_front_low" size="0.0015 0.07 0.023" pos="-0.119 0 0.023" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.0145354" />
+        <geom name="drawer_top_drawer_front_ear-1" size="0.0015 0.022 0.011" pos="-0.119 -0.048 0.057" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.00218482" />
+        <geom name="drawer_top_drawer_front_ear1" size="0.0015 0.022 0.011" pos="-0.119 0.048 0.057" type="box" friction="0.8" solref="0.008" solimp="0.95 0.99" rgba="0.92 0.92 0.92 1" mass="0.00218482" />
+      </body>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude body1="left_base" body2="left_link1" />
+    <exclude body1="left_gripper" body2="left_tip_left" />
+    <exclude body1="left_gripper" body2="left_tip_right" />
+    <exclude body1="left_tip_left" body2="left_tip_right" />
+    <exclude body1="right_base" body2="right_link1" />
+    <exclude body1="right_gripper" body2="right_tip_left" />
+    <exclude body1="right_gripper" body2="right_tip_right" />
+    <exclude body1="right_tip_left" body2="right_tip_right" />
+  </contact>
+
+  <equality>
+    <joint joint1="left_joint7" joint2="left_joint8" />
+    <joint joint1="right_joint7" joint2="right_joint8" />
+  </equality>
+
+  <actuator>
+    <general dyntype="filterexact" dynprm="0.025" name="left_act1" joint="left_joint1" ctrlrange="-2.61799 3.05433" forcerange="-28 28" biastype="affine" gainprm="80" biasprm="0 -80 -5" />
+    <general dyntype="filterexact" dynprm="0.025" name="left_act2" joint="left_joint2" ctrlrange="0 3.65" forcerange="-28 28" biastype="affine" gainprm="80" biasprm="0 -80 -5" />
+    <general dyntype="filterexact" dynprm="0.025" name="left_act3" joint="left_joint3" ctrlrange="0 3.66519" forcerange="-28 28" biastype="affine" gainprm="80" biasprm="0 -80 -5" />
+    <general dyntype="filterexact" dynprm="0.025" name="left_act4" joint="left_joint4" ctrlrange="-1.5708 1.5708" forcerange="-10 10" biastype="affine" gainprm="40" biasprm="0 -40 -1.5" />
+    <general dyntype="filterexact" dynprm="0.025" name="left_act5" joint="left_joint5" ctrlrange="-1.5708 1.5708" forcerange="-10 10" biastype="affine" gainprm="10" biasprm="0 -10 -1.5" />
+    <general dyntype="filterexact" dynprm="0.025" name="left_act6" joint="left_joint6" ctrlrange="-2.0944 2.0944" forcerange="-10 10" biastype="affine" gainprm="10" biasprm="0 -10 -1.5" />
+    <general dyntype="filterexact" dynprm="0.03" name="left_gripper" joint="left_joint7" ctrlrange="0 0.0475" forcerange="-40 40" biastype="affine" gainprm="2000" biasprm="0 -2000 -50" />
+    <general dyntype="filterexact" dynprm="0.025" name="right_act1" joint="right_joint1" ctrlrange="-2.61799 3.05433" forcerange="-28 28" biastype="affine" gainprm="80" biasprm="0 -80 -5" />
+    <general dyntype="filterexact" dynprm="0.025" name="right_act2" joint="right_joint2" ctrlrange="0 3.65" forcerange="-28 28" biastype="affine" gainprm="80" biasprm="0 -80 -5" />
+    <general dyntype="filterexact" dynprm="0.025" name="right_act3" joint="right_joint3" ctrlrange="0 3.66519" forcerange="-28 28" biastype="affine" gainprm="80" biasprm="0 -80 -5" />
+    <general dyntype="filterexact" dynprm="0.025" name="right_act4" joint="right_joint4" ctrlrange="-1.5708 1.5708" forcerange="-10 10" biastype="affine" gainprm="40" biasprm="0 -40 -1.5" />
+    <general dyntype="filterexact" dynprm="0.025" name="right_act5" joint="right_joint5" ctrlrange="-1.5708 1.5708" forcerange="-10 10" biastype="affine" gainprm="10" biasprm="0 -10 -1.5" />
+    <general dyntype="filterexact" dynprm="0.025" name="right_act6" joint="right_joint6" ctrlrange="-2.0944 2.0944" forcerange="-10 10" biastype="affine" gainprm="10" biasprm="0 -10 -1.5" />
+    <general dyntype="filterexact" dynprm="0.03" name="right_gripper" joint="right_joint7" ctrlrange="0 0.0475" forcerange="-40 40" biastype="affine" gainprm="2000" biasprm="0 -2000 -50" />
+  </actuator>
+</mujoco>

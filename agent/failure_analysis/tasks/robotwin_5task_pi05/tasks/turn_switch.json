@@ -1,0 +1,76 @@
+{
+ "id": "turn_switch",
+ "language_description": "Push the switch's rocker fully to the other side.",
+ "primary_arm": "by_side",
+ "side_object": "switch",
+ "semantic_entities": {
+  "switch": {
+   "role": "manipulated_object",
+   "body": "switch"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_grip_site"
+  },
+  "table": {
+   "role": "support_surface",
+   "body": "table"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "switch_in_gripper",
+      "relation": "relative_pose",
+      "subject": "switch",
+      "target": "gripper"
+     },
+     {
+      "name": "switch_left_finger_contact",
+      "relation": "boolean",
+      "source": "switch.left_contact"
+     },
+     {
+      "name": "switch_right_finger_contact",
+      "relation": "boolean",
+      "source": "switch.right_contact"
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "switch": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "table"
+  ],
+  "joints": []
+ },
+ "data_conventions": [
+  "Robot: aloha-agilex, two 6-joint arms with parallel grippers; `gripper` is the primary arm's end effector; finger contacts count either hand. One step = one policy action (RoboTwin take_action).",
+  "Demos (`demo.hdf5` from collect.py) and recorded runs store `states` = RoboTwin's flat SAPIEN state (attribute `state_layout`), `step_index` per step and `step_names` (one step per privileged code move).",
+  "Ten-task row (robotwin10): this is one task's analysis. Demos = this task's demos of the data set (attribute `task_id`); recorded runs = this task's (`rollouts/<task>_shard<k>.hdf5` of the evaluation), each named by its scene seed (the merged eval.json calls it `scene_seed`; its `seed` there is (task id + 1) * 100,000,000 + scene seed).",
+  "`gripper` = the arm on the side `switch` starts on (left if x < 0, else right), per episode.",
+  "`switch` is the articulated switch's root link (fixed base); its rocker joint is not tracked (success = the joint near its upper limit), only finger contacts with any of its links."
+ ]
+}

@@ -1,0 +1,753 @@
+{
+ "version": 3,
+ "meta": {
+  "name": "libero10_t1_pack_flat_boxes",
+  "description": "Put both the cream cheese box and the butter in the basket (vision only): survey -> grasp -> verify -> transport, unrolled for a bounded number of passes."
+ },
+ "nodes": {
+  "settle": {
+   "type": "tool",
+   "inputs": {
+    "steps": 20
+   },
+   "tool": "robot.wait_steps"
+  },
+  "done": {
+   "type": "end",
+   "status": "success"
+  },
+  "abort": {
+   "type": "end",
+   "status": "failure",
+   "recovery": [
+    {
+     "tool": "robot.open_gripper",
+     "inputs": {}
+    }
+   ]
+  },
+  "locate_basket": {
+   "type": "subgraph",
+   "ref": "locate_basket"
+  },
+  "survey_1": {
+   "type": "subgraph",
+   "ref": "survey"
+  },
+  "survey_2": {
+   "type": "subgraph",
+   "ref": "survey"
+  },
+  "survey_3": {
+   "type": "subgraph",
+   "ref": "survey"
+  },
+  "survey_4": {
+   "type": "subgraph",
+   "ref": "survey"
+  },
+  "survey_5": {
+   "type": "subgraph",
+   "ref": "survey"
+  },
+  "grasp_1": {
+   "type": "subgraph",
+   "ref": "grasp"
+  },
+  "verify_1": {
+   "type": "subgraph",
+   "ref": "verify"
+  },
+  "transport_1": {
+   "type": "subgraph",
+   "ref": "transport"
+  },
+  "grasp_2": {
+   "type": "subgraph",
+   "ref": "grasp"
+  },
+  "verify_2": {
+   "type": "subgraph",
+   "ref": "verify"
+  },
+  "transport_2": {
+   "type": "subgraph",
+   "ref": "transport"
+  },
+  "grasp_3": {
+   "type": "subgraph",
+   "ref": "grasp"
+  },
+  "verify_3": {
+   "type": "subgraph",
+   "ref": "verify"
+  },
+  "transport_3": {
+   "type": "subgraph",
+   "ref": "transport"
+  },
+  "grasp_4": {
+   "type": "subgraph",
+   "ref": "grasp"
+  },
+  "verify_4": {
+   "type": "subgraph",
+   "ref": "verify"
+  },
+  "transport_4": {
+   "type": "subgraph",
+   "ref": "transport"
+  }
+ },
+ "edges": [
+  [
+   "START",
+   "settle"
+  ],
+  [
+   "settle",
+   "locate_basket"
+  ]
+ ],
+ "conditional_edges": {
+  "locate_basket": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "survey_1",
+    "not_found": "abort"
+   }
+  },
+  "survey_1": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "grasp_1",
+    "not_found": "done",
+    "perception_failed": "abort"
+   }
+  },
+  "grasp_1": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "verify_1",
+    "pushed": "survey_2",
+    "failed": "survey_2"
+   }
+  },
+  "verify_1": {
+   "router_field": "exit",
+   "mapping": {
+    "held": "transport_1",
+    "unknown": "transport_1",
+    "empty": "survey_2",
+    "unknown_error": "transport_1"
+   }
+  },
+  "transport_1": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "survey_2",
+    "blocked": "survey_2"
+   }
+  },
+  "survey_2": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "grasp_2",
+    "not_found": "done",
+    "perception_failed": "abort"
+   }
+  },
+  "grasp_2": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "verify_2",
+    "pushed": "survey_3",
+    "failed": "survey_3"
+   }
+  },
+  "verify_2": {
+   "router_field": "exit",
+   "mapping": {
+    "held": "transport_2",
+    "unknown": "transport_2",
+    "empty": "survey_3",
+    "unknown_error": "transport_2"
+   }
+  },
+  "transport_2": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "survey_3",
+    "blocked": "survey_3"
+   }
+  },
+  "survey_3": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "grasp_3",
+    "not_found": "done",
+    "perception_failed": "abort"
+   }
+  },
+  "grasp_3": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "verify_3",
+    "pushed": "survey_4",
+    "failed": "survey_4"
+   }
+  },
+  "verify_3": {
+   "router_field": "exit",
+   "mapping": {
+    "held": "transport_3",
+    "unknown": "transport_3",
+    "empty": "survey_4",
+    "unknown_error": "transport_3"
+   }
+  },
+  "transport_3": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "survey_4",
+    "blocked": "survey_4"
+   }
+  },
+  "survey_4": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "grasp_4",
+    "not_found": "done",
+    "perception_failed": "abort"
+   }
+  },
+  "grasp_4": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "verify_4",
+    "pushed": "survey_5",
+    "failed": "survey_5"
+   }
+  },
+  "verify_4": {
+   "router_field": "exit",
+   "mapping": {
+    "held": "transport_4",
+    "unknown": "transport_4",
+    "empty": "survey_5",
+    "unknown_error": "transport_4"
+   }
+  },
+  "transport_4": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "survey_5",
+    "blocked": "survey_5"
+   }
+  },
+  "survey_5": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "abort",
+    "not_found": "done",
+    "perception_failed": "abort"
+   }
+  }
+ },
+ "subgraphs": {
+  "locate_basket": {
+   "skill": "generic",
+   "inputs": {},
+   "outputs": {
+    "container_obb": {
+     "$ref": "basket.obb"
+    },
+    "rim_z": {
+     "$ref": "basket.rim_z"
+    },
+    "surface_z": {
+     "$ref": "basket.surface_z"
+    },
+    "plane_point": {
+     "$ref": "basket.plane_point"
+    },
+    "plane_normal": {
+     "$ref": "basket.plane_normal"
+    }
+   },
+   "nodes": {
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "basket": {
+     "type": "script",
+     "inputs": {
+      "cameras": {
+       "$ref": "observe.cameras"
+      },
+      "camera_name": "agentview"
+     },
+     "script": "scripts/locate_basket/locate_basket.py"
+    },
+    "found": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "observe"
+    ],
+    [
+     "observe",
+     "basket"
+    ],
+    [
+     "basket",
+     "found"
+    ],
+    [
+     "found",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "found"
+    ]
+   },
+   "on_error": "not_found"
+  },
+  "survey": {
+   "skill": "perceiving-objects-by-height",
+   "inputs": {
+    "container_obb": "OrientedBoundingBox",
+    "surface_z": "float",
+    "plane_point": "Vec3",
+    "plane_normal": "Vec3"
+   },
+   "outputs": {
+    "target_obb": {
+     "$ref": "look.target_obb"
+    }
+   },
+   "nodes": {
+    "clear": {
+     "type": "script",
+     "script": "scripts/survey/clear_view.py"
+    },
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "items": {
+     "type": "script",
+     "inputs": {
+      "observation": {
+       "$ref": "observe"
+      },
+      "camera_name": "agentview",
+      "plane_point": {
+       "$ref": "in.plane_point"
+      },
+      "plane_normal": {
+       "$ref": "in.plane_normal"
+      },
+      "min_height_m": 0.006,
+      "max_height_m": 0.08,
+      "max_footprint_m": 0.2,
+      "min_points": 150,
+      "select": "largest"
+     },
+     "script": "scripts/survey/perceive_by_height.py"
+    },
+    "select": {
+     "type": "script",
+     "inputs": {
+      "cameras": {
+       "$ref": "observe.cameras"
+      },
+      "basket_obb": {
+       "$ref": "in.container_obb"
+      },
+      "surface_z": {
+       "$ref": "in.surface_z"
+      }
+     },
+     "script": "scripts/survey/flat_boxes.py"
+    },
+    "look": {
+     "type": "script",
+     "inputs": {
+      "route": {
+       "$ref": "select.route"
+      },
+      "target_obb": {
+       "$ref": "select.target_obb"
+      },
+      "surface_z": {
+       "$ref": "in.surface_z"
+      },
+      "basket_obb": {
+       "$ref": "in.container_obb"
+      }
+     },
+     "script": "scripts/survey/look_wider.py"
+    },
+    "found": {
+     "type": "noop"
+    },
+    "not_found": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "clear"
+    ],
+    [
+     "clear",
+     "observe"
+    ],
+    [
+     "observe",
+     "items"
+    ],
+    [
+     "items",
+     "select"
+    ],
+    [
+     "select",
+     "look"
+    ],
+    [
+     "found",
+     "END"
+    ],
+    [
+     "not_found",
+     "END"
+    ]
+   ],
+   "conditional_edges": {
+    "look": {
+     "router_field": "route",
+     "mapping": {
+      "found": "found",
+      "not_found": "not_found"
+     }
+    }
+   },
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "found",
+     "not_found"
+    ]
+   },
+   "on_error": "perception_failed"
+  },
+  "grasp": {
+   "skill": "grasping-direct-ik",
+   "inputs": {
+    "target_obb": "OrientedBoundingBox",
+    "surface_z": "float"
+   },
+   "outputs": {
+    "ee_pose_at_grasp": {
+     "$ref": "observe_grasp.arms.0.ee_pose"
+    },
+    "grasp_pose": {
+     "$ref": "compute_grasp.grasp_pose"
+    }
+   },
+   "nodes": {
+    "open": {
+     "type": "tool",
+     "inputs": {
+      "settle_steps": 3
+     },
+     "tool": "robot.open_gripper"
+    },
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "compute_grasp": {
+     "type": "script",
+     "inputs": {
+      "target_obb": {
+       "$ref": "in.target_obb"
+      },
+      "cameras": {
+       "$ref": "observe.cameras"
+      },
+      "surface_z": {
+       "$ref": "in.surface_z"
+      }
+     },
+     "script": "scripts/grasp/compute_grasp.py"
+    },
+    "compute_align": {
+     "type": "script",
+     "inputs": {
+      "grasp_pose": {
+       "$ref": "compute_grasp.grasp_pose"
+      },
+      "target_obb": {
+       "$ref": "in.target_obb"
+      },
+      "clearance": 0.175
+     },
+     "script": "scripts/grasp/compute_align_pose.py"
+    },
+    "rotate_align": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "compute_align.align_pose"
+      },
+      "turn_deg": {
+       "$ref": "compute_grasp.turn_deg"
+      },
+      "tilted_hover": {
+       "$ref": "compute_grasp.tilted_hover"
+      }
+     },
+     "script": "scripts/grasp/rotate_to_hover.py"
+    },
+    "refine": {
+     "type": "script",
+     "inputs": {
+      "grasp_pose": {
+       "$ref": "compute_align.grasp_pose"
+      },
+      "align_pose": {
+       "$ref": "compute_align.align_pose"
+      },
+      "target_obb": {
+       "$ref": "in.target_obb"
+      },
+      "tilted_hover": {
+       "$ref": "compute_grasp.tilted_hover"
+      }
+     },
+     "script": "scripts/grasp/refine_at_hover.py"
+    },
+    "descend": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "refine.grasp_pose"
+      }
+     },
+     "script": "scripts/grasp/descend_to_grasp.py"
+    },
+    "observe_grasp": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "close": {
+     "type": "script",
+     "inputs": {
+      "close": true,
+      "max_steps": 15
+     },
+     "script": "scripts/common/grip_until_still.py"
+    },
+    "push": {
+     "type": "script",
+     "inputs": {
+      "push_plan": {
+       "$ref": "compute_grasp.push_plan"
+      }
+     },
+     "script": "scripts/grasp/push_obstacle.py"
+    },
+    "grasped": {
+     "type": "noop"
+    },
+    "pushed": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "push",
+     "pushed"
+    ],
+    [
+     "pushed",
+     "END"
+    ],
+    [
+     "START",
+     "open"
+    ],
+    [
+     "open",
+     "observe"
+    ],
+    [
+     "observe",
+     "compute_grasp"
+    ],
+    [
+     "compute_align",
+     "rotate_align"
+    ],
+    [
+     "rotate_align",
+     "refine"
+    ],
+    [
+     "refine",
+     "descend"
+    ],
+    [
+     "descend",
+     "observe_grasp"
+    ],
+    [
+     "observe_grasp",
+     "close"
+    ],
+    [
+     "close",
+     "grasped"
+    ],
+    [
+     "grasped",
+     "END"
+    ]
+   ],
+   "conditional_edges": {
+    "compute_grasp": {
+     "router_field": "route",
+     "mapping": {
+      "clear": "compute_align",
+      "blocked": "push"
+     }
+    }
+   },
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "grasped",
+     "pushed"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "verify": {
+   "skill": "verifying-grasps",
+   "inputs": {
+    "target_obb": "OrientedBoundingBox"
+   },
+   "outputs": {},
+   "nodes": {
+    "verify_grip": {
+     "type": "script",
+     "inputs": {
+      "target_obb": {
+       "$ref": "in.target_obb"
+      },
+      "object_name": "flat box"
+     },
+     "script": "scripts/verify/verify_grip.py"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "verify_grip"
+    ],
+    [
+     "verify_grip",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": "route",
+    "success_values": [
+     "held",
+     "empty",
+     "unknown"
+    ]
+   },
+   "on_error": "unknown_error"
+  },
+  "transport": {
+   "skill": "transporting-objects",
+   "inputs": {
+    "container_obb": "OrientedBoundingBox",
+    "rim_z": "float"
+   },
+   "outputs": {
+    "place_position": {
+     "$ref": "transport_move.place_position"
+    }
+   },
+   "nodes": {
+    "transport_move": {
+     "type": "script",
+     "inputs": {
+      "container_obb": {
+       "$ref": "in.container_obb"
+      },
+      "rim_z": {
+       "$ref": "in.rim_z"
+      },
+      "place_offset": 0.075
+     },
+     "script": "scripts/transport/transport_descend_linear.py"
+    },
+    "release": {
+     "type": "script",
+     "inputs": {
+      "place_position": {
+       "$ref": "transport_move.place_position"
+      },
+      "settle_steps": 12
+     },
+     "script": "scripts/transport/place_release.py"
+    },
+    "placed": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "transport_move"
+    ],
+    [
+     "transport_move",
+     "release"
+    ],
+    [
+     "release",
+     "placed"
+    ],
+    [
+     "placed",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "placed"
+    ]
+   },
+   "on_error": "blocked"
+  }
+ }
+}

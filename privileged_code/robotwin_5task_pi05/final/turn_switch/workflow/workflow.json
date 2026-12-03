@@ -1,0 +1,252 @@
+{
+ "version": 3,
+ "meta": {
+  "name": "turn_switch",
+  "description": "v3: perceive, press (vision); privileged done-check without leaving the switch; second deeper press if not flipped."
+ },
+ "subgraphs": {
+  "perceive": {
+   "skill": "perceiving-switch-rocker",
+   "inputs": {},
+   "nodes": {
+    "locate": {
+     "type": "script",
+     "script": "scripts/perceive/locate_switch.py",
+     "inputs": {}
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "locate"
+    ],
+    [
+     "locate",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "outputs": {
+    "press_point": {
+     "$ref": "locate.press_point"
+    },
+    "face_normal": {
+     "$ref": "locate.face_normal"
+    },
+    "face_center": {
+     "$ref": "locate.face_center"
+    },
+    "arm_id": {
+     "$ref": "locate.arm_id"
+    },
+    "raised_out_m": {
+     "$ref": "locate.raised_out_m"
+    },
+    "rocker_dir": {
+     "$ref": "locate.rocker_dir"
+    }
+   },
+   "exit": {
+    "router_field": "route",
+    "success_values": [
+     "found",
+     "not_found"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "press": {
+   "skill": "pressing-rocker-switch",
+   "inputs": {
+    "press_point": "Vec3",
+    "face_normal": "Vec3",
+    "arm_id": "int",
+    "depth_m": "float"
+   },
+   "nodes": {
+    "press": {
+     "type": "script",
+     "script": "scripts/press/press_rocker.py",
+     "inputs": {
+      "press_point": {
+       "$ref": "in.press_point"
+      },
+      "face_normal": {
+       "$ref": "in.face_normal"
+      },
+      "arm_id": {
+       "$ref": "in.arm_id"
+      },
+      "depth_m": {
+       "$ref": "in.depth_m"
+      },
+      "tip_m": 0.15,
+      "standoff_m": 0.05,
+      "pitch_deg": 40.0
+     }
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "press"
+    ],
+    [
+     "press",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "outputs": {
+    "arm_id": {
+     "$ref": "press.arm_id"
+    },
+    "frames": {
+     "$ref": "press.frames"
+    }
+   },
+   "exit": {
+    "router_field": "route",
+    "success_values": [
+     "pressed"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "check": {
+   "skill": "generic",
+   "inputs": {},
+   "nodes": {
+    "done": {
+     "type": "script",
+     "script": "scripts/check/done_check.py",
+     "inputs": {}
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "done"
+    ],
+    [
+     "done",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "outputs": {
+    "route": {
+     "$ref": "done.route"
+    }
+   },
+   "exit": {
+    "router_field": "route",
+    "success_values": [
+     "flipped",
+     "not_flipped"
+    ]
+   },
+   "on_error": "failed"
+  }
+ },
+ "nodes": {
+  "perceive": {
+   "type": "subgraph",
+   "ref": "perceive"
+  },
+  "press": {
+   "type": "subgraph",
+   "ref": "press",
+   "inputs": {
+    "press_point": {
+     "$ref": "perceive.press_point"
+    },
+    "face_normal": {
+     "$ref": "perceive.face_normal"
+    },
+    "arm_id": {
+     "$ref": "perceive.arm_id"
+    },
+    "depth_m": 0.018
+   }
+  },
+  "press_again": {
+   "type": "subgraph",
+   "ref": "press",
+   "inputs": {
+    "press_point": {
+     "$ref": "perceive.press_point"
+    },
+    "face_normal": {
+     "$ref": "perceive.face_normal"
+    },
+    "arm_id": {
+     "$ref": "perceive.arm_id"
+    },
+    "depth_m": 0.024
+   }
+  },
+  "done": {
+   "type": "end",
+   "status": "success"
+  },
+  "fail": {
+   "type": "end",
+   "status": "failure"
+  },
+  "check": {
+   "type": "subgraph",
+   "ref": "check"
+  },
+  "check_again": {
+   "type": "subgraph",
+   "ref": "check"
+  }
+ },
+ "edges": [
+  [
+   "START",
+   "perceive"
+  ]
+ ],
+ "conditional_edges": {
+  "perceive": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "press",
+    "not_found": "fail",
+    "failed": "fail"
+   }
+  },
+  "press": {
+   "router_field": "exit",
+   "mapping": {
+    "pressed": "check",
+    "failed": "fail"
+   }
+  },
+  "press_again": {
+   "router_field": "exit",
+   "mapping": {
+    "pressed": "check_again",
+    "failed": "fail"
+   }
+  },
+  "check": {
+   "router_field": "exit",
+   "mapping": {
+    "flipped": "done",
+    "not_flipped": "press_again",
+    "failed": "fail"
+   }
+  },
+  "check_again": {
+   "router_field": "exit",
+   "mapping": {
+    "flipped": "done",
+    "not_flipped": "fail",
+    "failed": "fail"
+   }
+  }
+ }
+}

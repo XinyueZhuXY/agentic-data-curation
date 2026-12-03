@@ -1,0 +1,97 @@
+{
+ "run_id": "RUN_ID",
+ "bench": "libero",
+ "task": "libero_10",
+ "arch": "smolvla",
+ "python": "$SIM_PYTHON",
+ "policy_python": "$POLICY_PYTHON",
+ "code": "$RUN_ROOT/code",
+ "task_meta": {
+  "train_file": "lerobot",
+  "train_episodes": 379,
+  "stock_steps": 25000,
+  "steps_per_epoch": 1,
+  "recipe": {
+   "recipe": "smolvla_libero"
+  },
+  "policy_fragment": "smolvla_libero10",
+  "registry_variant": "l10only",
+  "collect_workers": 6,
+  "check_workers": 6,
+  "eval_workers": 8,
+  "submit_workers": 10,
+  "auto_eval_workers": 8,
+  "train_cpus": 8,
+  "train_slots": "whole",
+  "policy_eval_gpu": "half",
+  "default_n_action_steps": 1,
+  "code_gpu": "one",
+  "failure_analysis_by_task": true,
+  "failure_analysis_workers": 8,
+  "prepare_workers": 8,
+  "prepare": [
+   "{spy} {code}/policies/to_lerobot.py {d}/demo.hdf5 {d}/lerobot --cameras agentview_rgb,eye_in_hand_rgb --rename agentview_rgb:image,eye_in_hand_rgb:image2 --state-keys ee_states,gripper_states --rot180 --size 0 --like {root}/data/initial/lerobot --overwrite"
+  ],
+  "stills": {
+   "cameras": "agentview:256,robot0_eye_in_hand:256",
+   "third": "agentview:512"
+  },
+  "probe_frac": 0.25,
+  "visibility": {
+   "setting": "libero_long_smolvla",
+   "backend": "robosuite",
+   "cameras": "agentview:256,robot0_eye_in_hand:256",
+   "python": "$ANALYSIS_PYTHON",
+   "frame_keys": {
+    "agentview": "obs/agentview_rgb",
+    "robot0_eye_in_hand": "obs/eye_in_hand_rgb"
+   },
+   "opts": {
+    "flip": 1
+   }
+  }
+ },
+ "caps": {
+  "collect_flags": [
+   "check_n",
+   "perturb"
+  ],
+  "eval_flags": [
+   "n-action-steps"
+  ],
+  "eval_records": "rollouts"
+ },
+ "gpus": [],
+ "heldout_n": 500,
+ "success_field": null,
+ "eval_python": "",
+ "renderer_jobs": false,
+ "env_source": "",
+ "check_script": "",
+ "failure_analysis_python": "$ANALYSIS_PYTHON",
+ "action_noise": true,
+ "disabled": [],
+ "seeds": {
+  "heldout": 2000000,
+  "dev": 1000000,
+  "check": 4000000,
+  "precheck": 4500000,
+  "demo_block": 50000,
+  "demo_span": 1000000,
+  "demo0": 195000000
+ },
+ "recipe_locked": true,
+ "fixed_data": null,
+ "env_extra": "",
+ "max_train_demos": 0,
+ "max_len_mult": 8,
+ "heldout_split": "heldout",
+ "train_num_processes": "auto",
+ "eval_shard_size": 100,
+ "budget": {
+  "demos_total": 20000,
+  "steps_total": 4000000,
+  "submissions_total": 5,
+  "steps_per_training": 25000
+ }
+}

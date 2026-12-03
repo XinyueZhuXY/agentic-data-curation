@@ -1,0 +1,706 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "libero10_t0_soup_and_sauce_in_basket",
+    "description": "Put both the alphabet soup and the tomato sauce in the basket (vision only)."
+  },
+  "nodes": {
+    "perceive_scene": {
+      "type": "subgraph",
+      "ref": "perceive_scene"
+    },
+    "grasp_sauce": {
+      "type": "subgraph",
+      "inputs": {
+        "target_obb": {
+          "$ref": "perceive_scene.sauce_obb"
+        },
+        "table_z": {
+          "$ref": "perceive_scene.table_z"
+        },
+        "grasp_rotation": {
+          "$ref": "perceive_scene.grasp_rotation"
+        }
+      },
+      "ref": "grasp_sauce"
+    },
+    "transport_sauce": {
+      "type": "subgraph",
+      "inputs": {
+        "container_obb": {
+          "$ref": "perceive_scene.basket_obb"
+        },
+        "table_z": {
+          "$ref": "perceive_scene.table_z"
+        }
+      },
+      "ref": "transport_sauce"
+    },
+    "grasp_soup": {
+      "type": "subgraph",
+      "inputs": {
+        "target_obb": {
+          "$ref": "perceive_scene.soup_obb"
+        },
+        "table_z": {
+          "$ref": "perceive_scene.table_z"
+        },
+        "grasp_rotation": {
+          "$ref": "perceive_scene.grasp_rotation"
+        }
+      },
+      "ref": "grasp_soup"
+    },
+    "transport_soup": {
+      "type": "subgraph",
+      "inputs": {
+        "container_obb": {
+          "$ref": "perceive_scene.basket_obb"
+        },
+        "table_z": {
+          "$ref": "perceive_scene.table_z"
+        },
+        "occupied_xy": {
+          "$ref": "transport_sauce.placed_xy"
+        },
+        "occupied_found": {
+          "$ref": "transport_sauce.placed_found"
+        }
+      },
+      "ref": "transport_soup"
+    },
+    "done": {
+      "type": "end",
+      "status": "success"
+    },
+    "abort": {
+      "type": "end",
+      "status": "failure"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "perceive_scene"
+    ]
+  ],
+  "conditional_edges": {
+    "perceive_scene": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "grasp_sauce",
+        "not_found": "abort"
+      }
+    },
+    "grasp_sauce": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "transport_sauce",
+        "failed": "abort"
+      }
+    },
+    "transport_sauce": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "grasp_soup",
+        "blocked": "abort"
+      }
+    },
+    "grasp_soup": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "transport_soup",
+        "failed": "abort"
+      }
+    },
+    "transport_soup": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "done",
+        "blocked": "abort"
+      }
+    }
+  },
+  "subgraphs": {
+    "perceive_scene": {
+      "skill": "perceiving-objects-by-height",
+      "inputs": {},
+      "outputs": {
+        "soup_obb": {
+          "$ref": "locate.soup_obb"
+        },
+        "sauce_obb": {
+          "$ref": "locate.sauce_obb"
+        },
+        "basket_obb": {
+          "$ref": "locate.basket_obb"
+        },
+        "soup_mask": {
+          "$ref": "locate.soup_mask"
+        },
+        "sauce_mask": {
+          "$ref": "locate.sauce_mask"
+        },
+        "basket_mask": {
+          "$ref": "locate.basket_mask"
+        },
+        "table_z": {
+          "$ref": "locate.table_z"
+        },
+        "grasp_rotation": {
+          "$ref": "observe.arms.0.ee_pose.rotation"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "agentview"
+          },
+          "script": "scripts/perceive_scene/perceive_by_height.py"
+        },
+        "decide": {
+          "type": "script",
+          "inputs": {
+            "route": {
+              "$ref": "locate.route"
+            },
+            "evidence": {
+              "$ref": "locate.evidence"
+            }
+          },
+          "script": "scripts/perceive_scene/decide_found.py"
+        },
+        "exit_found": {
+          "type": "script",
+          "inputs": {
+            "route": "found"
+          },
+          "script": "scripts/exit_marker.py"
+        }
+      },
+      "edges": [
+        [
+          "exit_found",
+          "END"
+        ],
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate"
+        ],
+        [
+          "locate",
+          "decide"
+        ]
+      ],
+      "conditional_edges": {
+        "decide": {
+          "router_field": "route",
+          "mapping": {
+            "found": "exit_found"
+          }
+        }
+      },
+      "exit": {
+        "router_field": "route",
+        "success_values": [
+          "found"
+        ]
+      },
+      "on_error": "not_found"
+    },
+    "grasp_sauce": {
+      "skill": "grasping-direct-ik",
+      "inputs": {
+        "target_obb": "OrientedBoundingBox",
+        "table_z": "float",
+        "grasp_rotation": "Quaternion"
+      },
+      "outputs": {
+        "ee_pose_at_grasp": {
+          "$ref": "observe.arms.0.ee_pose"
+        },
+        "grasp_pose": {
+          "$ref": "compute_grasp.grasp_pose"
+        }
+      },
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 2
+          },
+          "tool": "robot.open_gripper"
+        },
+        "compute_grasp": {
+          "type": "script",
+          "inputs": {
+            "target_obb": {
+              "$ref": "in.target_obb"
+            },
+            "table_z": {
+              "$ref": "in.table_z"
+            },
+            "heading_rotation": {
+              "$ref": "in.grasp_rotation"
+            }
+          },
+          "script": "scripts/grasp/can_grasp_pose.py"
+        },
+        "compute_align": {
+          "type": "script",
+          "inputs": {
+            "grasp_pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            },
+            "target_obb": {
+              "$ref": "in.target_obb"
+            },
+            "clearance": 0.08
+          },
+          "script": "scripts/grasp/compute_align_pose.py"
+        },
+        "rotate_align": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.align_pose"
+            }
+          },
+          "script": "scripts/grasp/approach_line.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.grasp_pose"
+            }
+          },
+          "script": "scripts/grasp/execute_grasp_align.py"
+        },
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 25
+          },
+          "tool": "robot.close_gripper"
+        },
+        "exit_grasped": {
+          "type": "script",
+          "inputs": {
+            "route": "grasped"
+          },
+          "script": "scripts/exit_marker.py"
+        }
+      },
+      "edges": [
+        [
+          "exit_grasped",
+          "END"
+        ],
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "compute_grasp"
+        ],
+        [
+          "compute_grasp",
+          "compute_align"
+        ],
+        [
+          "compute_align",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "descend"
+        ],
+        [
+          "descend",
+          "observe"
+        ],
+        [
+          "observe",
+          "close"
+        ],
+        [
+          "close",
+          "exit_grasped"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": "route",
+        "success_values": [
+          "grasped"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "transport_sauce": {
+      "skill": "transporting-objects",
+      "inputs": {
+        "container_obb": "OrientedBoundingBox",
+        "table_z": "float"
+      },
+      "outputs": {
+        "place_position": {
+          "$ref": "transport_move.place_position"
+        },
+        "placed_xy": {
+          "$ref": "locate_placed.placed_xy"
+        },
+        "placed_found": {
+          "$ref": "locate_placed.found"
+        }
+      },
+      "nodes": {
+        "transport_move": {
+          "type": "script",
+          "inputs": {
+            "container_obb": {
+              "$ref": "in.container_obb"
+            },
+            "table_z": {
+              "$ref": "in.table_z"
+            },
+            "carry_height_m": 0.37,
+            "release_height_m": 0.235,
+            "turn_deg": 90.0,
+            "slot_dx": 0.018,
+            "slot_dy": 0.028
+          },
+          "script": "scripts/transport/transport_descend_linear.py"
+        },
+        "release": {
+          "type": "script",
+          "inputs": {
+            "place_position": {
+              "$ref": "transport_move.place_position"
+            },
+            "settle_steps": 15,
+            "rise_m": 0.135,
+            "open_fraction": 0.9
+          },
+          "script": "scripts/transport/place_release.py"
+        },
+        "exit_placed": {
+          "type": "script",
+          "inputs": {
+            "route": "placed"
+          },
+          "script": "scripts/exit_marker.py"
+        },
+        "look": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate_placed": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "look.cameras"
+            },
+            "container_obb": {
+              "$ref": "in.container_obb"
+            },
+            "table_z": {
+              "$ref": "in.table_z"
+            }
+          },
+          "script": "scripts/transport/locate_placed_can.py"
+        }
+      },
+      "edges": [
+        [
+          "exit_placed",
+          "END"
+        ],
+        [
+          "START",
+          "transport_move"
+        ],
+        [
+          "transport_move",
+          "release"
+        ],
+        [
+          "release",
+          "look"
+        ],
+        [
+          "look",
+          "locate_placed"
+        ],
+        [
+          "locate_placed",
+          "exit_placed"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": "route",
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "grasp_soup": {
+      "skill": "grasping-direct-ik",
+      "inputs": {
+        "target_obb": "OrientedBoundingBox",
+        "table_z": "float",
+        "grasp_rotation": "Quaternion"
+      },
+      "outputs": {
+        "ee_pose_at_grasp": {
+          "$ref": "observe.arms.0.ee_pose"
+        },
+        "grasp_pose": {
+          "$ref": "compute_grasp.grasp_pose"
+        }
+      },
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 2
+          },
+          "tool": "robot.open_gripper"
+        },
+        "compute_grasp": {
+          "type": "script",
+          "inputs": {
+            "target_obb": {
+              "$ref": "in.target_obb"
+            },
+            "table_z": {
+              "$ref": "in.table_z"
+            },
+            "heading_rotation": {
+              "$ref": "in.grasp_rotation"
+            }
+          },
+          "script": "scripts/grasp/can_grasp_pose.py"
+        },
+        "compute_align": {
+          "type": "script",
+          "inputs": {
+            "grasp_pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            },
+            "target_obb": {
+              "$ref": "in.target_obb"
+            },
+            "clearance": 0.08
+          },
+          "script": "scripts/grasp/compute_align_pose.py"
+        },
+        "rotate_align": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.align_pose"
+            }
+          },
+          "script": "scripts/grasp/approach_line.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.grasp_pose"
+            }
+          },
+          "script": "scripts/grasp/execute_grasp_align.py"
+        },
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 25
+          },
+          "tool": "robot.close_gripper"
+        },
+        "exit_grasped": {
+          "type": "script",
+          "inputs": {
+            "route": "grasped"
+          },
+          "script": "scripts/exit_marker.py"
+        }
+      },
+      "edges": [
+        [
+          "exit_grasped",
+          "END"
+        ],
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "compute_grasp"
+        ],
+        [
+          "compute_grasp",
+          "compute_align"
+        ],
+        [
+          "compute_align",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "descend"
+        ],
+        [
+          "descend",
+          "observe"
+        ],
+        [
+          "observe",
+          "close"
+        ],
+        [
+          "close",
+          "exit_grasped"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": "route",
+        "success_values": [
+          "grasped"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "transport_soup": {
+      "skill": "transporting-objects",
+      "inputs": {
+        "container_obb": "OrientedBoundingBox",
+        "table_z": "float",
+        "occupied_xy": "Vec3",
+        "occupied_found": "bool"
+      },
+      "outputs": {
+        "place_position": {
+          "$ref": "transport_move.place_position"
+        }
+      },
+      "nodes": {
+        "choose_slot": {
+          "type": "script",
+          "inputs": {
+            "container_obb": {
+              "$ref": "in.container_obb"
+            },
+            "occupied_xy": {
+              "$ref": "in.occupied_xy"
+            },
+            "occupied_found": {
+              "$ref": "in.occupied_found"
+            },
+            "default_dx": -0.018,
+            "default_dy": -0.028
+          },
+          "script": "scripts/transport/choose_slot.py"
+        },
+        "transport_move": {
+          "type": "script",
+          "inputs": {
+            "container_obb": {
+              "$ref": "in.container_obb"
+            },
+            "table_z": {
+              "$ref": "in.table_z"
+            },
+            "carry_height_m": 0.37,
+            "release_height_m": 0.235,
+            "turn_deg": 90.0,
+            "slot_dx": {
+              "$ref": "choose_slot.slot_dx"
+            },
+            "slot_dy": {
+              "$ref": "choose_slot.slot_dy"
+            }
+          },
+          "script": "scripts/transport/transport_descend_linear.py"
+        },
+        "release": {
+          "type": "script",
+          "inputs": {
+            "place_position": {
+              "$ref": "transport_move.place_position"
+            },
+            "settle_steps": 15,
+            "rise_m": 0.135,
+            "open_fraction": 0.9
+          },
+          "script": "scripts/transport/place_release.py"
+        },
+        "exit_placed": {
+          "type": "script",
+          "inputs": {
+            "route": "placed"
+          },
+          "script": "scripts/exit_marker.py"
+        }
+      },
+      "edges": [
+        [
+          "exit_placed",
+          "END"
+        ],
+        [
+          "START",
+          "choose_slot"
+        ],
+        [
+          "choose_slot",
+          "transport_move"
+        ],
+        [
+          "transport_move",
+          "release"
+        ],
+        [
+          "release",
+          "exit_placed"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": "route",
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    }
+  }
+}

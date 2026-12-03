@@ -1,0 +1,13 @@
+{
+ "self_learning": {
+  "task": "task.json",
+  "profile": "vision",
+  "render_gpu": 0
+ },
+ "env": {
+  "HF_HOME": "${HF_HOME}",
+  "HF_HUB_OFFLINE": "1",
+  "PATH": "${PATH}"
+ },
+ "source_workspace": "${GAP_WORKSPACE}/libero10_t6_vision_graph"
+}

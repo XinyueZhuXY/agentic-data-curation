@@ -1,0 +1,25 @@
+{
+ "attempts": 4,
+ "kept": 3,
+ "demos": [
+  {
+   "seed": 3000000,
+   "length": 677,
+   "actions_sha256": "a3db9303aee4c830"
+  },
+  {
+   "seed": 3000001,
+   "length": 686,
+   "actions_sha256": "be8b32365718d687"
+  },
+  {
+   "seed": 3000002,
+   "length": 678,
+   "actions_sha256": "b2c243fccf3db450"
+  }
+ ],
+ "setting": "yamlab_put_pot_on_cooktop_dp",
+ "program": "final",
+ "n": 3,
+ "seed_start": 3000000
+}

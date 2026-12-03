@@ -1,0 +1,147 @@
+{
+ "id": "libero_10",
+ "language_description": "LIBERO-10 (LIBERO-Long): ten long-horizon language-conditioned tasks in six scenes; each recorded episode's task is its `language` attribute.",
+ "semantic_entities": {
+  "akita_black_bowl_1": {
+   "role": "manipulated_payload",
+   "body": "akita_black_bowl_1_main"
+  },
+  "alphabet_soup_1": {
+   "role": "manipulated_payload",
+   "body": "alphabet_soup_1_main"
+  },
+  "basket_1": {
+   "role": "support_target",
+   "body": "basket_1_main"
+  },
+  "black_book_1": {
+   "role": "manipulated_payload",
+   "body": "black_book_1_main"
+  },
+  "butter_1": {
+   "role": "manipulated_payload",
+   "body": "butter_1_main"
+  },
+  "chefmate_8_frypan_1": {
+   "role": "support_target",
+   "body": "chefmate_8_frypan_1_main"
+  },
+  "chocolate_pudding_1": {
+   "role": "manipulated_payload",
+   "body": "chocolate_pudding_1_main"
+  },
+  "cream_cheese_1": {
+   "role": "manipulated_payload",
+   "body": "cream_cheese_1_main"
+  },
+  "desk_caddy_1": {
+   "role": "support_target",
+   "body": "desk_caddy_1_main"
+  },
+  "flat_stove_1": {
+   "role": "support_target",
+   "body": "flat_stove_1_main"
+  },
+  "ketchup_1": {
+   "role": "manipulated_payload",
+   "body": "ketchup_1_main"
+  },
+  "microwave_1": {
+   "role": "support_target",
+   "body": "microwave_1_main"
+  },
+  "milk_1": {
+   "role": "manipulated_payload",
+   "body": "milk_1_main"
+  },
+  "moka_pot_1": {
+   "role": "manipulated_payload",
+   "body": "moka_pot_1_main"
+  },
+  "moka_pot_2": {
+   "role": "manipulated_payload",
+   "body": "moka_pot_2_main"
+  },
+  "orange_juice_1": {
+   "role": "manipulated_payload",
+   "body": "orange_juice_1_main"
+  },
+  "plate_1": {
+   "role": "support_target",
+   "body": "plate_1_main"
+  },
+  "plate_2": {
+   "role": "support_target",
+   "body": "plate_2_main"
+  },
+  "porcelain_mug_1": {
+   "role": "manipulated_payload",
+   "body": "porcelain_mug_1_main"
+  },
+  "red_coffee_mug_1": {
+   "role": "manipulated_payload",
+   "body": "red_coffee_mug_1_main"
+  },
+  "tomato_sauce_1": {
+   "role": "manipulated_payload",
+   "body": "tomato_sauce_1_main"
+  },
+  "white_cabinet_1": {
+   "role": "support_target",
+   "body": "white_cabinet_1_main"
+  },
+  "white_yellow_mug_1": {
+   "role": "manipulated_payload",
+   "body": "white_yellow_mug_1_main"
+  },
+  "wine_bottle_1": {
+   "role": "manipulated_payload",
+   "body": "wine_bottle_1_main"
+  },
+  "wine_rack_1": {
+   "role": "support_target",
+   "body": "wine_rack_1_main"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_grip_site",
+   "geom_prefix": "gripper0_"
+  },
+  "table": {
+   "role": "support_surface",
+   "bodies": [
+    "living_room_table_col",
+    "table",
+    "study_table"
+   ],
+   "body": "living_room_table_col"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The episode's LIBERO goal (BDDL predicates) satisfied."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "data_conventions": [
+  "Robot: one Panda arm (7 joints) with a parallel gripper; `gripper` is its grip site. OSC_POSE delta actions (7: dx, dy, dz, dax, day, daz, gripper -1 open / +1 close), 20 control steps per second.",
+  "Entities: the union of the objects of the ten LIBERO-10 tasks (body `<name>_main`); an entity absent from an episode's scene is ignored. The task of an episode is its `language` / `task_id` attribute. `table` is the scene's table (living_room_table_col, table or study_table).",
+  "Privileged-code demos (`demo.hdf5`, benchmarks/libero/collect.py) store `states` = [time, qpos, qvel] of the episode's own MuJoCo model (`model_file`), `step_index` per step and `step_names`; recorded policy runs (benchmarks/libero/eval.py --record, rollouts/shard_*.hdf5) store `states` the same way plus `frames`/`wrist_frames`."
+ ]
+}

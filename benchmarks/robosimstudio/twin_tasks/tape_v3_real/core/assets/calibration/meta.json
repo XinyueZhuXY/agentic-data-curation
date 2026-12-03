@@ -1,0 +1,219 @@
+{
+  "task": "screwdriver",
+  "start": 0.0,
+  "duration_s": 42.08585858345032,
+  "config": {
+    "session_configs": []
+  },
+  "cameras": {
+    "zed": {
+      "type": "ZED 2 (SDK)",
+      "serial": "SERIAL",
+      "width": 1280,
+      "height": 720,
+      "fps": 30.0,
+      "depth_mode": "NEURAL",
+      "left_intrinsics_rectified": {
+        "fx": 531.5923461914062,
+        "fy": 531.5923461914062,
+        "cx": 636.150634765625,
+        "cy": 344.0097351074219
+      },
+      "right_intrinsics_rectified": {
+        "fx": 531.5923461914062,
+        "fy": 531.5923461914062,
+        "cx": 636.150634765625,
+        "cy": 344.0097351074219
+      },
+      "baseline_m": 120.15503692626953,
+      "depth": "SDK depth aligned to zed_left (rectified), uint16 PNG in millimetres (0 = no depth)",
+      "confidence": "not recorded",
+      "streams": {
+        "zed_left": {
+          "frames": 1247,
+          "dropped": 0
+        },
+        "zed_right": {
+          "frames": 1247,
+          "dropped": 0
+        },
+        "depth": {
+          "frames": 624,
+          "dropped": 0
+        }
+      }
+    },
+    "left_wrist": {
+      "type": "ZED X Mini (SDK stream)",
+      "serial": "SERIAL",
+      "stream": "CAMERA_HOST:PORT",
+      "width": 1920,
+      "height": 1200,
+      "fps": 15.0,
+      "fps_measured_at_open": 18.839912625794316,
+      "depth_mode": "NEURAL",
+      "sdk_settings": {
+        "depth_stabilization": 0,
+        "depth_minimum_distance": 0.05,
+        "depth_maximum_distance": 3.0,
+        "confidence_threshold": 95,
+        "texture_confidence_threshold": 100,
+        "enable_fill_mode": false
+      },
+      "left_intrinsics_rectified": {
+        "fx": 736.820068359375,
+        "fy": 736.820068359375,
+        "cx": 989.093505859375,
+        "cy": 624.4839477539062
+      },
+      "right_intrinsics_rectified": {
+        "fx": 736.820068359375,
+        "fy": 736.820068359375,
+        "cx": 989.093505859375,
+        "cy": 624.4839477539062
+      },
+      "baseline_m": 0.049810536205768585,
+      "depth": "SDK depth aligned to left_wrist (rectified left eye), uint16 PNG in millimetres (0 = no depth)",
+      "right_eye": "left_wrist_right/rgb.mp4 (rectified right eye, baseline_m along +x)",
+      "time": "rgb_t/depth_t = host time the worker's grab returned (the stream adds ~0.1-0.3 s latency)",
+      "streams": {
+        "rgb": {
+          "frames": 592,
+          "dropped": 0
+        },
+        "depth": {
+          "frames": 296,
+          "dropped": 0
+        },
+        "left_wrist_right": {
+          "frames": 592,
+          "dropped": 0
+        }
+      }
+    },
+    "right_wrist": {
+      "type": "RealSense D405",
+      "serial": "SERIAL",
+      "usb": "3.2",
+      "width": 640,
+      "height": 480,
+      "fps": 30,
+      "rgb_intrinsics": {
+        "fx": 389.47845458984375,
+        "fy": 389.08026123046875,
+        "cx": 316.9010314941406,
+        "cy": 241.3733367919922,
+        "model": "distortion.inverse_brown_conrady",
+        "coeffs": [
+          -0.05378986522555351,
+          0.06303911656141281,
+          -0.0006097433506511152,
+          0.0003024843172170222,
+          -0.02061587944626808
+        ]
+      },
+      "depth": "aligned to colour, uint16 PNG in millimetres (0 = no depth)",
+      "depth_scale_m": 9.999999747378752e-05,
+      "options_at_start": {
+        "Stereo Module": {
+          "Backlight Compensation": 0.0,
+          "Brightness": 0.0,
+          "Contrast": 50.0,
+          "Exposure": 4000.0,
+          "Gain": 32.0,
+          "Gamma": 300.0,
+          "Hue": 0.0,
+          "Saturation": 64.0,
+          "Sharpness": 50.0,
+          "White Balance": 4500.0,
+          "Enable Auto Exposure": 1.0,
+          "Enable Auto White Balance": 0.0,
+          "Visual Preset": 0.0,
+          "Frames Queue Size": 16.0,
+          "Power Line Frequency": 3.0,
+          "Asic Temperature": 31.0,
+          "Error Polling Enabled": 1.0,
+          "Output Trigger Enabled": 0.0,
+          "Depth Units": 9.999999747378752e-05,
+          "Stereo Baseline": 17.936037063598633,
+          "Global Time Enabled": 1.0,
+          "Hdr Enabled": 0.0,
+          "Sequence Name": 0.0,
+          "Sequence Size": 2.0,
+          "Sequence Id": 0.0,
+          "Auto Exposure Limit": 165000.0,
+          "Auto Gain Limit": 248.0,
+          "Auto Exposure Limit Toggle": 0.0,
+          "Auto Gain Limit Toggle": 0.0
+        }
+      },
+      "streams": {
+        "rgb": {
+          "frames": 1249,
+          "dropped": 0
+        },
+        "depth": {
+          "frames": 625,
+          "dropped": 0
+        }
+      }
+    }
+  },
+  "robot": {
+    "gello_right/joint_pos": {
+      "samples": 39236,
+      "fields": [
+        "joint_pos"
+      ]
+    },
+    "gello_left/joint_pos": {
+      "samples": 41670,
+      "fields": [
+        "joint_pos"
+      ]
+    },
+    "yam_left/joint_state": {
+      "samples": 8337,
+      "fields": [
+        "joint_pos",
+        "joint_vel",
+        "joint_eff",
+        "gripper_pos",
+        "gripper_vel",
+        "gripper_eff",
+        "temp_mos",
+        "temp_rotor",
+        "cmd_pos",
+        "cmd_vel",
+        "cmd_kp",
+        "cmd_kd",
+        "cmd_torque_ff",
+        "cmd_gravity_ff",
+        "state_t"
+      ]
+    },
+    "yam_right/joint_state": {
+      "samples": 8334,
+      "fields": [
+        "joint_pos",
+        "joint_vel",
+        "joint_eff",
+        "gripper_pos",
+        "gripper_vel",
+        "gripper_eff",
+        "temp_mos",
+        "temp_rotor",
+        "cmd_pos",
+        "cmd_vel",
+        "cmd_kp",
+        "cmd_kd",
+        "cmd_torque_ff",
+        "cmd_gravity_ff",
+        "state_t"
+      ]
+    }
+  },
+  "depth_every": 2,
+  "clock": "host time.time() seconds",
+  "world_frame": "left arm base (calibration/)"
+}

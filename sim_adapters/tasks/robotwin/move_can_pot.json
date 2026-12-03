@@ -1,0 +1,58 @@
+{
+  "schema_version": "agent2policy-task/2",
+  "id": "robotwin_move_can_pot",
+  "language_description": "Two aloha-agilex arms in RoboTwin 2.0's move_can_pot task: move the sauce can next to the pot.",
+  "goal": "End with the can standing upright on the table beside the pot, on the can's own side, with both grippers open, so that the task's native success check holds when the graph finishes, within 400 recorded frames.",
+  "environment": {
+    "benchmark": "RoboTwin 2.0",
+    "env_name": "move_can_pot",
+    "task_config": "demo_clean",
+    "adapter": "sim_adapters.backends.robotwin.backend:RoboTwinBackend",
+    "cameras": [
+      "head_camera",
+      "front_camera",
+      "left_camera",
+      "right_camera"
+    ],
+    "camera_width": 320,
+    "camera_height": 240,
+    "objects": [
+      "kitchen pot (060_kitchenpot articulated model, one of 7, at the table centre)",
+      "sauce can (105_sauce-can, one of 5 models)"
+    ],
+    "success_text": "With the arm side = the side the can starts on (left if x < 0): the can must be beside the pot on that side (left: pot.x - can.x in (0, 0.2); right: can.x - pot.x in (0, 0.2)), |pot.y - can.y| < 0.035, upright (its roll within 15 deg of the model's upright 90 deg and its pitch within 15 deg of 0), not raised (can z <= the pot's initial z + 1 mm), both grippers open. (RoboTwin's privileged code places it 18 cm from the pot centre along x, at the pot's y.)",
+    "reset_text": "The pot sits at the table centre (x = 0, y = 0) rotated up to pi/8 about the vertical; the can starts at x in [-0.3, -0.2] or [0.2, 0.3], y in [0.05, 0.15], with a random rotation about its own axis (up to pi/4). Table, lighting, robot start pose and cameras are fixed (demo_clean).",
+    "scene_seeds": {
+      "development": "{bench_root}/splits/move_can_pot_gapdev.json",
+      "final": "{bench_root}/splits/move_can_pot_gapfinal.json"
+    },
+    "note": "The environment is this repository's RoboTwin benchmark (benchmarks/robotwin: RoboTwin stable_2.0 @13c3c47). Scene i of a split is the i-th seed from the split's base that RoboTwin's official privileged code solves, the filter RoboTwin's eval and the benchmark's held-out split apply.",
+    "randomized": [
+      "pot model and rotation",
+      "can model, position and rotation about its axis"
+    ]
+  },
+  "privileged_state": {
+    "read_only": true,
+    "scope": "task Actor poses (pot, can) and both gripper-centre poses"
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.98,
+    "comparator": ">=",
+    "optimization_target": 1.0,
+    "native_success_only": true,
+    "development_episode_budget": 3000,
+    "splits": {
+      "development": {
+        "seed_start": 8500000,
+        "num_trials": 200,
+        "horizon": 400
+      },
+      "final": {
+        "seed_start": 8600000,
+        "num_trials": 500,
+        "horizon": 400
+      }
+    }
+  }
+}

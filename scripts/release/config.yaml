@@ -1,0 +1,4 @@
+# Hugging Face locations of the released checkpoints and demonstrations.
+hf_org: xinyue-zhu
+hf_model_repo: agentic-data-curation
+hf_dataset_repo: agentic-data-curation-demos

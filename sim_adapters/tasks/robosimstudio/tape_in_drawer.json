@@ -1,0 +1,65 @@
+{
+  "environment": {
+    "adapter": "sim_adapters.backends.rss.backend:RssBackend",
+    "benchmark": "RoboSimStudio",
+    "cameras": [
+      "zed_left",
+      "left_wrist",
+      "right_wrist"
+    ],
+    "control_freq": 20,
+    "env_name": "Tape_NominalDR",
+    "reference": "benchmarks/robosimstudio/twin_tasks/tape_v3_real/randomization.md",
+    "rss": {
+      "root": "benchmarks/robosimstudio/twin_tasks",
+      "task": "tape_v3_real/nominal_dr"
+    },
+    "slots_per_gpu": 8,
+    "source": "RoboSimStudio digital twin of a real bimanual YAM cell on CPU MuJoCo (tape roll and IKEA FJADERHARV two-drawer box) with the real cell's command path and realistic per-episode scene, image and camera variation"
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.98,
+    "comparator": ">",
+    "development_episode_budget": 3000,
+    "native_success_only": true,
+    "optimization_target": 1.0,
+    "speed": {
+      "optimize_throughput": true,
+      "time_limit_s": 150
+    },
+    "splits": {
+      "development": {
+        "horizon": 3000,
+        "num_trials": 200,
+        "seed_start": 245300000
+      },
+      "final": {
+        "horizon": 3000,
+        "num_trials": 500,
+        "seed_start": 245400000
+      }
+    }
+  },
+  "goal": "End with the top drawer of the white two-drawer box closed (less than 4 mm open) and the tape roll lying flat inside it, both at rest for 0.5 s, satisfying the task's native success predicate. Two i2rt YAM arms stand on the YAM cell's table; the tape roll lies flat on the mat and the box's top drawer starts pulled open. Every episode draws a new scene from the realistic randomization (tape and box size, mass, pose and drawer opening; table, backdrop, lighting and colours; camera pose and image effects); randomization.md in the workspace describes the ranges. One graph must solve all of them. The target is a success rate above 98% on the full 200-seed development split, and then above 98% on the 500-seed final split.",
+  "graph_profile": {
+    "camera_height": 512,
+    "camera_width": 512,
+    "cameras": [
+      "zed_left",
+      "left_wrist",
+      "right_wrist"
+    ],
+    "debug_privileged": true,
+    "name": "hybrid",
+    "perception": "vision+simulator",
+    "runtime_privileged": true,
+    "skill_registries": []
+  },
+  "id": "robosimstudio_tape_in_drawer",
+  "language_description": "Put the tape roll in the top drawer and close the drawer.",
+  "privileged_state": {
+    "read_only": true,
+    "scope": "Read-only tape, drawer_box and top_drawer poses and native goal measurements."
+  },
+  "schema_version": "agent2policy-task/2"
+}

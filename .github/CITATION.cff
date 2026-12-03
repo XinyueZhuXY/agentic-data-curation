@@ -1,0 +1,70 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below and Graph-as-Policy (GaP)."
+title: "Agentic Data Curation: Coding Agents Can Train Policies to Privileged-Code Success Rates"
+type: software
+authors:
+  - family-names: Zhu
+    given-names: Xinyue
+  - family-names: Xie
+    given-names: Shuangyu
+  - family-names: Chen
+    given-names: Kaiyuan
+  - family-names: Yoo
+    given-names: Uksang
+  - family-names: Zhu
+    given-names: Yuke
+  - family-names: Fan
+    given-names: Linxi
+  - family-names: Huang
+    given-names: Spencer
+  - family-names: Goldberg
+    given-names: Ken
+license: MIT
+repository-code: "https://github.com/XinyueZhuXY/agentic-data-curation"
+url: "https://xinyuezhu.com/agentic-data-curation/"
+identifiers:
+  - type: url
+    value: "https://xinyuezhu.com/agentic-data-curation/paper.pdf"
+    description: "Paper (PDF)"
+  - type: url
+    value: "https://huggingface.co/xinyue-zhu/agentic-data-curation"
+    description: "Checkpoints"
+  - type: url
+    value: "https://huggingface.co/datasets/xinyue-zhu/agentic-data-curation-demos"
+    description: "Demonstrations"
+preferred-citation:
+  type: article
+  title: "Agentic Data Curation: Coding Agents Can Train Policies to Privileged-Code Success Rates"
+  authors:
+    - family-names: Zhu
+      given-names: Xinyue
+    - family-names: Xie
+      given-names: Shuangyu
+    - family-names: Chen
+      given-names: Kaiyuan
+    - family-names: Yoo
+      given-names: Uksang
+    - family-names: Zhu
+      given-names: Yuke
+    - family-names: Fan
+      given-names: Linxi
+    - family-names: Huang
+      given-names: Spencer
+    - family-names: Goldberg
+      given-names: Ken
+  year: 2026
+references:
+  - type: conference-paper
+    title: "GaP: A Graph-as-Policy Multi-Agent Self-Learning Harness for Variational Automation (VA) Tasks"
+    authors:
+      - family-names: Chen
+        given-names: Kaiyuan
+      - family-names: Xie
+        given-names: Shuangyu
+      - family-names: Fu
+        given-names: Letian
+      - name: "and others"
+    collection-title: "Conference on Robot Learning (CoRL)"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.05369"
+    repository-code: "https://github.com/graph-robots/graph-as-policy"

@@ -1,0 +1,25 @@
+{
+ "attempts": 7,
+ "kept": 3,
+ "demos": [
+  {
+   "seed": 3000000,
+   "length": 500,
+   "actions_sha256": "e72f6cf7ee472299"
+  },
+  {
+   "seed": 3000001,
+   "length": 500,
+   "actions_sha256": "f6b28061922346c7"
+  },
+  {
+   "seed": 3000002,
+   "length": 500,
+   "actions_sha256": "6b819c086d62c593"
+  }
+ ],
+ "setting": "aloha_insertion_act",
+ "program": "final",
+ "n": 3,
+ "seed_start": 3000000
+}

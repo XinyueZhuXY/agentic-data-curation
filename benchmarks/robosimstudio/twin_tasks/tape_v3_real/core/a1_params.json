@@ -1,0 +1,122 @@
+{
+ "about": "real_arm_a1.py: one shared rough A1 tracking model for both arms; the right arm only adds a larger fast-stop overshoot (over_k). Units: s; mm at the grasp site; mrad. 'dr' = suggested uniform ranges [lo, hi] around the real values; sample with real_arm_a1.sample_params(rng, side). Wider landing (0-2 mm typical, per-move lognormal spread up to ~4-5 mm, settling 0.3-1.5 s), right over_k up to 0.6 (~15 mm after fast stops); per-episode joint calibration bias (true = reported + bias, uniform +-1.0 deg left / +-0.6 deg right per joint) via joint_bias().",
+ "actuator_patch": {
+  "kp": [
+   400,
+   400,
+   400,
+   150,
+   50,
+   50
+  ],
+  "zeta": 0.8,
+  "tau_max": [
+   27,
+   27,
+   27,
+   7,
+   7,
+   7
+  ]
+ },
+ "left": {
+  "delay": 0.0,
+  "lag_tau": 0.005,
+  "land_mm": 3.2,
+  "land_floor_mm": 1.0,
+  "land_tau": 0.5,
+  "over_k": 0.08,
+  "over_d0_mm": 1.0,
+  "over_tau": 0.4,
+  "jitter_mrad": 0.2,
+  "jitter_tau": 0.01
+ },
+ "right": {
+  "delay": 0.0,
+  "lag_tau": 0.005,
+  "land_mm": 3.2,
+  "land_floor_mm": 1.0,
+  "land_tau": 0.5,
+  "over_k": 0.43,
+  "over_d0_mm": 1.0,
+  "over_tau": 0.4,
+  "jitter_mrad": 0.2,
+  "jitter_tau": 0.01
+ },
+ "dr": {
+  "left": {
+   "delay": [
+    -0.015,
+    0.015
+   ],
+   "lag_tau": [
+    0.002,
+    0.015
+   ],
+   "land_mm": [
+    0.5,
+    4.0
+   ],
+   "land_floor_mm": [
+    0.0,
+    2.0
+   ],
+   "land_tau": [
+    0.3,
+    1.5
+   ],
+   "over_k": [
+    0.0,
+    0.15
+   ],
+   "over_tau": [
+    0.25,
+    0.6
+   ],
+   "jitter_mrad": [
+    0.1,
+    0.3
+   ]
+  },
+  "right": {
+   "delay": [
+    -0.015,
+    0.015
+   ],
+   "lag_tau": [
+    0.002,
+    0.015
+   ],
+   "land_mm": [
+    0.5,
+    4.0
+   ],
+   "land_floor_mm": [
+    0.0,
+    2.0
+   ],
+   "land_tau": [
+    0.3,
+    1.5
+   ],
+   "over_k": [
+    0.2,
+    0.6
+   ],
+   "over_tau": [
+    0.25,
+    0.6
+   ],
+   "jitter_mrad": [
+    0.1,
+    0.3
+   ]
+  }
+ },
+ "dr_note": "delay is the module's own extra delay; with the patched actuators it adds to ~30 ms of interpolation+servo, so delay 0 = ~30 ms total, [-0.015, 0.015] = ~15-45 ms.",
+ "joint_bias_deg": {
+  "left": 0.12,
+  "right": 0.12
+ },
+ "joint_bias_doc": "Sized to A1 landing accuracy by Monte Carlo through FK at 624 task poses (tape + scissor): uniform +-0.12 deg per joint gives bias-only fingertip error med 0.75 / p99 1.6 mm, and with the landing floor U[0,2] mm: med 1.25 / p90 2.05 / p99 2.64 mm (A1 real: med 1.16-1.3 mm at 1 s, worst 2.7)"
+}

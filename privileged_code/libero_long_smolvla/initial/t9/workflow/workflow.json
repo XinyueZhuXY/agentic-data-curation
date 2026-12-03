@@ -1,0 +1,595 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "mug_into_microwave",
+    "description": "Put the yellow and white mug in the microwave and close it."
+  },
+  "nodes": {
+    "perceive_scene": {
+      "type": "subgraph",
+      "ref": "perceive_scene"
+    },
+    "grasp_mug": {
+      "type": "subgraph",
+      "inputs": {
+        "handle_point": {
+          "$ref": "perceive_scene.handle_point"
+        },
+        "handle_dir": {
+          "$ref": "perceive_scene.handle_dir"
+        },
+        "table_z": {
+          "$ref": "perceive_scene.table_z"
+        }
+      },
+      "ref": "grasp_mug"
+    },
+    "done": {
+      "type": "end",
+      "status": "success"
+    },
+    "abort": {
+      "type": "end",
+      "status": "failure"
+    },
+    "widen_door": {
+      "type": "subgraph",
+      "inputs": {
+        "hinge": {
+          "$ref": "perceive_scene.hinge"
+        },
+        "door_angle": {
+          "$ref": "perceive_scene.door_angle"
+        }
+      },
+      "ref": "widen_door"
+    },
+    "insert_mug": {
+      "type": "subgraph",
+      "inputs": {
+        "mw_origin": {
+          "$ref": "perceive_scene.mw_origin"
+        },
+        "mug_origin": {
+          "$ref": "perceive_scene.mug_origin"
+        },
+        "grasp_tcp": {
+          "$ref": "grasp_mug.grasp_tcp"
+        },
+        "grasp_pose": {
+          "$ref": "grasp_mug.grasp_pose"
+        },
+        "approach": {
+          "$ref": "grasp_mug.approach"
+        },
+        "table_z": {
+          "$ref": "perceive_scene.table_z"
+        }
+      },
+      "ref": "insert_mug"
+    },
+    "close_door": {
+      "type": "subgraph",
+      "inputs": {
+        "hinge": {
+          "$ref": "perceive_scene.hinge"
+        },
+        "door_angle": {
+          "$ref": "widen_door.door_angle"
+        }
+      },
+      "ref": "close_door"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "perceive_scene"
+    ]
+  ],
+  "conditional_edges": {
+    "perceive_scene": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "widen_door",
+        "not_found": "abort"
+      }
+    },
+    "widen_door": {
+      "router_field": "exit",
+      "mapping": {
+        "clear": "grasp_mug",
+        "stuck": "abort"
+      }
+    },
+    "grasp_mug": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "insert_mug",
+        "failed": "abort"
+      }
+    },
+    "insert_mug": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "close_door",
+        "blocked": "abort"
+      }
+    },
+    "close_door": {
+      "router_field": "exit",
+      "mapping": {
+        "closed": "done",
+        "stuck": "abort"
+      }
+    }
+  },
+  "subgraphs": {
+    "perceive_scene": {
+      "skill": "perceiving-objects-by-height",
+      "inputs": {},
+      "outputs": {
+        "table_z": {
+          "$ref": "locate.table_z"
+        },
+        "mug_center": {
+          "$ref": "locate.mug_center"
+        },
+        "mug_origin": {
+          "$ref": "locate.mug_origin"
+        },
+        "handle_point": {
+          "$ref": "locate.handle_point"
+        },
+        "handle_dir": {
+          "$ref": "locate.handle_dir"
+        },
+        "mw_origin": {
+          "$ref": "locate.mw_origin"
+        },
+        "hinge": {
+          "$ref": "locate.hinge"
+        },
+        "door_angle": {
+          "$ref": "locate.door_angle"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "find_mug": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "agentview",
+            "min_height_m": 0.006,
+            "max_height_m": 0.115,
+            "color_rgb": [
+              195,
+              175,
+              85
+            ],
+            "color_tolerance": 70.0,
+            "min_points": 60,
+            "max_footprint_m": 0.2,
+            "select": "largest"
+          },
+          "script": "scripts/perceive_scene/perceive_by_height.py"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "mug_seed": {
+              "$ref": "find_mug.obb.center"
+            },
+            "camera_name": "agentview"
+          },
+          "script": "scripts/perceive_scene/perceive_mug_microwave.py"
+        },
+        "found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "find_mug"
+        ],
+        [
+          "locate",
+          "found"
+        ],
+        [
+          "found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "find_mug": {
+          "router_field": "route",
+          "mapping": {
+            "found": "locate"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "found"
+        ]
+      },
+      "on_error": "not_found"
+    },
+    "widen_door": {
+      "skill": "generic",
+      "inputs": {
+        "hinge": "Vec3",
+        "door_angle": "float"
+      },
+      "outputs": {
+        "door_angle": {
+          "$ref": "push_open.door_angle"
+        }
+      },
+      "nodes": {
+        "push_open": {
+          "type": "script",
+          "inputs": {
+            "hinge": {
+              "$ref": "in.hinge"
+            },
+            "door_angle": {
+              "$ref": "in.door_angle"
+            },
+            "push_tcp_z": 0.165,
+            "approach_tcp_z": 0.235,
+            "retreat_tcp_z": 0.27
+          },
+          "script": "scripts/close_door/push_door_open.py"
+        },
+        "clear": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "push_open"
+        ],
+        [
+          "push_open",
+          "clear"
+        ],
+        [
+          "clear",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "clear"
+        ]
+      },
+      "on_error": "stuck"
+    },
+    "grasp_mug": {
+      "skill": "grasping-direct-ik",
+      "inputs": {
+        "handle_point": "Vec3",
+        "handle_dir": "Vec3",
+        "table_z": "float"
+      },
+      "outputs": {
+        "grasp_pose": {
+          "$ref": "compute_grasp.grasp_pose"
+        },
+        "grasp_tcp": {
+          "$ref": "compute_grasp.grasp_tcp"
+        },
+        "approach": {
+          "$ref": "compute_grasp.approach"
+        }
+      },
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 6
+          },
+          "tool": "robot.open_gripper"
+        },
+        "compute_grasp": {
+          "type": "script",
+          "inputs": {
+            "handle_point": {
+              "$ref": "in.handle_point"
+            },
+            "handle_dir": {
+              "$ref": "in.handle_dir"
+            },
+            "table_z": {
+              "$ref": "in.table_z"
+            },
+            "pitch_deg": 55.0,
+            "grasp_height": 0.06,
+            "inset_m": 0.005,
+            "standoff_m": 0.07
+          },
+          "script": "scripts/grasp_mug/compute_handle_grasp.py"
+        },
+        "pre_rotate": {
+          "type": "script",
+          "inputs": {
+            "rotation": {
+              "$ref": "compute_grasp.grasp_pose.rotation"
+            }
+          },
+          "script": "scripts/grasp_mug/orient_in_place.py"
+        },
+        "rotate_align": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_grasp.align_pose"
+            },
+            "grasp_profile": {
+              "position_tolerance_m": 0.015,
+              "angular_tolerance_deg": 8.0
+            }
+          },
+          "script": "scripts/grasp_mug/execute_grasp_align.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            },
+            "accept_m": 0.012,
+            "cartesian": true
+          },
+          "script": "scripts/grasp_mug/move_hand.py"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 15
+          },
+          "tool": "robot.close_gripper"
+        },
+        "lift": {
+          "type": "script",
+          "inputs": {
+            "lift_m": 0.075
+          },
+          "script": "scripts/grasp_mug/lift_held.py"
+        },
+        "grasped": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "compute_grasp"
+        ],
+        [
+          "compute_grasp",
+          "pre_rotate"
+        ],
+        [
+          "pre_rotate",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "lift"
+        ],
+        [
+          "lift",
+          "grasped"
+        ],
+        [
+          "grasped",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "insert_mug": {
+      "skill": "generic",
+      "inputs": {
+        "mw_origin": "Vec3",
+        "mug_origin": "Vec3",
+        "grasp_tcp": "Vec3",
+        "grasp_pose": "Se3Pose",
+        "approach": "Vec3",
+        "table_z": "float"
+      },
+      "outputs": {
+        "origin_target": {
+          "$ref": "compute_place.origin_target"
+        }
+      },
+      "nodes": {
+        "compute_place": {
+          "type": "script",
+          "inputs": {
+            "mw_origin": {
+              "$ref": "in.mw_origin"
+            },
+            "mug_origin": {
+              "$ref": "in.mug_origin"
+            },
+            "grasp_tcp": {
+              "$ref": "in.grasp_tcp"
+            },
+            "grasp_pose": {
+              "$ref": "in.grasp_pose"
+            },
+            "approach": {
+              "$ref": "in.approach"
+            },
+            "table_z": {
+              "$ref": "in.table_z"
+            },
+            "target_x_rel": -0.03,
+            "target_y_rel": -0.015,
+            "entry_lift_m": 0.02
+          },
+          "script": "scripts/insert_mug/compute_cavity_place.py"
+        },
+        "carry_in": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_place.entry_pose"
+            },
+            "accept_m": 0.02,
+            "max_steps": 60
+          },
+          "script": "scripts/grasp_mug/move_hand.py"
+        },
+        "set_down": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_place.place_pose"
+            },
+            "accept_m": 0.03,
+            "max_steps": 25
+          },
+          "script": "scripts/grasp_mug/move_hand.py"
+        },
+        "release": {
+          "type": "script",
+          "inputs": {
+            "retreat_pose": {
+              "$ref": "compute_place.retreat_pose"
+            },
+            "clear_tcp_z": 0.235
+          },
+          "script": "scripts/insert_mug/release_and_back_out.py"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "compute_place"
+        ],
+        [
+          "compute_place",
+          "carry_in"
+        ],
+        [
+          "carry_in",
+          "set_down"
+        ],
+        [
+          "set_down",
+          "release"
+        ],
+        [
+          "release",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "close_door": {
+      "skill": "generic",
+      "inputs": {
+        "hinge": "Vec3",
+        "door_angle": "float"
+      },
+      "outputs": {},
+      "nodes": {
+        "sweep": {
+          "type": "script",
+          "inputs": {
+            "hinge": {
+              "$ref": "in.hinge"
+            },
+            "door_angle": {
+              "$ref": "in.door_angle"
+            },
+            "push_tcp_z": 0.165,
+            "approach_tcp_z": 0.235
+          },
+          "script": "scripts/close_door/sweep_door_closed.py"
+        },
+        "closed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "sweep"
+        ],
+        [
+          "sweep",
+          "closed"
+        ],
+        [
+          "closed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "closed"
+        ]
+      },
+      "on_error": "stuck"
+    }
+  }
+}

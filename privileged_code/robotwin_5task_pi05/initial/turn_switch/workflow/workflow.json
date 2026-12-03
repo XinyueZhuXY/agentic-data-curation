@@ -1,0 +1,329 @@
+{
+ "version": 3,
+ "meta": {
+  "name": "turn_switch",
+  "description": "Look at the switch with the fixed cameras, press the raised end of its rocker with a closed fingertip, clear the view and look again; press once more, deeper, if the rocker has not gone over."
+ },
+ "subgraphs": {
+  "perceive": {
+   "skill": "perceiving-switch-rocker",
+   "inputs": {},
+   "nodes": {
+    "locate": {
+     "type": "script",
+     "script": "scripts/perceive/locate_switch.py",
+     "inputs": {}
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "locate"
+    ],
+    [
+     "locate",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "outputs": {
+    "press_point": {
+     "$ref": "locate.press_point"
+    },
+    "face_normal": {
+     "$ref": "locate.face_normal"
+    },
+    "face_center": {
+     "$ref": "locate.face_center"
+    },
+    "arm_id": {
+     "$ref": "locate.arm_id"
+    },
+    "raised_out_m": {
+     "$ref": "locate.raised_out_m"
+    },
+    "rocker_dir": {
+     "$ref": "locate.rocker_dir"
+    }
+   },
+   "exit": {
+    "router_field": "route",
+    "success_values": [
+     "found",
+     "not_found"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "press": {
+   "skill": "pressing-rocker-switch",
+   "inputs": {
+    "press_point": "Vec3",
+    "face_normal": "Vec3",
+    "arm_id": "int",
+    "depth_m": "float"
+   },
+   "nodes": {
+    "press": {
+     "type": "script",
+     "script": "scripts/press/press_rocker.py",
+     "inputs": {
+      "press_point": {
+       "$ref": "in.press_point"
+      },
+      "face_normal": {
+       "$ref": "in.face_normal"
+      },
+      "arm_id": {
+       "$ref": "in.arm_id"
+      },
+      "depth_m": {
+       "$ref": "in.depth_m"
+      },
+      "tip_m": 0.15,
+      "standoff_m": 0.05,
+      "pitch_deg": 40.0
+     }
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "press"
+    ],
+    [
+     "press",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "outputs": {
+    "arm_id": {
+     "$ref": "press.arm_id"
+    },
+    "frames": {
+     "$ref": "press.frames"
+    }
+   },
+   "exit": {
+    "router_field": "route",
+    "success_values": [
+     "pressed"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "verify": {
+   "skill": "perceiving-switch-rocker",
+   "inputs": {
+    "arm_id": "int",
+    "reference_point": "Vec3",
+    "reference_dir": "Vec3",
+    "reference_out_m": "float"
+   },
+   "nodes": {
+    "clear_view": {
+     "type": "tool",
+     "tool": "robot.go_home",
+     "inputs": {
+      "arm_id": {
+       "$ref": "in.arm_id"
+      }
+     }
+    },
+    "look": {
+     "type": "script",
+     "script": "scripts/perceive/locate_switch.py",
+     "inputs": {
+      "reference_point": {
+       "$ref": "in.reference_point"
+      },
+      "reference_dir": {
+       "$ref": "in.reference_dir"
+      },
+      "reference_out_m": {
+       "$ref": "in.reference_out_m"
+      }
+     }
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "clear_view"
+    ],
+    [
+     "clear_view",
+     "look"
+    ],
+    [
+     "look",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "outputs": {
+    "press_point": {
+     "$ref": "look.press_point"
+    },
+    "face_normal": {
+     "$ref": "look.face_normal"
+    },
+    "face_center": {
+     "$ref": "look.face_center"
+    },
+    "arm_id": {
+     "$ref": "look.arm_id"
+    },
+    "raised_out_m": {
+     "$ref": "look.raised_out_m"
+    },
+    "rocker_dir": {
+     "$ref": "look.rocker_dir"
+    }
+   },
+   "exit": {
+    "router_field": "route",
+    "success_values": [
+     "flipped",
+     "not_flipped",
+     "found",
+     "not_found"
+    ]
+   },
+   "on_error": "failed"
+  }
+ },
+ "nodes": {
+  "perceive": {
+   "type": "subgraph",
+   "ref": "perceive"
+  },
+  "press": {
+   "type": "subgraph",
+   "ref": "press",
+   "inputs": {
+    "press_point": {
+     "$ref": "perceive.press_point"
+    },
+    "face_normal": {
+     "$ref": "perceive.face_normal"
+    },
+    "arm_id": {
+     "$ref": "perceive.arm_id"
+    },
+    "depth_m": 0.01
+   }
+  },
+  "verify": {
+   "type": "subgraph",
+   "ref": "verify",
+   "inputs": {
+    "arm_id": {
+     "$ref": "press.arm_id"
+    },
+    "reference_point": {
+     "$ref": "perceive.press_point"
+    },
+    "reference_dir": {
+     "$ref": "perceive.rocker_dir"
+    },
+    "reference_out_m": {
+     "$ref": "perceive.raised_out_m"
+    }
+   }
+  },
+  "press_again": {
+   "type": "subgraph",
+   "ref": "press",
+   "inputs": {
+    "press_point": {
+     "$ref": "perceive.press_point"
+    },
+    "face_normal": {
+     "$ref": "perceive.face_normal"
+    },
+    "arm_id": {
+     "$ref": "perceive.arm_id"
+    },
+    "depth_m": 0.014
+   }
+  },
+  "verify_again": {
+   "type": "subgraph",
+   "ref": "verify",
+   "inputs": {
+    "arm_id": {
+     "$ref": "press_again.arm_id"
+    },
+    "reference_point": {
+     "$ref": "perceive.press_point"
+    },
+    "reference_dir": {
+     "$ref": "perceive.rocker_dir"
+    },
+    "reference_out_m": {
+     "$ref": "perceive.raised_out_m"
+    }
+   }
+  },
+  "done": {
+   "type": "end",
+   "status": "success"
+  },
+  "fail": {
+   "type": "end",
+   "status": "failure"
+  }
+ },
+ "edges": [
+  [
+   "START",
+   "perceive"
+  ]
+ ],
+ "conditional_edges": {
+  "perceive": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "press",
+    "not_found": "fail",
+    "failed": "fail"
+   }
+  },
+  "press": {
+   "router_field": "exit",
+   "mapping": {
+    "pressed": "verify",
+    "failed": "fail"
+   }
+  },
+  "verify": {
+   "router_field": "exit",
+   "mapping": {
+    "flipped": "done",
+    "not_flipped": "press_again",
+    "found": "press_again",
+    "not_found": "press_again",
+    "failed": "fail"
+   }
+  },
+  "press_again": {
+   "router_field": "exit",
+   "mapping": {
+    "pressed": "verify_again",
+    "failed": "fail"
+   }
+  },
+  "verify_again": {
+   "router_field": "exit",
+   "mapping": {
+    "flipped": "done",
+    "not_flipped": "fail",
+    "found": "fail",
+    "not_found": "fail",
+    "failed": "fail"
+   }
+  }
+ }
+}

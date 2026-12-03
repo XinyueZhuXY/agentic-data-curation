@@ -1,0 +1,70 @@
+{
+  "environment": {
+    "adapter": "sim_adapters.backends.yamlab.backend:YamlabBackend",
+    "benchmark": "SimScale",
+    "camera_height": 240,
+    "camera_width": 320,
+    "cameras": [
+      "top",
+      "left_wrist",
+      "right_wrist"
+    ],
+    "control_freq": 30,
+    "env_name": "PutPotOnCooktop-v0",
+    "note": "SimScale ec0455d (Isaac Sim 5.1, Isaac Lab f4aa17f8); env = benchmarks/yamlab/yam_env.make_env (evaluation mode, num_envs 1, asset pot_033 + cooktop_033, no DR, grasp clamp on); scene = yam_env.scene_draws(seed); cameras = the policy's three 320x240 views, with depth for the graph; actions = the policy's 14-D absolute joint targets at 30 Hz",
+    "objects": [
+      "pot",
+      "cooktop"
+    ],
+    "randomized": [
+      "pot position and yaw on the left half of the table",
+      "cooktop position and yaw on the right half of the table"
+    ],
+    "reset_text": "One fixed pot (two handles, about 0.36 x 0.26 x 0.20 m, 1.3 kg) and one fixed induction cooktop (about 0.28 x 0.32 x 0.06 m) stand on the table. Each reset draws the pot centre uniformly in a +-0.061 m (x) by +-0.068 m (y) box around (0.711, 0.150) with yaw +-37.5 deg about its default, and the cooktop centre in +-0.038 m (x) by +-0.009 m (y) around (0.706, -0.300) with yaw +-5 deg. Both arms start at all-zero joints with open grippers. Room, table, light and cameras are fixed.",
+    "robot": "bimanual I2RT YAM (two 6-DoF arms + parallel grippers)",
+    "success_text": "pot lifted > 5 cm with both grippers for 8 frames, then resting on the cooktop, upright, both grippers released, for 30 frames",
+    "task_name": "PutPotOnCooktop-v0",
+    "vision_sim_tools": []
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.98,
+    "comparator": ">=",
+    "development_episode_budget": 3000,
+    "native_success_only": true,
+    "optimization_target": 1.0,
+    "splits": {
+      "development": {
+        "horizon": 5400,
+        "num_trials": 200,
+        "seed_start": 160000000
+      },
+      "final": {
+        "horizon": 5400,
+        "num_trials": 500,
+        "seed_start": 160100000
+      }
+    }
+  },
+  "goal": "SimScale's PutPotOnCooktop success check in evaluation mode holds before the episode ends: stage 1 (pick) -- the pot lifted more than 5 cm above its resting height while BOTH grippers grasp it, for 8 consecutive frames; then stage 2 (place) -- the pot resting on the cooktop (pot centre within the xy tolerance of the cooktop centre, at the expected stacked height +-2 cm, upright within 0.2 rad) with BOTH grippers released, for 30 consecutive frames. The episode ends with success once both stages have latched; 5400 frames (180 s) at most; the pot or cooktop falling below the table top ends it as a failure.",
+  "graph_profile": {
+    "camera_height": 240,
+    "camera_width": 320,
+    "cameras": [
+      "top",
+      "left_wrist",
+      "right_wrist"
+    ],
+    "debug_privileged": true,
+    "name": "vision",
+    "perception": "vision",
+    "runtime_privileged": false,
+    "skill_registries": []
+  },
+  "id": "yamlab_put_pot_on_cooktop",
+  "language_description": "Put the pot on the cooktop.",
+  "privileged_state": {
+    "read_only": true,
+    "scope": "pot and cooktop poses, stage flags and hold counters, per-arm grasp detection"
+  },
+  "schema_version": "agent2policy-task/2"
+}

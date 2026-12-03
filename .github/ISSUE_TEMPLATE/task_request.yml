@@ -1,0 +1,28 @@
+name: Task request
+description: Suggest a benchmark or task to cover next.
+title: "[Task request] "
+body:
+  - type: input
+    id: benchmark
+    attributes:
+      label: Benchmark
+      placeholder: e.g. RoboCasa, MimicGen, LIBERO
+    validations:
+      required: true
+  - type: input
+    id: task
+    attributes:
+      label: Task
+      placeholder: e.g. Stack Three
+    validations:
+      required: true
+  - type: input
+    id: policy
+    attributes:
+      label: Policy
+      placeholder: e.g. Diffusion Policy, ACT, π0.5
+  - type: textarea
+    id: why
+    attributes:
+      label: Notes
+      description: Links to the benchmark, the published data or recipe, and anything else useful.

@@ -1,0 +1,56 @@
+{
+  "schema_version": "agent2policy-task/2",
+  "id": "robotwin_turn_switch",
+  "language_description": "Two aloha-agilex arms in RoboTwin 2.0's turn_switch task: flip the switch.",
+  "goal": "Flip the switch to its other end, so that the task's native success check holds when the graph finishes, within 400 recorded frames.",
+  "environment": {
+    "benchmark": "RoboTwin 2.0",
+    "env_name": "turn_switch",
+    "task_config": "demo_clean",
+    "adapter": "sim_adapters.backends.robotwin.backend:RoboTwinBackend",
+    "cameras": [
+      "head_camera",
+      "front_camera",
+      "left_camera",
+      "right_camera"
+    ],
+    "camera_width": 320,
+    "camera_height": 240,
+    "objects": [
+      "switch (056_switch articulated model, one of 8, base fixed, one rocker joint)"
+    ],
+    "success_text": "The switch's joint position must be within 0.05 rad of its upper limit (the rocker pushed fully to the other side). Grippers are not checked.",
+    "reset_text": "The switch base is fixed at x in [-0.25, 0.25], y in [0.0, 0.1], height z in [0.81, 0.84] m (on a stand above the table), rotated up to pi/4 about the vertical; one of 8 switch models. Table, lighting, robot start pose and cameras are fixed (demo_clean).",
+    "scene_seeds": {
+      "development": "{bench_root}/splits/turn_switch_gapdev.json",
+      "final": "{bench_root}/splits/turn_switch_gapfinal.json"
+    },
+    "note": "The environment is this repository's RoboTwin benchmark (benchmarks/robotwin: RoboTwin stable_2.0 @13c3c47). Scene i of a split is the i-th seed from the split's base that RoboTwin's official privileged code solves, the filter RoboTwin's eval and the benchmark's held-out split apply.",
+    "randomized": [
+      "switch model, position, height and rotation about the vertical"
+    ]
+  },
+  "privileged_state": {
+    "read_only": true,
+    "scope": "task Actor poses (switch) and both gripper-centre poses"
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.98,
+    "comparator": ">=",
+    "optimization_target": 1.0,
+    "native_success_only": true,
+    "development_episode_budget": 3000,
+    "splits": {
+      "development": {
+        "seed_start": 8500000,
+        "num_trials": 200,
+        "horizon": 400
+      },
+      "final": {
+        "seed_start": 8600000,
+        "num_trials": 500,
+        "horizon": 400
+      }
+    }
+  }
+}

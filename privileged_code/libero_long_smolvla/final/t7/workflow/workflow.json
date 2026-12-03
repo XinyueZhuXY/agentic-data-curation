@@ -1,0 +1,1037 @@
+{
+ "version": 3,
+ "meta": {
+  "name": "libero10_t7_vision",
+  "description": "Put both the alphabet soup and the cream cheese box in the basket (vision only)."
+ },
+ "nodes": {
+  "perceive_scene": {
+   "type": "subgraph",
+   "ref": "perceive_scene"
+  },
+  "done": {
+   "type": "end",
+   "status": "success"
+  },
+  "abort": {
+   "type": "end",
+   "status": "failure"
+  },
+  "grasp_cheese": {
+   "type": "subgraph",
+   "inputs": {
+    "target_obb": {
+     "$ref": "perceive_scene.cheese_obb"
+    },
+    "obstacles": {
+     "$ref": "perceive_scene.obstacles"
+    },
+    "surface_z": {
+     "$ref": "perceive_scene.surface_z"
+    }
+   },
+   "ref": "grasp_cheese"
+  },
+  "verify_cheese": {
+   "type": "subgraph",
+   "inputs": {
+    "target_obb": {
+     "$ref": "perceive_scene.cheese_obb"
+    }
+   },
+   "ref": "verify_cheese"
+  },
+  "place_cheese": {
+   "type": "subgraph",
+   "inputs": {
+    "container_obb": {
+     "$ref": "perceive_scene.basket_obb"
+    },
+    "ee_pose_at_grasp": {
+     "$ref": "grasp_cheese.ee_pose_at_grasp"
+    },
+    "surface_z": {
+     "$ref": "perceive_scene.surface_z"
+    }
+   },
+   "ref": "place_cheese"
+  },
+  "grasp_cheese_retry": {
+   "type": "subgraph",
+   "inputs": {
+    "target_obb": {
+     "$ref": "reperceive_cheese.cheese_obb"
+    },
+    "obstacles": {
+     "$ref": "perceive_scene.obstacles"
+    },
+    "surface_z": {
+     "$ref": "perceive_scene.surface_z"
+    }
+   },
+   "ref": "grasp_cheese"
+  },
+  "verify_cheese_retry": {
+   "type": "subgraph",
+   "inputs": {
+    "target_obb": {
+     "$ref": "reperceive_cheese.cheese_obb"
+    }
+   },
+   "ref": "verify_cheese"
+  },
+  "place_cheese_retry": {
+   "type": "subgraph",
+   "inputs": {
+    "container_obb": {
+     "$ref": "perceive_scene.basket_obb"
+    },
+    "ee_pose_at_grasp": {
+     "$ref": "grasp_cheese_retry.ee_pose_at_grasp"
+    },
+    "surface_z": {
+     "$ref": "perceive_scene.surface_z"
+    }
+   },
+   "ref": "place_cheese"
+  },
+  "reperceive_cheese": {
+   "type": "subgraph",
+   "ref": "reperceive_cheese"
+  },
+  "grasp_soup": {
+   "type": "subgraph",
+   "inputs": {
+    "target_obb": {
+     "$ref": "perceive_scene.soup_obb"
+    },
+    "obstacles": {
+     "$ref": "perceive_scene.obstacles"
+    },
+    "surface_z": {
+     "$ref": "perceive_scene.surface_z"
+    }
+   },
+   "ref": "grasp_soup"
+  },
+  "verify_soup": {
+   "type": "subgraph",
+   "inputs": {
+    "target_obb": {
+     "$ref": "perceive_scene.soup_obb"
+    }
+   },
+   "ref": "verify_soup"
+  },
+  "place_soup": {
+   "type": "subgraph",
+   "inputs": {
+    "container_obb": {
+     "$ref": "perceive_scene.basket_obb"
+    },
+    "ee_pose_at_grasp": {
+     "$ref": "grasp_soup.ee_pose_at_grasp"
+    },
+    "surface_z": {
+     "$ref": "perceive_scene.surface_z"
+    }
+   },
+   "ref": "place_soup"
+  },
+  "grasp_soup_retry": {
+   "type": "subgraph",
+   "inputs": {
+    "target_obb": {
+     "$ref": "reperceive_soup.soup_obb"
+    },
+    "obstacles": {
+     "$ref": "perceive_scene.obstacles"
+    },
+    "surface_z": {
+     "$ref": "perceive_scene.surface_z"
+    }
+   },
+   "ref": "grasp_soup"
+  },
+  "verify_soup_retry": {
+   "type": "subgraph",
+   "inputs": {
+    "target_obb": {
+     "$ref": "reperceive_soup.soup_obb"
+    }
+   },
+   "ref": "verify_soup"
+  },
+  "place_soup_retry": {
+   "type": "subgraph",
+   "inputs": {
+    "container_obb": {
+     "$ref": "perceive_scene.basket_obb"
+    },
+    "ee_pose_at_grasp": {
+     "$ref": "grasp_soup_retry.ee_pose_at_grasp"
+    },
+    "surface_z": {
+     "$ref": "perceive_scene.surface_z"
+    }
+   },
+   "ref": "place_soup"
+  },
+  "reperceive_soup": {
+   "type": "subgraph",
+   "ref": "reperceive_soup"
+  }
+ },
+ "edges": [
+  [
+   "START",
+   "perceive_scene"
+  ]
+ ],
+ "conditional_edges": {
+  "perceive_scene": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "grasp_cheese",
+    "not_found": "abort"
+   }
+  },
+  "grasp_cheese": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "verify_cheese",
+    "failed": "reperceive_cheese"
+   }
+  },
+  "verify_cheese": {
+   "router_field": "exit",
+   "mapping": {
+    "held": "place_cheese",
+    "unknown": "place_cheese",
+    "empty": "reperceive_cheese"
+   }
+  },
+  "place_cheese": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "grasp_soup",
+    "blocked": "abort"
+   }
+  },
+  "grasp_cheese_retry": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "verify_cheese_retry",
+    "failed": "abort"
+   }
+  },
+  "verify_cheese_retry": {
+   "router_field": "exit",
+   "mapping": {
+    "held": "place_cheese_retry",
+    "unknown": "place_cheese_retry",
+    "empty": "abort"
+   }
+  },
+  "place_cheese_retry": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "grasp_soup",
+    "blocked": "abort"
+   }
+  },
+  "reperceive_cheese": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "grasp_cheese_retry",
+    "not_found": "abort"
+   }
+  },
+  "grasp_soup": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "verify_soup",
+    "failed": "reperceive_soup"
+   }
+  },
+  "verify_soup": {
+   "router_field": "exit",
+   "mapping": {
+    "held": "place_soup",
+    "unknown": "place_soup",
+    "empty": "reperceive_soup"
+   }
+  },
+  "place_soup": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "done",
+    "blocked": "abort"
+   }
+  },
+  "grasp_soup_retry": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "verify_soup_retry",
+    "failed": "abort"
+   }
+  },
+  "verify_soup_retry": {
+   "router_field": "exit",
+   "mapping": {
+    "held": "place_soup_retry",
+    "unknown": "place_soup_retry",
+    "empty": "abort"
+   }
+  },
+  "place_soup_retry": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "done",
+    "blocked": "abort"
+   }
+  },
+  "reperceive_soup": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "grasp_soup_retry",
+    "not_found": "abort"
+   }
+  }
+ },
+ "subgraphs": {
+  "perceive_scene": {
+   "skill": "perceiving-objects-by-height",
+   "inputs": {},
+   "outputs": {
+    "cheese_obb": {
+     "$ref": "perceive_by_height.cheese_obb"
+    },
+    "soup_obb": {
+     "$ref": "perceive_by_height.soup_obb"
+    },
+    "basket_obb": {
+     "$ref": "perceive_by_height.basket_obb"
+    },
+    "obstacles": {
+     "$ref": "perceive_by_height.obstacles_json"
+    },
+    "surface_z": {
+     "$ref": "perceive_by_height.surface_z"
+    }
+   },
+   "nodes": {
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "perceive_by_height": {
+     "type": "script",
+     "inputs": {
+      "cameras": {
+       "$ref": "observe.cameras"
+      },
+      "camera_name": "agentview",
+      "require": [
+       "cheese",
+       "soup",
+       "basket"
+      ]
+     },
+     "script": "scripts/perceive_scene/perceive_by_height.py"
+    },
+    "found": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "observe"
+    ],
+    [
+     "observe",
+     "perceive_by_height"
+    ],
+    [
+     "perceive_by_height",
+     "found"
+    ],
+    [
+     "found",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "found"
+    ]
+   },
+   "on_error": "not_found"
+  },
+  "grasp_cheese": {
+   "skill": "grasping-direct-ik",
+   "inputs": {
+    "target_obb": "OrientedBoundingBox",
+    "obstacles": "str",
+    "surface_z": "float"
+   },
+   "outputs": {
+    "ee_pose_at_grasp": {
+     "$ref": "observe.arms.0.ee_pose"
+    },
+    "grasp_pose": {
+     "$ref": "refine_grasp.grasp_pose"
+    }
+   },
+   "nodes": {
+    "open": {
+     "type": "tool",
+     "inputs": {
+      "settle_steps": 2
+     },
+     "tool": "robot.open_gripper"
+    },
+    "refine_grasp": {
+     "type": "script",
+     "inputs": {
+      "target_obb": {
+       "$ref": "in.target_obb"
+      },
+      "obstacles": {
+       "$ref": "in.obstacles"
+      },
+      "surface_z": {
+       "$ref": "in.surface_z"
+      },
+      "short_axis": true,
+      "grasp_depth_m": 0.012,
+      "heading_window_deg": 90.0
+     },
+     "script": "scripts/grasp_cheese/refine_top_down_grasp.py"
+    },
+    "compute_align": {
+     "type": "script",
+     "inputs": {
+      "grasp_pose": {
+       "$ref": "refine_grasp.grasp_pose"
+      },
+      "target_obb": {
+       "$ref": "in.target_obb"
+      },
+      "clearance": 0.08
+     },
+     "script": "scripts/grasp_cheese/compute_align_pose.py"
+    },
+    "rotate_align": {
+     "type": "script",
+     "inputs": {
+      "align_pose": {
+       "$ref": "compute_align.align_pose"
+      },
+      "safe_z": 0.3
+     },
+     "script": "scripts/grasp_cheese/approach_above.py"
+    },
+    "descend": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "refine_grasp.grasp_pose"
+      }
+     },
+     "script": "scripts/grasp_cheese/execute_grasp_align.py"
+    },
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "close": {
+     "type": "script",
+     "inputs": {
+      "close": true,
+      "max_steps": 20
+     },
+     "script": "scripts/common/grip_until_still.py"
+    },
+    "grasped": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "open"
+    ],
+    [
+     "open",
+     "refine_grasp"
+    ],
+    [
+     "refine_grasp",
+     "compute_align"
+    ],
+    [
+     "compute_align",
+     "rotate_align"
+    ],
+    [
+     "rotate_align",
+     "descend"
+    ],
+    [
+     "descend",
+     "observe"
+    ],
+    [
+     "observe",
+     "close"
+    ],
+    [
+     "close",
+     "grasped"
+    ],
+    [
+     "grasped",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "grasped"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "verify_cheese": {
+   "skill": "verifying-grasps",
+   "inputs": {
+    "target_obb": "OrientedBoundingBox"
+   },
+   "outputs": {
+    "grip_width_m": {
+     "$ref": "verify_grip.grip_width_m"
+    }
+   },
+   "nodes": {
+    "verify_grip": {
+     "type": "script",
+     "inputs": {
+      "target_obb": {
+       "$ref": "in.target_obb"
+      },
+      "object_name": "cream cheese box",
+      "empty_margin_m": 0.004
+     },
+     "script": "scripts/verify_cheese/verify_grip.py"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "verify_grip"
+    ],
+    [
+     "verify_grip",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": "route",
+    "success_values": [
+     "held",
+     "empty",
+     "unknown"
+    ]
+   },
+   "on_error": "unknown"
+  },
+  "place_cheese": {
+   "skill": "transporting-objects",
+   "inputs": {
+    "container_obb": "OrientedBoundingBox",
+    "ee_pose_at_grasp": "Se3Pose",
+    "surface_z": "float"
+   },
+   "outputs": {
+    "place_position": {
+     "$ref": "transport_move.place_position"
+    }
+   },
+   "nodes": {
+    "transport_move": {
+     "type": "script",
+     "inputs": {
+      "container_obb": {
+       "$ref": "in.container_obb"
+      },
+      "ee_pose_at_grasp": {
+       "$ref": "in.ee_pose_at_grasp"
+      },
+      "surface_z": {
+       "$ref": "in.surface_z"
+      },
+      "offset_xy": [
+       0.0,
+       0.0
+      ],
+      "rim_clearance_m": -0.05
+     },
+     "script": "scripts/place_cheese/transport_descend_linear.py"
+    },
+    "release": {
+     "type": "script",
+     "inputs": {
+      "settle_steps": 12
+     },
+     "script": "scripts/place_cheese/place_release.py"
+    },
+    "placed": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "transport_move"
+    ],
+    [
+     "transport_move",
+     "release"
+    ],
+    [
+     "release",
+     "placed"
+    ],
+    [
+     "placed",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "placed"
+    ]
+   },
+   "on_error": "blocked"
+  },
+  "reperceive_cheese": {
+   "skill": "perceiving-objects-by-height",
+   "inputs": {},
+   "outputs": {
+    "cheese_obb": {
+     "$ref": "perceive_by_height.cheese_obb"
+    },
+    "soup_obb": {
+     "$ref": "perceive_by_height.soup_obb"
+    },
+    "basket_obb": {
+     "$ref": "perceive_by_height.basket_obb"
+    },
+    "obstacles": {
+     "$ref": "perceive_by_height.obstacles_json"
+    },
+    "surface_z": {
+     "$ref": "perceive_by_height.surface_z"
+    }
+   },
+   "nodes": {
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "perceive_by_height": {
+     "type": "script",
+     "inputs": {
+      "cameras": {
+       "$ref": "observe.cameras"
+      },
+      "camera_name": "agentview",
+      "require": [
+       "cheese"
+      ]
+     },
+     "script": "scripts/reperceive_cheese/perceive_by_height.py"
+    },
+    "found": {
+     "type": "noop"
+    },
+    "clear_view": {
+     "type": "script",
+     "inputs": {
+      "lift_m": 0.12
+     },
+     "script": "scripts/reperceive_cheese/clear_view.py"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "clear_view"
+    ],
+    [
+     "clear_view",
+     "observe"
+    ],
+    [
+     "observe",
+     "perceive_by_height"
+    ],
+    [
+     "perceive_by_height",
+     "found"
+    ],
+    [
+     "found",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "found"
+    ]
+   },
+   "on_error": "not_found"
+  },
+  "grasp_soup": {
+   "skill": "grasping-direct-ik",
+   "inputs": {
+    "target_obb": "OrientedBoundingBox",
+    "obstacles": "str",
+    "surface_z": "float"
+   },
+   "outputs": {
+    "ee_pose_at_grasp": {
+     "$ref": "observe.arms.0.ee_pose"
+    },
+    "grasp_pose": {
+     "$ref": "refine_grasp.grasp_pose"
+    }
+   },
+   "nodes": {
+    "open": {
+     "type": "tool",
+     "inputs": {
+      "settle_steps": 2
+     },
+     "tool": "robot.open_gripper"
+    },
+    "refine_grasp": {
+     "type": "script",
+     "inputs": {
+      "target_obb": {
+       "$ref": "in.target_obb"
+      },
+      "obstacles": {
+       "$ref": "in.obstacles"
+      },
+      "surface_z": {
+       "$ref": "in.surface_z"
+      },
+      "short_axis": false,
+      "grasp_depth_m": 0.03,
+      "heading_window_deg": 30.0
+     },
+     "script": "scripts/grasp_soup/refine_top_down_grasp.py"
+    },
+    "compute_align": {
+     "type": "script",
+     "inputs": {
+      "grasp_pose": {
+       "$ref": "refine_grasp.grasp_pose"
+      },
+      "target_obb": {
+       "$ref": "in.target_obb"
+      },
+      "clearance": 0.08
+     },
+     "script": "scripts/grasp_soup/compute_align_pose.py"
+    },
+    "rotate_align": {
+     "type": "script",
+     "inputs": {
+      "align_pose": {
+       "$ref": "compute_align.align_pose"
+      },
+      "safe_z": 0.3
+     },
+     "script": "scripts/grasp_soup/approach_above.py"
+    },
+    "descend": {
+     "type": "script",
+     "inputs": {
+      "pose": {
+       "$ref": "refine_grasp.grasp_pose"
+      }
+     },
+     "script": "scripts/grasp_soup/execute_grasp_align.py"
+    },
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "close": {
+     "type": "script",
+     "inputs": {
+      "close": true,
+      "max_steps": 20
+     },
+     "script": "scripts/common/grip_until_still.py"
+    },
+    "grasped": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "open"
+    ],
+    [
+     "open",
+     "refine_grasp"
+    ],
+    [
+     "refine_grasp",
+     "compute_align"
+    ],
+    [
+     "compute_align",
+     "rotate_align"
+    ],
+    [
+     "rotate_align",
+     "descend"
+    ],
+    [
+     "descend",
+     "observe"
+    ],
+    [
+     "observe",
+     "close"
+    ],
+    [
+     "close",
+     "grasped"
+    ],
+    [
+     "grasped",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "grasped"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "verify_soup": {
+   "skill": "verifying-grasps",
+   "inputs": {
+    "target_obb": "OrientedBoundingBox"
+   },
+   "outputs": {
+    "grip_width_m": {
+     "$ref": "verify_grip.grip_width_m"
+    }
+   },
+   "nodes": {
+    "verify_grip": {
+     "type": "script",
+     "inputs": {
+      "target_obb": {
+       "$ref": "in.target_obb"
+      },
+      "object_name": "alphabet soup can",
+      "empty_margin_m": 0.004
+     },
+     "script": "scripts/verify_soup/verify_grip.py"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "verify_grip"
+    ],
+    [
+     "verify_grip",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": "route",
+    "success_values": [
+     "held",
+     "empty",
+     "unknown"
+    ]
+   },
+   "on_error": "unknown"
+  },
+  "place_soup": {
+   "skill": "transporting-objects",
+   "inputs": {
+    "container_obb": "OrientedBoundingBox",
+    "ee_pose_at_grasp": "Se3Pose",
+    "surface_z": "float"
+   },
+   "outputs": {
+    "place_position": {
+     "$ref": "transport_move.place_position"
+    }
+   },
+   "nodes": {
+    "transport_move": {
+     "type": "script",
+     "inputs": {
+      "container_obb": {
+       "$ref": "in.container_obb"
+      },
+      "ee_pose_at_grasp": {
+       "$ref": "in.ee_pose_at_grasp"
+      },
+      "surface_z": {
+       "$ref": "in.surface_z"
+      },
+      "offset_xy": [
+       0.0,
+       0.0
+      ],
+      "rim_clearance_m": -0.09
+     },
+     "script": "scripts/place_soup/transport_descend_linear.py"
+    },
+    "release": {
+     "type": "script",
+     "inputs": {
+      "settle_steps": 12
+     },
+     "script": "scripts/place_soup/place_release.py"
+    },
+    "placed": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "transport_move"
+    ],
+    [
+     "transport_move",
+     "release"
+    ],
+    [
+     "release",
+     "placed"
+    ],
+    [
+     "placed",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "placed"
+    ]
+   },
+   "on_error": "blocked"
+  },
+  "reperceive_soup": {
+   "skill": "perceiving-objects-by-height",
+   "inputs": {},
+   "outputs": {
+    "cheese_obb": {
+     "$ref": "perceive_by_height.cheese_obb"
+    },
+    "soup_obb": {
+     "$ref": "perceive_by_height.soup_obb"
+    },
+    "basket_obb": {
+     "$ref": "perceive_by_height.basket_obb"
+    },
+    "obstacles": {
+     "$ref": "perceive_by_height.obstacles_json"
+    },
+    "surface_z": {
+     "$ref": "perceive_by_height.surface_z"
+    }
+   },
+   "nodes": {
+    "observe": {
+     "type": "tool",
+     "tool": "robot.get_observation"
+    },
+    "perceive_by_height": {
+     "type": "script",
+     "inputs": {
+      "cameras": {
+       "$ref": "observe.cameras"
+      },
+      "camera_name": "agentview",
+      "require": [
+       "soup"
+      ]
+     },
+     "script": "scripts/reperceive_soup/perceive_by_height.py"
+    },
+    "found": {
+     "type": "noop"
+    },
+    "clear_view": {
+     "type": "script",
+     "inputs": {
+      "lift_m": 0.12
+     },
+     "script": "scripts/reperceive_soup/clear_view.py"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "clear_view"
+    ],
+    [
+     "clear_view",
+     "observe"
+    ],
+    [
+     "observe",
+     "perceive_by_height"
+    ],
+    [
+     "perceive_by_height",
+     "found"
+    ],
+    [
+     "found",
+     "END"
+    ]
+   ],
+   "conditional_edges": {},
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "found"
+    ]
+   },
+   "on_error": "not_found"
+  }
+ }
+}

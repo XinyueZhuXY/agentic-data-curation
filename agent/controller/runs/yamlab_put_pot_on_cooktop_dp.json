@@ -1,0 +1,83 @@
+{
+ "run_id": "RUN_ID",
+ "bench": "yamlab",
+ "task": "put_pot_on_cooktop",
+ "arch": "dp",
+ "python": "$SIM_PYTHON",
+ "policy_python": "$POLICY_PYTHON",
+ "code": "$RUN_ROOT/code",
+ "task_meta": {
+  "train_file": "lerobot",
+  "train_episodes": 100,
+  "stock_steps": 100000,
+  "recipe": {
+   "recipe": "dp_b64"
+  },
+  "steps_per_epoch": 1,
+  "policy_fragment": "dp_b64",
+  "collect_workers": 4,
+  "check_workers": 4,
+  "eval_workers": 2,
+  "submit_workers": 2,
+  "auto_eval_workers": 1,
+  "train_cpus": 12,
+  "train_slots": "whole",
+  "policy_eval_gpu": "whole",
+  "code_gpu": "whole",
+  "prepare_workers": 4,
+  "failure_analysis_workers": 4,
+  "prepare": [],
+  "demo_videos": false,
+  "stills": {
+   "eval": "images:top,left,right"
+  },
+  "probe_frac": 0.25,
+  "visibility": {
+   "setting": "yamlab_put_pot_on_cooktop_dp",
+   "backend": "yamlab",
+   "cameras": "top:320x240,left:320x240,right:320x240",
+   "python": "$SIM_PYTHON",
+   "gpu": "one",
+   "workers": 1
+  }
+ },
+ "caps": {
+  "collect_flags": [
+   "check",
+   "perturb"
+  ],
+  "eval_flags": [
+   "n-action-steps"
+  ],
+  "eval_records": "rollouts"
+ },
+ "gpus": [],
+ "heldout_n": 200,
+ "success_field": null,
+ "eval_python": "",
+ "renderer_jobs": false,
+ "env_source": "",
+ "check_script": "",
+ "failure_analysis_python": "$ANALYSIS_PYTHON",
+ "action_noise": true,
+ "disabled": [],
+ "seeds": {
+  "heldout": 2000000,
+  "dev": 1000000,
+  "check": 4000000,
+  "precheck": 4500000,
+  "demo_block": 50000,
+  "demo_span": 1000000,
+  "demo0": 58000000
+ },
+ "recipe_locked": true,
+ "fixed_data": null,
+ "env_extra": "",
+ "max_train_demos": 1000,
+ "budget": {
+  "demos_total": 10000,
+  "steps_total": 4000000,
+  "submissions_total": 3,
+  "steps_per_training": 100000
+ }
+}

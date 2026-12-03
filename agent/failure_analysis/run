@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""failure analysis -- measured facts about where the policy departs from the privileged code's demos, written to
+FAILURE_ANALYSIS.md. The agent starts it with `tools/fx failure-analysis`.
+
+  tools/failure_analysis/run NAME --data D --eval E1 [--eval E2 ...] [--demos 330] [--workers 32]
+
+Inputs (bring them here first; this runs on this machine's CPUs, no GPU, no budget):
+  results/data/D/demo.hdf5            the privileged-code demos the policies trained on   (tools/fx fetch data D)
+  results/evals/E/rollouts/*.hdf5     the policy runs of any evaluation (every eval keeps their low-dim record)
+Output: results/failure_analysis/NAME/FAILURE_ANALYSIS.md, with everything behind it in results/failure_analysis/NAME/ (see README.md).
+Each --eval is one run group (e.g. one checkpoint); a group needs failed AND successful recorded runs.
+Run from the workspace root.
+
+Steps (each a module of this package, each with its own log in the run directory):
+  tracks      replay every recorded state in the task's scene (scene.py) and record per-step tracks
+  node_view   split the demos and the policy runs into the privileged code's nodes
+  attribute   where each failed run first departs from the demos (and robot contacts)
+  steps       the privileged code's own steps per node, and which one each failure matches
+  risks       learnability risks: hesitations, robot contacts and large wrist turns, with failure rates
+  facts       precise moments (grasp, release, first touch), modes (the fourth learnability risk), runs.csv
+  write       FAILURE_ANALYSIS.md
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures as cf
+import glob
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+PKG = Path(__file__).resolve().parent
+
+
+def log(msg: str) -> None:
+    print(f"{time.strftime('%H:%M:%S')} {msg}", flush=True)
+
+
+def module(name: str, args: list[str], logfile: Path) -> None:
+    env = dict(os.environ, PYTHONPATH=str(PKG.parent), CUDA_VISIBLE_DEVICES=os.environ.get("FAILURE_ANALYSIS_CUDA", ""), HDF5_USE_FILE_LOCKING="FALSE",
+               OMP_NUM_THREADS="1")
+    with open(logfile, "w") as out:
+        p = subprocess.run([sys.executable, "-m", f"{PKG.name}.{name}", *args], stdout=out, stderr=subprocess.STDOUT, env=env)
+    if p.returncode != 0:
+        tail = "".join(open(logfile).readlines()[-25:])
+        sys.exit(f"{name} failed (see {logfile}):\n{tail}")
+
+
+def gripper_phases(actions):
+    sys.path.insert(0, str(PKG.parent))
+    from importlib import import_module
+    return import_module(f"{PKG.name}.gripper_phases").phases(actions)
+
+
+def prepare_demos(src: Path, dst: Path) -> bool:
+    """Demos without per-demo `seed` or demonstrator steps (e.g. official human demos): write DST as a view of SRC
+    (external links) adding seed = the demo's index and steps from gripper close/open events (gripper_phases.py).
+    False = SRC is fine."""
+    import h5py
+    import numpy as np
+    with h5py.File(src, "r") as f:
+        keys = sorted(f["data"], key=lambda k: int(k.rsplit("_", 1)[1]))
+        g0 = f["data"][keys[0]]
+        if "seed" in g0.attrs and ("node_index" in g0 or "step_index" in g0):
+            return False
+        with h5py.File(dst, "w") as o:
+            d = o.create_group("data")
+            for a_, v in f["data"].attrs.items():
+                d.attrs[a_] = v
+            for i, k in enumerate(keys):
+                g, n = f["data"][k], d.create_group(k)
+                for a_, v in g.attrs.items():
+                    n.attrs[a_] = v
+                if "seed" not in n.attrs:
+                    n.attrs["seed"] = i
+                for name in g:
+                    n[name] = h5py.ExternalLink(str(Path(src).resolve()), f"data/{k}/{name}")
+                if "node_index" not in g and "step_index" not in g:   # steps from the gripper's close/open events
+                    idx, names = gripper_phases(g["actions"][()])
+                    n.create_dataset("step_index", data=idx)
+                    n.attrs["step_names"] = json.dumps(names)
+    log("demos without privileged-code steps: split into phases at gripper close/open events (approach, hold, retreat)")
+    return True
+
+
+def compose_states(src: Path, dst: Path, parts: list[str]) -> None:
+    """Episodes whose simulator state is recorded in several datasets (task.json "states_from"; RSS twins: the robot in
+    obs/state, the objects' poses in states): write DST as a view of SRC (external links) whose `states` are those
+    datasets side by side, per frame; the task's scene.py reads that layout."""
+    import h5py
+    import numpy as np
+    with h5py.File(src, "r") as f, h5py.File(dst, "w") as o:
+        grp, out = (f["data"], o.create_group("data")) if "data" in f else (f, o)
+        for a_, v in grp.attrs.items():
+            out.attrs[a_] = v
+        for k in grp:
+            g, n = grp[k], out.create_group(k)
+            for a_, v in g.attrs.items():
+                n.attrs[a_] = v
+            for name in g:
+                if name != "states":
+                    n[name] = h5py.ExternalLink(str(Path(src).resolve()), f"{g.name}/{name}")
+            cols = [np.asarray(g[p_][()], dtype=np.float64) for p_ in parts]
+            n.create_dataset("states", data=np.concatenate([c.reshape(len(c), -1) for c in cols], axis=1))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("name")
+    ap.add_argument("--data", required=True, help="privileged-code demo set (results/data/D/demo.hdf5)")
+    ap.add_argument("--eval", action="append", required=True, help="recorded evaluation (results/evals/E/rollouts/)")
+    ap.add_argument("--demos", type=int, default=330, help="privileged-code demos analysed (the attribution uses up to 300)")
+    ap.add_argument("--workers", type=int, default=32, help="processes for the track replay")
+    a = ap.parse_args()
+
+    ws = Path.cwd()
+    task = PKG / "task.json"
+    demos = ws / "results" / "data" / a.data / "demo.hdf5"
+    run = ws / "results" / "failure_analysis" / a.name
+    if not demos.exists() and demos.with_name("demo_lowdim.hdf5").exists():   # the same demos without camera images
+        demos = demos.with_name("demo_lowdim.hdf5")
+    if not demos.exists():
+        sys.exit(f"{demos.relative_to(ws)} not found: run tools/fx fetch data {a.data}")
+    groups = {}
+    for e in a.eval:
+        shards = sorted(glob.glob(str(ws / "results" / "evals" / e / "rollouts" / "shard*.hdf5")))
+        if not shards:
+            sys.exit(f"results/evals/{e}/rollouts/ has no recorded runs (yet: an eval's record appears when it has finished)")
+        groups[e] = shards
+    if run.exists():
+        sys.exit(f"results/failure_analysis/{a.name} exists: choose a new name")
+    run.mkdir(parents=True)
+    (run / "demos").mkdir()
+    parts = json.loads(task.read_text()).get("states_from")
+    if parts:                                   # simulator states composed from several recorded datasets
+        (run / "inputs").mkdir()
+        compose_states(demos, run / "inputs" / "demo.hdf5", parts)
+        demos = run / "inputs" / "demo.hdf5"
+        for e, shards in groups.items():
+            (run / "inputs" / e).mkdir()
+            groups[e] = []
+            for i, s in enumerate(shards):
+                compose_states(Path(s), run / "inputs" / e / f"shard_{i:02d}.hdf5", parts)
+                groups[e].append(str(run / "inputs" / e / f"shard_{i:02d}.hdf5"))
+        log(f"states = {' + '.join(parts)} per frame (task.json states_from)")
+    if prepare_demos(demos, run / "demos" / "demo.hdf5"):
+        demos = run / "demos" / "demo.hdf5"
+    else:
+        os.symlink(demos, run / "demos" / "demo.hdf5")
+    (run / "sources.json").write_text(json.dumps({"workspace": str(ws), "demos": str(demos), "runs": groups}, indent=1))
+
+    # 1. tracks (parallel: demos in shards, one job per recorded-runs shard)
+    log(f"tracks: {a.demos} privileged-code demos, {sum(len(s) for s in groups.values())} recorded-run shards")
+    jobs = []
+    tshards = max(1, min(a.workers // 2, a.demos // 20))
+    for i in range(tshards):
+        jobs.append(("demo", demos, run / "demo_tracks" / f"shard_{i}.hdf5", ["--max", str(a.demos), "--shard", str(i), "--shards", str(tshards)]))
+    for e, shards in groups.items():
+        for s in shards:
+            jobs.append(("policy", Path(s), run / "rollouts" / e / f"shard_{shards.index(s):02d}.hdf5", []))
+    (run / "logs").mkdir()
+    with cf.ThreadPoolExecutor(a.workers) as pool:
+        futs = [pool.submit(module, "tracks", ["--run", str(run), "--task", str(task), "--kind", kind, "--src", str(src),
+                                                "--out", str(out), *extra],
+                            run / "logs" / f"tracks_{kind}_{out.parent.name}_{out.stem}.log")
+                for kind, src, out, extra in jobs]
+        for f in futs:
+            f.result()
+
+    # 2-6. node view, attribution, privileged code steps, learnability risks, facts
+    N = run / "node_view"
+    N.mkdir()
+    desc = []
+    if "describe" in json.loads(task.read_text()):          # followed objects, surfaces, joints, goal (else guessed)
+        (run / "describe.json").write_text(json.dumps(json.loads(task.read_text())["describe"], indent=1))
+        desc = ["--describe", str(run / "describe.json")]
+    log("node view"); module("node_view", ["--round", str(run), "--task", str(task), *desc, "--out", str(N)], N / "node_view.log")
+    policy_runs = [x for e in groups for x in ("--policy", f"{e}={N / 'rollouts' / e}")]
+    log("attribution"); module("attribute", ["--run", str(run), "--task", str(N / "task.json"), "--demo-tracks", str(N / "demo_tracks"),
+                                             "--demo-nodes", str(N / "demos" / "demo.hdf5"), *policy_runs, "--robot-contact",
+                                             "--out", str(N / "attr.json")], N / "attribute.log")
+    log("privileged code steps"); module("steps", ["--round", str(N), "--task", str(N / "task.json"), *desc, "--out", str(N / "steps.json")], N / "steps.log")
+    log("learnability risks"); module("risks", ["--run", str(run), "--view", str(N), "--task", str(N / "task.json"),
+                                           "--contacts-cache", str(run / "contacts_cache.pkl"), "--out", str(N / "risks.json")], N / "risks.log")
+    log("facts"); module("facts", ["--view", str(N), "--out", str(N / "facts.json"), "--csv", str(N / "runs.csv")], N / "facts.log")
+
+    # 7. FAILURE_ANALYSIS.md
+    attr = json.loads((N / "attr.json").read_text())
+    info = {"name": a.name, "data": a.data, "demos": str(demos), "workspace": str(ws),
+            "conventions": json.loads(task.read_text()).get("data_conventions", []), "groups": {}}
+    for e in groups:
+        ev = ws / "results" / "evals" / e / "eval.json"
+        ev = json.loads(ev.read_text()) if ev.exists() else {}
+        recs = [r for r in attr["records"] if r["group"] == e]
+        info["groups"][e] = {"eval": e, "dir": str(ws / "results" / "evals" / e / "rollouts"),
+                             "num_success": ev.get("num_success", ev.get("successes")), "num_trials": ev.get("num_trials", ev.get("n")),
+                             "recorded": len(recs), "recorded_failed": sum(1 for r in recs if not r["success"])}
+    (run / "run.json").write_text(json.dumps(info, indent=1))
+    module("write", ["--run", str(run)], run / "logs" / "write.log")
+    log(f"done: {(run / 'FAILURE_ANALYSIS.md').relative_to(ws)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,122 @@
+{
+ "id": "rss_scissor_hang",
+ "language_description": "Two YAM arms on the YAM cell's table: pick up the scissors from the mat and hang them by a handle loop on the J hook on the board (RoboSimStudio twin ScissorHang_NominalDR, realistic per-episode randomization).",
+ "states_from": [
+  "obs/state",
+  "states"
+ ],
+ "semantic_entities": {
+  "scissors": {
+   "role": "manipulated_tool",
+   "body": "scissors_B",
+   "bodies": [
+    "scissors_A",
+    "scissors_B"
+   ]
+  },
+  "hook": {
+   "role": "support_target",
+   "frame": "hook_tip",
+   "body": "hook"
+  },
+  "board": {
+   "role": "support_surface",
+   "body": "board"
+  },
+  "table": {
+   "role": "support_surface",
+   "body": "table"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "left_grasp_site",
+   "bodies": [
+    "left_gripper",
+    "left_tip_left",
+    "left_tip_right"
+   ]
+  },
+  "gripper_right": {
+   "role": "end_effector",
+   "frame": "right_grasp_site",
+   "bodies": [
+    "right_gripper",
+    "right_tip_left",
+    "right_tip_right"
+   ]
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task: scissors hanging on the hook, hands clear."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "scissors_in_hook",
+      "relation": "relative_pose",
+      "subject": "scissors",
+      "target": "hook"
+     },
+     {
+      "name": "scissors_in_gripper",
+      "relation": "relative_pose",
+      "subject": "scissors",
+      "target": "gripper"
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     },
+     {
+      "name": "scissors_grasped",
+      "relation": "boolean",
+      "source": "scissors.held_by.gripper"
+     },
+     {
+      "name": "left_finger_contact",
+      "relation": "boolean",
+      "source": "scissors.left_contact"
+     },
+     {
+      "name": "right_finger_contact",
+      "relation": "boolean",
+      "source": "scissors.right_contact"
+     },
+     {
+      "name": "scissors_on_hook",
+      "relation": "boolean",
+      "source": "scissors.supported.hook"
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "scissors": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "hook",
+   "board",
+   "table"
+  ],
+  "joints": [],
+  "goal": "hook"
+ },
+ "data_conventions": [
+  "Robot: two YAM arms (6 joints + a two-finger gripper each), 20 control steps per second. `gripper` and `gripper.opening` are the LEFT arm (it picks and hangs the scissors); `gripper_right` the right arm; robot contacts name the right arm `right arm (...)` / `right hand` / `right fingers`. `tracks/joints` are both arms' joints (left 6, then right 6). The hook's frame is its tip (`hook_tip`).",
+  "The simulator state of a frame is rebuilt from what is recorded: the episode's own randomized scene (the twin's model of that seed), the joints and gripper openings of `obs/state` (as the policy reads them, with its sensor errors; fingers = opening x 47.5 mm) and the objects' world poses in `states` (scissors = numbers 0-6, hook 7-13, board 14-20; x y z qx qy qz qw). A finger counts as touching within 3 mm (the recorded openings carry the sensor noise). Velocities are not recorded (zero), and the scissors' hinge keeps the episode's initial opening.",
+  "Pose words for the scissors use the `scissors_B` body's z axis, which is normal to the blades: 'upright' = blades flat (as on the mat), 'lying' = blade plane vertical (as when hanging), 'tilted' = in between."
+ ]
+}

@@ -1,0 +1,45 @@
+name: T_leftbase_zed_left
+matrix:
+- - 0.023378957642428103
+  - -0.515180507953009
+  - 0.8567627843019523
+  - -0.12612903831937375
+- - -0.9997230536313091
+  - -0.014354266320277517
+  - 0.018648621302861046
+  - -0.19340203742974338
+- - 0.0026907949837414735
+  - -0.8569614922875395
+  - -0.5153734183664008
+  - 0.4306339524602153
+- - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+metadata:
+  method: solve_cell.py model zed_base (ChArUco, arm FK anchored)
+  runs:
+  - calibration/checkerboard_method/samples_zedxm/run_001
+  - calibration/checkerboard_method/samples_right/run_001
+  - calibration/checkerboard_method/samples_zedxm/run_002
+  - calibration/checkerboard_method/samples_right/run_002
+  - calibration/checkerboard_method/samples_zedxm/run_003
+  - calibration/checkerboard_method/samples_right/run_003
+  camera: zed
+  held_out:
+    left_wrist:
+      median_px: 5.258
+      p90_px: 9.989
+      n: 839
+    left_wrist_right:
+      median_px: 4.969
+      p90_px: 9.23
+      n: 790
+    right_wrist:
+      median_px: 2.608
+      p90_px: 4.902
+      n: 683
+    zed_left:
+      median_px: 0.636
+      p90_px: 1.269
+      n: 1296

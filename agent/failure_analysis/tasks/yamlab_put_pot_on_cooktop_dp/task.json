@@ -1,0 +1,42 @@
+{
+ "id": "put_pot_on_cooktop",
+ "env_name": "PutPotOnCooktop-v0",
+ "language_description": "Put the pot on the cooktop.",
+ "primary_arm": "right",
+ "semantic_entities": {
+  "pot": {"role": "manipulated_object", "body": "pot"},
+  "cooktop": {"role": "placement_target", "body": "cooktop"},
+  "table": {"role": "support_surface", "body": "table"},
+  "gripper": {"role": "end_effector", "frame": "gripper0_grip_site"}
+ },
+ "stages": [
+  {"id": "task", "objective": "The whole task."}
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {"name": "pot_in_gripper", "relation": "relative_pose", "subject": "pot", "target": "gripper"},
+     {"name": "pot_in_cooktop", "relation": "relative_pose", "subject": "pot", "target": "cooktop"},
+     {"name": "pot_grasped", "relation": "boolean", "source": "pot.held"},
+     {"name": "pot_on_table", "relation": "boolean", "source": "pot.supported.table"},
+     {"name": "pot_on_cooktop", "relation": "boolean", "source": "pot.supported.cooktop"},
+     {"name": "gripper_open", "relation": "scalar", "source": "gripper.opening", "scale_floor": 5.0}
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {"pot": {"up_axis": 2}, "cooktop": {"up_axis": 2}},
+  "surfaces": ["table", "cooktop"],
+  "joints": [],
+  "goal": "cooktop"
+ },
+ "data_conventions": [
+  "Robot: two I2RT YAM arms (6 joints + a parallel gripper of two prismatic finger joints each, -0.0475 m open .. 0 closed; bases at x = 0.2525, z = 0.76 m, left arm y = +0.305, right arm y = -0.305, facing +x; table top z = 0.7517 m). `gripper` = the right arm's finger-tip midpoint (task.json primary_arm); finger contacts count either hand, and the pot is lifted with both. One step = one 30 Hz frame (one 14-D absolute joint target).",
+  "Demos (`demo.hdf5` from collect.py) and recorded runs store `states` (30 per step): pot pose, cooktop pose (position + quaternion wxyz, world), left arm 6 joints + 2 finger joints, right arm 6 + 2. Demos have `step_index` into `step_names` (the GaP node running). A demo's frame t is the state after its action t (SimScale's recording pairing); a recorded run's state t is the one the policy saw before its action t.",
+  "This scene is kinematic: link poses come from YAM forward kinematics (SimScale's robot USD, kin.py); contacts are geometric estimates (a finger tip of a closing hand (opening < 60 mm) within 15 mm of the pot's bounding box; an object within 8 mm of the table; the pot's bottom within 15 mm of the cooktop's top face with its centre over the cooktop), not simulator contacts."
+ ]
+}

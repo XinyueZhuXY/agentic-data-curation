@@ -1,0 +1,11 @@
+(define (problem nominal_dr)
+  (:language put the tape roll inside the top drawer, close it, and leave the tape and drawer at rest)
+  (:staging (:scene void) (:embodiment tape_source_yam_v1)
+            (:scene-resident true) (:physics tape_cpu@v1)
+            (:max-steps 1600) (:cameras tape_policy@v1)
+            (:episodes (:count 100000000) (:seed 0) (:sampler tape_realistic)
+                       (:model-key-fields tape_seed)))
+  (:fixtures cell - tape_native_cell)
+  (:objects tape - tape_ring_ref drawer_box - tape_box_ref top_drawer - tape_top_drawer_ref)
+  ; Exact drawn-geometry containment/closure and native speed checks, held 0.5 s.
+  (:goal (hold-for 0.5 (>= (tape-task-complete tape drawer_box) 1))))

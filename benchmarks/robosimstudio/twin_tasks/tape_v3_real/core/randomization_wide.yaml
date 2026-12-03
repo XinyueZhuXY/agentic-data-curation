@@ -1,0 +1,1056 @@
+{
+  "format": "r2s-randomization/1",
+  "task": "tape",
+  "updated": "2026-11-17",
+  "stream_default": [
+    "$seed",
+    31390,
+    "$group"
+  ],
+  "params": {
+    "units": "metres, radians unless _deg/_mm; RGB effects in DN",
+    "seed_zero_exact": true,
+    "note": "Explicit standalone groups reviewed against unified common.yaml; no unrelated depth/encoder perturbations. Native seed zero is the post-Step-0 nominal. Optional calibration jitter disabled.",
+    "profile": "wide"
+  },
+  "groups": {
+    "background": {
+      "kind": "common",
+      "stream": [
+        "$seed",
+        31390,
+        "$group"
+      ],
+      "nominal": {
+        "background.surface": 0,
+        "background.wall": 0,
+        "background.hue": 0,
+        "background.saturation": 0,
+        "background.value": 1,
+        "background.contrast": 1,
+        "background.pattern_scale": 1,
+        "background.wall_hue": 0,
+        "background.wall_value": 1,
+        "background.robot_gain": 1,
+        "background.housing_value": 1,
+        "background.cable_hue": 0,
+        "background.texture_seed": 0
+      },
+      "draws": [
+        {
+          "name": "background.surface",
+          "choice": {
+            "options": [
+              "grid_light",
+              "grid_dark",
+              "wood",
+              "plain",
+              "cloth",
+              "print"
+            ]
+          },
+          "evidence": "Real old dark grid, November blue grid on cream; person requests other tabletop families."
+        },
+        {
+          "name": "background.wall",
+          "choice": {
+            "options": [
+              "slats",
+              "plain",
+              "checker",
+              "wood",
+              "plaster"
+            ]
+          },
+          "evidence": "Real slats/glass and person-requested broad room distribution."
+        },
+        {
+          "name": "background.hue",
+          "uniform": [
+            0,
+            1
+          ],
+          "evidence": "Broad background nuisance, no measured frequency claim."
+        },
+        {
+          "name": "background.saturation",
+          "uniform": [
+            0,
+            0.5
+          ],
+          "evidence": "Real muted surfaces; broad palette."
+        },
+        {
+          "name": "background.value",
+          "uniform": [
+            0.32,
+            0.98
+          ],
+          "evidence": "Dark old mat and bright new cream mat."
+        },
+        {
+          "name": "background.contrast",
+          "uniform": [
+            0.12,
+            0.85
+          ],
+          "evidence": "Surface pattern contrast; original and November grid patterns."
+        },
+        {
+          "name": "background.pattern_scale",
+          "uniform": [
+            0.75,
+            1.4
+          ],
+          "evidence": "One-inch source grid with mild alternate pattern pitch."
+        },
+        {
+          "name": "background.wall_hue",
+          "uniform": [
+            0,
+            1
+          ],
+          "evidence": "Broad wall palette."
+        },
+        {
+          "name": "background.wall_value",
+          "uniform": [
+            0.18,
+            0.96
+          ],
+          "evidence": "Room nuisance."
+        },
+        {
+          "name": "background.robot_gain",
+          "uniform": [
+            0.75,
+            1.25
+          ],
+          "evidence": "Mild robot finish nuisance; source black robot."
+        },
+        {
+          "name": "background.housing_value",
+          "uniform": [
+            0.55,
+            0.95
+          ],
+          "evidence": "Grey camera/white shells."
+        },
+        {
+          "name": "background.cable_hue",
+          "uniform": [
+            0,
+            1
+          ],
+          "evidence": "Real purple cables; cosmetic noncontact cable segments only."
+        },
+        {
+          "name": "background.texture_seed",
+          "integers": [
+            1,
+            2147483647
+          ],
+          "evidence": "Deterministic procedural detail seed."
+        }
+      ],
+      "applied_by": "randomize.materialize"
+    },
+    "light": {
+      "kind": "common",
+      "stream": [
+        "$seed",
+        31390,
+        "$group"
+      ],
+      "nominal": {
+        "light.azimuth_deg": 0,
+        "light.elevation_deg": 90,
+        "light.key": 0.5,
+        "light.ambient": 0.35,
+        "light.temperature": 6500,
+        "light.count": 1,
+        "light.shadows": false
+      },
+      "draws": [
+        {
+          "name": "light.azimuth_deg",
+          "uniform": [
+            -180,
+            180
+          ],
+          "evidence": "Person broad lighting; overhead source and real room illumination."
+        },
+        {
+          "name": "light.elevation_deg",
+          "uniform": [
+            35,
+            90
+          ],
+          "evidence": "Overhead/oblique room light."
+        },
+        {
+          "name": "light.key",
+          "uniform": [
+            0.25,
+            1.3
+          ],
+          "evidence": "Broad scene-light envelope; shared common light gains guide mild image augmentation."
+        },
+        {
+          "name": "light.ambient",
+          "uniform": [
+            0.12,
+            0.55
+          ],
+          "evidence": "Dark and bright room fill."
+        },
+        {
+          "name": "light.temperature",
+          "uniform": [
+            3200,
+            8000
+          ],
+          "evidence": "Warm indoor to cool daylight engineering range."
+        },
+        {
+          "name": "light.count",
+          "integers": [
+            1,
+            4
+          ],
+          "evidence": "Person requests varying light count."
+        },
+        {
+          "name": "light.shadows",
+          "choice": {
+            "options": [
+              false,
+              true
+            ]
+          },
+          "evidence": "Person list; original source key has no shadow."
+        }
+      ],
+      "applied_by": "randomize.materialize"
+    },
+    "image": {
+      "kind": "common",
+      "stream": [
+        "$seed",
+        31390,
+        "$group"
+      ],
+      "nominal": {
+        "image.brightness": 0,
+        "image.contrast": 1,
+        "image.saturation": 1,
+        "image.hue_deg": 0,
+        "image.white_balance": 1,
+        "image.gamma": 1,
+        "image.exposure": 1,
+        "image.noise_dn": 0,
+        "image.blur_sigma_px": 0,
+        "image.jpeg_quality": 100,
+        "image.vignette": 0,
+        "image.frame_exposure": 0,
+        "image.pose_mm": 0,
+        "image.focal_error": 0
+      },
+      "draws": [
+        {
+          "name": "image.brightness",
+          "uniform": [
+            -10,
+            10
+          ],
+          "evidence": "Mild 8-bit sensor/exposure envelope; common sharpness/colour presets."
+        },
+        {
+          "name": "image.contrast",
+          "uniform": [
+            0.88,
+            1.3
+          ],
+          "evidence": "Mild sensor contrast; common preset permits up to 1.35. Upper bound 1.30 addresses high-contrast right-wrist real-frame tail found in 128-seed coverage."
+        },
+        {
+          "name": "image.saturation",
+          "uniform": [
+            0.85,
+            1.15
+          ],
+          "evidence": "Mild ACT complementary colour jitter."
+        },
+        {
+          "name": "image.hue_deg",
+          "uniform": [
+            -3,
+            3
+          ],
+          "evidence": "Mild white-balance/hue drift."
+        },
+        {
+          "name": "image.white_balance",
+          "uniform": [
+            0.93,
+            1.07
+          ],
+          "evidence": "Common camera colour drift and pink wrist cast."
+        },
+        {
+          "name": "image.gamma",
+          "uniform": [
+            0.88,
+            1.15
+          ],
+          "evidence": "Common .85\u20131.30, narrowed for sensor realism."
+        },
+        {
+          "name": "image.exposure",
+          "uniform": [
+            0.9,
+            1.1
+          ],
+          "evidence": "Small exposure, broad lighting handled in scene."
+        },
+        {
+          "name": "image.noise_dn",
+          "uniform": [
+            0,
+            3
+          ],
+          "evidence": "Engineering bound, not sensor fitted."
+        },
+        {
+          "name": "image.blur_sigma_px",
+          "uniform": [
+            0,
+            0.8
+          ],
+          "evidence": "Common blur sigma .3\u2013.9 pixels."
+        },
+        {
+          "name": "image.jpeg_quality",
+          "integers": [
+            82,
+            101
+          ],
+          "evidence": "Mild compression."
+        },
+        {
+          "name": "image.vignette",
+          "uniform": [
+            0,
+            0.12
+          ],
+          "evidence": "Mild lens shading."
+        },
+        {
+          "name": "image.frame_exposure",
+          "uniform": [
+            0,
+            0.025
+          ],
+          "evidence": "Per-frame \u00b1fraction exposure, temporally smooth."
+        },
+        {
+          "name": "image.pose_mm",
+          "const": 0,
+          "evidence": "Optional pose jitter disabled: preserve the measured wrist mounts."
+        },
+        {
+          "name": "image.focal_error",
+          "const": 0,
+          "evidence": "Optional intrinsics error disabled: residuals are not a licence to miscalibrate."
+        }
+      ],
+      "applied_by": "randomize.materialize"
+    },
+    "tape": {
+      "kind": "task/size",
+      "stream": [
+        "$seed",
+        31390,
+        "$group"
+      ],
+      "nominal": {
+        "tape.od": 0.093,
+        "tape.id": 0.0736,
+        "tape.height": 0.024,
+        "tape.mass": 0.055,
+        "tape.x": 0.345084,
+        "tape.y": -0.0864104,
+        "tape.yaw_deg": 0,
+        "tape.blue_hue": 0.63,
+        "tape.saturation": 0.85,
+        "tape.value": 0.72,
+        "tape.core_value": 0.64,
+        "tape.colour": "blue"
+      },
+      "draws": [
+        {
+          "name": "tape.od",
+          "uniform": [
+            0.088,
+            0.1
+          ],
+          "evidence": "Measured 93/73.6/24 mm; four flat-roll demos. Earlier hang real tape measurements: OD 88\u2013100, cores 72\u201378 mm, heights 12\u201325 mm; use a narrow width neighbourhood here."
+        },
+        {
+          "name": "tape.id",
+          "uniform": [
+            0.072,
+            0.078
+          ],
+          "evidence": "Measured 93/73.6/24 mm; four flat-roll demos. Earlier hang real tape measurements: OD 88\u2013100, cores 72\u201378 mm, heights 12\u201325 mm; use a narrow width neighbourhood here."
+        },
+        {
+          "name": "tape.height",
+          "uniform": [
+            0.022,
+            0.026
+          ],
+          "evidence": "Measured 93/73.6/24 mm; four flat-roll demos. Earlier hang real tape measurements: OD 88\u2013100, cores 72\u201378 mm, heights 12\u201325 mm; use a narrow width neighbourhood here."
+        },
+        {
+          "name": "tape.mass",
+          "uniform": [
+            0.047,
+            0.064
+          ],
+          "evidence": "Measured 93/73.6/24 mm; four flat-roll demos. Earlier hang real tape measurements: OD 88\u2013100, cores 72\u201378 mm, heights 12\u201325 mm; use a narrow width neighbourhood here."
+        },
+        {
+          "name": "tape.x",
+          "uniform": [
+            0.3,
+            0.395
+          ],
+          "evidence": "Measured 93/73.6/24 mm; four flat-roll demos. Earlier hang real tape measurements: OD 88\u2013100, cores 72\u201378 mm, heights 12\u201325 mm; use a narrow width neighbourhood here."
+        },
+        {
+          "name": "tape.y",
+          "uniform": [
+            -0.175,
+            -0.045
+          ],
+          "evidence": "Measured 93/73.6/24 mm; four flat-roll demos. Earlier hang real tape measurements: OD 88\u2013100, cores 72\u201378 mm, heights 12\u201325 mm; use a narrow width neighbourhood here."
+        },
+        {
+          "name": "tape.yaw_deg",
+          "uniform": [
+            -180,
+            180
+          ],
+          "evidence": "Measured 93/73.6/24 mm; four flat-roll demos. Earlier hang real tape measurements: OD 88\u2013100, cores 72\u201378 mm, heights 12\u201325 mm; use a narrow width neighbourhood here."
+        },
+        {
+          "name": "tape.blue_hue",
+          "uniform": [
+            0.56,
+            0.68
+          ],
+          "evidence": "Measured 93/73.6/24 mm; four flat-roll demos. Earlier hang real tape measurements: OD 88\u2013100, cores 72\u201378 mm, heights 12\u201325 mm; use a narrow width neighbourhood here."
+        },
+        {
+          "name": "tape.saturation",
+          "uniform": [
+            0.45,
+            0.9
+          ],
+          "evidence": "Measured 93/73.6/24 mm; four flat-roll demos. Earlier hang real tape measurements: OD 88\u2013100, cores 72\u201378 mm, heights 12\u201325 mm; use a narrow width neighbourhood here."
+        },
+        {
+          "name": "tape.value",
+          "uniform": [
+            0.45,
+            0.88
+          ],
+          "evidence": "Measured 93/73.6/24 mm; four flat-roll demos. Earlier hang real tape measurements: OD 88\u2013100, cores 72\u201378 mm, heights 12\u201325 mm; use a narrow width neighbourhood here."
+        },
+        {
+          "name": "tape.core_value",
+          "uniform": [
+            0.5,
+            0.82
+          ],
+          "evidence": "Measured 93/73.6/24 mm; four flat-roll demos. Earlier hang real tape measurements: OD 88\u2013100, cores 72\u201378 mm, heights 12\u201325 mm; use a narrow width neighbourhood here."
+        },
+        {
+          "name": "tape.colour",
+          "choice": {
+            "options": [
+              "blue",
+              "beige",
+              "black",
+              "green"
+            ],
+            "p": [
+              0.8,
+              0.08,
+              0.04,
+              0.08
+            ]
+          },
+          "evidence": "Person requests blue shades and other tape colours; palette weights are engineering choices."
+        }
+      ],
+      "applied_by": "randomize.materialize"
+    },
+    "box": {
+      "kind": "task/size",
+      "stream": [
+        "$seed",
+        31390,
+        "$group"
+      ],
+      "nominal": {
+        "box.length": 0.25,
+        "box.width": 0.15,
+        "box.height": 0.155,
+        "box.opening": 0.155,
+        "box.split": 0,
+        "box.wall_scale": 1,
+        "box.notch_width": 0.052,
+        "box.notch_depth": 0.022,
+        "box.dx": 0,
+        "box.dy": 0,
+        "box.yaw_deg": 0,
+        "box.mass": 0.7,
+        "box.frictionloss": 0.35,
+        "box.damping": 1,
+        "box.hue": 0,
+        "box.saturation": 0,
+        "box.value": 0.92,
+        "box.material": "white"
+      },
+      "draws": [
+        {
+          "name": "box.length",
+          "uniform": [
+            0.245,
+            0.255
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.width",
+          "uniform": [
+            0.146,
+            0.16
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.height",
+          "uniform": [
+            0.151,
+            0.16
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.opening",
+          "uniform": [
+            0.145,
+            0.165
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.split",
+          "uniform": [
+            -0.0015,
+            0.0015
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.wall_scale",
+          "uniform": [
+            0.9,
+            1.1
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.notch_width",
+          "uniform": [
+            0.046,
+            0.058
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.notch_depth",
+          "uniform": [
+            0.018,
+            0.024
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.dx",
+          "uniform": [
+            -0.006,
+            0.006
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.dy",
+          "uniform": [
+            -0.012,
+            0.012
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.yaw_deg",
+          "uniform": [
+            -2,
+            2
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.mass",
+          "uniform": [
+            0.64,
+            0.76
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.frictionloss",
+          "uniform": [
+            0.28,
+            0.45
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.damping",
+          "uniform": [
+            0.8,
+            1.2
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.hue",
+          "uniform": [
+            0,
+            1
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.saturation",
+          "uniform": [
+            0.0,
+            0.4
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.value",
+          "uniform": [
+            0.72,
+            0.98
+          ],
+          "evidence": "Person 250x150x155 mm, likely IKEA FJADERHARV 10596900 lists 250x160x160 mm and 700 g packaging weight used as assembled total; other dimensions image estimates."
+        },
+        {
+          "name": "box.material",
+          "choice": {
+            "options": [
+              "white",
+              "offwhite",
+              "wood",
+              "colour"
+            ],
+            "p": [
+              0.45,
+              0.25,
+              0.15,
+              0.15
+            ]
+          },
+          "evidence": "IKEA white/anthracite and person-requested off-white, wood and coloured variants; no population frequency claim."
+        }
+      ],
+      "applied_by": "randomize.materialize"
+    },
+    "camera": {
+      "kind": "common",
+      "stream": [
+        "$seed",
+        31390,
+        "$group"
+      ],
+      "nominal": {
+        "camera.zed_left.tx_mm": 0,
+        "camera.zed_left.ty_mm": 0,
+        "camera.zed_left.tz_mm": 0,
+        "camera.zed_left.rx_deg": 0,
+        "camera.zed_left.ry_deg": 0,
+        "camera.zed_left.rz_deg": 0,
+        "camera.zed_left.focal_gain": 1,
+        "camera.zed_left.cx_px": 0,
+        "camera.zed_left.cy_px": 0,
+        "camera.left_wrist.tx_mm": 0,
+        "camera.left_wrist.ty_mm": 0,
+        "camera.left_wrist.tz_mm": 0,
+        "camera.left_wrist.rx_deg": 0,
+        "camera.left_wrist.ry_deg": 0,
+        "camera.left_wrist.rz_deg": 0,
+        "camera.left_wrist.focal_gain": 1,
+        "camera.left_wrist.cx_px": 0,
+        "camera.left_wrist.cy_px": 0,
+        "camera.right_wrist.tx_mm": 0,
+        "camera.right_wrist.ty_mm": 0,
+        "camera.right_wrist.tz_mm": 0,
+        "camera.right_wrist.rx_deg": 0,
+        "camera.right_wrist.ry_deg": 0,
+        "camera.right_wrist.rz_deg": 0,
+        "camera.right_wrist.focal_gain": 1,
+        "camera.right_wrist.cx_px": 0,
+        "camera.right_wrist.cy_px": 0
+      },
+      "draws": [
+        {
+          "name": "camera.zed_left.tx_mm",
+          "normal": {
+            "mean": 0,
+            "sd": 2.5
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.zed_left.ty_mm",
+          "normal": {
+            "mean": 0,
+            "sd": 2.5
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.zed_left.tz_mm",
+          "normal": {
+            "mean": 0,
+            "sd": 2.5
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.zed_left.rx_deg",
+          "normal": {
+            "mean": 0,
+            "sd": 0.5
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.zed_left.ry_deg",
+          "normal": {
+            "mean": 0,
+            "sd": 0.5
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.zed_left.rz_deg",
+          "normal": {
+            "mean": 0,
+            "sd": 0.5
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.zed_left.focal_gain",
+          "normal": {
+            "mean": 1,
+            "sd": 0.0075
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.zed_left.cx_px",
+          "normal": {
+            "mean": 0,
+            "sd": 2.0
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.zed_left.cy_px",
+          "normal": {
+            "mean": 0,
+            "sd": 2.0
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.left_wrist.tx_mm",
+          "normal": {
+            "mean": 0,
+            "sd": 1.5
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.left_wrist.ty_mm",
+          "normal": {
+            "mean": 0,
+            "sd": 1.5
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.left_wrist.tz_mm",
+          "normal": {
+            "mean": 0,
+            "sd": 1.5
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.left_wrist.rx_deg",
+          "normal": {
+            "mean": 0,
+            "sd": 0.75
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.left_wrist.ry_deg",
+          "normal": {
+            "mean": 0,
+            "sd": 0.75
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.left_wrist.rz_deg",
+          "normal": {
+            "mean": 0,
+            "sd": 0.75
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.left_wrist.focal_gain",
+          "normal": {
+            "mean": 1,
+            "sd": 0.0075
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.left_wrist.cx_px",
+          "normal": {
+            "mean": 0,
+            "sd": 2.0
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.left_wrist.cy_px",
+          "normal": {
+            "mean": 0,
+            "sd": 2.0
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.right_wrist.tx_mm",
+          "normal": {
+            "mean": 0,
+            "sd": 1.5
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.right_wrist.ty_mm",
+          "normal": {
+            "mean": 0,
+            "sd": 1.5
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.right_wrist.tz_mm",
+          "normal": {
+            "mean": 0,
+            "sd": 1.5
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.right_wrist.rx_deg",
+          "normal": {
+            "mean": 0,
+            "sd": 0.75
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.right_wrist.ry_deg",
+          "normal": {
+            "mean": 0,
+            "sd": 0.75
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.right_wrist.rz_deg",
+          "normal": {
+            "mean": 0,
+            "sd": 0.75
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.right_wrist.focal_gain",
+          "normal": {
+            "mean": 1,
+            "sd": 0.0075
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.right_wrist.cx_px",
+          "normal": {
+            "mean": 0,
+            "sd": 2.0
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        },
+        {
+          "name": "camera.right_wrist.cy_px",
+          "normal": {
+            "mean": 0,
+            "sd": 2.0
+          },
+          "evidence": "Explicit 2026-11-17 camera-jitter revision; centred on 2026-11-16 calibration."
+        }
+      ],
+      "applied_by": "randomize.materialize cameras only",
+      "reject": {
+        "rule": "python:dr_ranges.py:within_bounds",
+        "max_attempts": 4000,
+        "bounds": {
+          "camera.zed_left.tx_mm": [
+            -5,
+            5
+          ],
+          "camera.zed_left.ty_mm": [
+            -5,
+            5
+          ],
+          "camera.zed_left.tz_mm": [
+            -5,
+            5
+          ],
+          "camera.zed_left.rx_deg": [
+            -1,
+            1
+          ],
+          "camera.zed_left.ry_deg": [
+            -1,
+            1
+          ],
+          "camera.zed_left.rz_deg": [
+            -1,
+            1
+          ],
+          "camera.zed_left.focal_gain": [
+            0.985,
+            1.015
+          ],
+          "camera.zed_left.cx_px": [
+            -4,
+            4
+          ],
+          "camera.zed_left.cy_px": [
+            -4,
+            4
+          ],
+          "camera.left_wrist.tx_mm": [
+            -3,
+            3
+          ],
+          "camera.left_wrist.ty_mm": [
+            -3,
+            3
+          ],
+          "camera.left_wrist.tz_mm": [
+            -3,
+            3
+          ],
+          "camera.left_wrist.rx_deg": [
+            -1.5,
+            1.5
+          ],
+          "camera.left_wrist.ry_deg": [
+            -1.5,
+            1.5
+          ],
+          "camera.left_wrist.rz_deg": [
+            -1.5,
+            1.5
+          ],
+          "camera.left_wrist.focal_gain": [
+            0.985,
+            1.015
+          ],
+          "camera.left_wrist.cx_px": [
+            -4,
+            4
+          ],
+          "camera.left_wrist.cy_px": [
+            -4,
+            4
+          ],
+          "camera.right_wrist.tx_mm": [
+            -3,
+            3
+          ],
+          "camera.right_wrist.ty_mm": [
+            -3,
+            3
+          ],
+          "camera.right_wrist.tz_mm": [
+            -3,
+            3
+          ],
+          "camera.right_wrist.rx_deg": [
+            -1.5,
+            1.5
+          ],
+          "camera.right_wrist.ry_deg": [
+            -1.5,
+            1.5
+          ],
+          "camera.right_wrist.rz_deg": [
+            -1.5,
+            1.5
+          ],
+          "camera.right_wrist.focal_gain": [
+            0.985,
+            1.015
+          ],
+          "camera.right_wrist.cx_px": [
+            -4,
+            4
+          ],
+          "camera.right_wrist.cy_px": [
+            -4,
+            4
+          ]
+        }
+      }
+    }
+  }
+}

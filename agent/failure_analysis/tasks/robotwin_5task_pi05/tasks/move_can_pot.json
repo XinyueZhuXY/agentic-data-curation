@@ -1,0 +1,87 @@
+{
+ "id": "move_can_pot",
+ "language_description": "Move the sauce can next to the kitchen pot, on the can's side.",
+ "primary_arm": "by_side",
+ "side_object": "can",
+ "semantic_entities": {
+  "can": {
+   "role": "manipulated_object",
+   "body": "can"
+  },
+  "pot": {
+   "role": "reference_object",
+   "body": "pot"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_grip_site"
+  },
+  "table": {
+   "role": "support_surface",
+   "body": "table"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "can_in_gripper",
+      "relation": "relative_pose",
+      "subject": "can",
+      "target": "gripper"
+     },
+     {
+      "name": "can_to_pot",
+      "relation": "relative_pose",
+      "subject": "can",
+      "target": "pot"
+     },
+     {
+      "name": "can_grasped",
+      "relation": "boolean",
+      "source": "can.held"
+     },
+     {
+      "name": "can_on_table",
+      "relation": "boolean",
+      "source": "can.supported.table"
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "can": {
+    "up_axis": 1
+   }
+  },
+  "surfaces": [
+   "table"
+  ],
+  "joints": [],
+  "goal": "pot"
+ },
+ "data_conventions": [
+  "Robot: aloha-agilex, two 6-joint arms with parallel grippers; `gripper` is the primary arm's end effector; finger contacts count either hand. One step = one policy action (RoboTwin take_action).",
+  "Demos (`demo.hdf5` from collect.py) and recorded runs store `states` = RoboTwin's flat SAPIEN state (attribute `state_layout`), `step_index` per step and `step_names` (one step per privileged code move).",
+  "Ten-task row (robotwin10): this is one task's analysis. Demos = this task's demos of the data set (attribute `task_id`); recorded runs = this task's (`rollouts/<task>_shard<k>.hdf5` of the evaluation), each named by its scene seed (the merged eval.json calls it `scene_seed`; its `seed` there is (task id + 1) * 100,000,000 + scene seed).",
+  "`gripper` = the arm on the side `can` starts on (left if x < 0, else right), per episode.",
+  "`pot` is the articulated pot's root link; the can ends ~18 cm beside it in x, so the can-pot offset is not expected to reach 0."
+ ]
+}

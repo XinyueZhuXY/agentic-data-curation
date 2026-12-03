@@ -1,0 +1,8 @@
+{
+ "self_learning": {
+  "task": "robotwin/pick_dual_bottles.json",
+  "profile": "vision"
+ },
+ "render_cap": 2,
+ "python": "${GAP_PYTHON}"
+}

@@ -1,0 +1,610 @@
+{
+ "format": "insert_plate_real randomization (JSON-syntax YAML)",
+ "updated": "2026-11-24",
+ "params": {
+  "note": "Common groups (background, light, image, camera, robot_start) and params come from tape_v3_real/core/randomization.yaml at run time; only the object groups live here."
+ },
+ "groups": {
+  "plate": {
+   "kind": "task",
+   "applied_by": "insert_plate_real/core/randomize.materialize",
+   "reject": {
+    "rule": "python:dr_ranges.py:within_bounds",
+    "max_attempts": 4000,
+    "bounds": {
+     "plate.dx": [
+      -0.09,
+      -0.072
+     ],
+     "plate.dy": [
+      -0.015,
+      0.022
+     ],
+     "plate.yaw_deg": [
+      -90.0,
+      90.0
+     ],
+     "plate.diameter": [
+      0.17296,
+      0.19504
+     ],
+     "plate.thickness": [
+      0.0085,
+      0.0115
+     ],
+     "plate.mass": [
+      0.04,
+      0.06
+     ],
+     "plate.hue": [
+      0.075,
+      0.095
+     ],
+     "plate.saturation": [
+      0.44,
+      0.56
+     ],
+     "plate.value": [
+      0.69,
+      0.79
+     ]
+    }
+   },
+   "draws": [
+    {
+     "name": "plate.dx",
+     "evidence": "2026-11-22 fit on the first zed_left (+ right_wrist) frames of ep_163555/163618/163724 (realtwin/tools/align_ep.py)",
+     "uniform": [
+      -0.09,
+      -0.072
+     ]
+    },
+    {
+     "name": "plate.dy",
+     "evidence": "2026-11-22 fit on the first zed_left (+ right_wrist) frames of ep_163555/163618/163724 (realtwin/tools/align_ep.py)",
+     "uniform": [
+      -0.015,
+      0.022
+     ]
+    },
+    {
+     "name": "plate.yaw_deg",
+     "evidence": "2026-11-22 fit on the first zed_left (+ right_wrist) frames of ep_163555/163618/163724 (realtwin/tools/align_ep.py)",
+     "uniform": [
+      -90.0,
+      90.0
+     ]
+    },
+    {
+     "name": "plate.diameter",
+     "uniform": [
+      0.17296,
+      0.19504
+     ]
+    },
+    {
+     "name": "plate.thickness",
+     "evidence": "cork disc 1.0 cm thick, 18.4 cm diameter",
+     "uniform": [
+      0.0085,
+      0.0115
+     ]
+    },
+    {
+     "name": "plate.mass",
+     "uniform": [
+      0.04,
+      0.06
+     ]
+    },
+    {
+     "name": "plate.hue",
+     "uniform": [
+      0.075,
+      0.095
+     ]
+    },
+    {
+     "name": "plate.saturation",
+     "uniform": [
+      0.44,
+      0.56
+     ]
+    },
+    {
+     "name": "plate.value",
+     "uniform": [
+      0.69,
+      0.79
+     ]
+    }
+   ],
+   "nominal": {
+    "plate.dx": -0.0844,
+    "plate.dy": 0.0045,
+    "plate.yaw_deg": 0.0,
+    "plate.diameter": 0.184,
+    "plate.thickness": 0.01,
+    "plate.mass": 0.05,
+    "plate.hue": 0.085,
+    "plate.saturation": 0.5,
+    "plate.value": 0.74
+   }
+  },
+  "holder": {
+   "kind": "task",
+   "applied_by": "insert_plate_real/core/randomize.materialize",
+   "reject": {
+    "rule": "python:dr_ranges.py:within_bounds",
+    "max_attempts": 4000,
+    "bounds": {
+     "holder.x": [
+      0.35,
+      0.41
+     ],
+     "holder.y": [
+      -0.325,
+      -0.275
+     ],
+     "holder.yaw_deg": [
+      -38.0,
+      -22.0
+     ],
+     "holder.spacing": [
+      0.0966,
+      0.1134
+     ],
+     "holder.rail_length": [
+      0.2475,
+      0.3025
+     ],
+     "holder.rail_width": [
+      0.0153,
+      0.0207
+     ],
+     "holder.rail_height": [
+      0.01275,
+      0.01725
+     ],
+     "holder.peg_pitch": [
+      0.036,
+      0.044
+     ],
+     "holder.peg_diameter": [
+      0.00765,
+      0.01035
+     ],
+     "holder.peg_length": [
+      0.0621,
+      0.0759
+     ],
+     "holder.peg_tilt_deg": [
+      -5.0,
+      5.0
+     ],
+     "holder.rung_x": [
+      0.1035,
+      0.1265
+     ],
+     "holder.mass": [
+      0.15,
+      0.25
+     ],
+     "holder.hue": [
+      0.1,
+      0.12
+     ],
+     "holder.saturation": [
+      0.32,
+      0.44
+     ],
+     "holder.value": [
+      0.74,
+      0.86
+     ],
+     "holder.total_height": [
+      0.077,
+      0.093
+     ],
+     "holder.roll_deg": [
+      -3.0,
+      3.0
+     ],
+     "holder.pitch_deg": [
+      -3.0,
+      3.0
+     ]
+    }
+   },
+   "draws": [
+    {
+     "name": "holder.x",
+     "evidence": "2026-11-22 fit on the first zed_left (+ right_wrist) frames of ep_163555/163618/163724 (realtwin/tools/align_ep.py)",
+     "uniform": [
+      0.35,
+      0.41
+     ]
+    },
+    {
+     "name": "holder.y",
+     "evidence": "2026-11-22 fit on the first zed_left (+ right_wrist) frames of ep_163555/163618/163724 (realtwin/tools/align_ep.py)",
+     "uniform": [
+      -0.325,
+      -0.275
+     ]
+    },
+    {
+     "name": "holder.yaw_deg",
+     "evidence": "2026-11-22 fit on the first zed_left (+ right_wrist) frames of ep_163555/163618/163724 (realtwin/tools/align_ep.py)",
+     "uniform": [
+      -38.0,
+      -22.0
+     ]
+    },
+    {
+     "name": "holder.spacing",
+     "evidence": "7 pegs per rail, 4 cm pitch, 10.5 cm between the two rails (peg-to-peg across)",
+     "uniform": [
+      0.0966,
+      0.1134
+     ]
+    },
+    {
+     "name": "holder.rail_length",
+     "uniform": [
+      0.2475,
+      0.3025
+     ]
+    },
+    {
+     "name": "holder.rail_width",
+     "uniform": [
+      0.0153,
+      0.0207
+     ]
+    },
+    {
+     "name": "holder.rail_height",
+     "evidence": "rail base height 15 mm",
+     "uniform": [
+      0.01275,
+      0.01725
+     ]
+    },
+    {
+     "name": "holder.peg_count",
+     "const": 7,
+     "evidence": "7 pegs per rail, 4 cm pitch, 10.5 cm between the two rails (peg-to-peg across)"
+    },
+    {
+     "name": "holder.peg_pitch",
+     "evidence": "7 pegs per rail, 4 cm pitch, 10.5 cm between the two rails (peg-to-peg across)",
+     "uniform": [
+      0.036,
+      0.044
+     ]
+    },
+    {
+     "name": "holder.peg_diameter",
+     "uniform": [
+      0.00765,
+      0.01035
+     ]
+    },
+    {
+     "name": "holder.peg_length",
+     "evidence": "peg length ~6.9 cm rail to tip",
+     "uniform": [
+      0.0621,
+      0.0759
+     ]
+    },
+    {
+     "name": "holder.peg_tilt_deg",
+     "evidence": "pegs stand vertical (6.9 cm peg + 15 mm rail = 8.4-8.5 cm); small DR +-3 deg. The earlier -19 deg image fit was not consistent once the measured length was used (-1.7 / -15 / +13.7 deg per episode).",
+     "uniform": [
+      -5.0,
+      5.0
+     ]
+    },
+    {
+     "name": "holder.rung_x",
+     "uniform": [
+      0.1035,
+      0.1265
+     ]
+    },
+    {
+     "name": "holder.mass",
+     "uniform": [
+      0.15,
+      0.25
+     ]
+    },
+    {
+     "name": "holder.hue",
+     "uniform": [
+      0.1,
+      0.12
+     ]
+    },
+    {
+     "name": "holder.saturation",
+     "uniform": [
+      0.32,
+      0.44
+     ]
+    },
+    {
+     "name": "holder.value",
+     "uniform": [
+      0.74,
+      0.86
+     ]
+    },
+    {
+     "name": "holder.total_height",
+     "evidence": "8.5 cm overall (documentation only; the peg length is measured)",
+     "uniform": [
+      0.077,
+      0.093
+     ]
+    },
+    {
+     "name": "holder.roll_deg",
+     "uniform": [
+      -3.0,
+      3.0
+     ]
+    },
+    {
+     "name": "holder.pitch_deg",
+     "uniform": [
+      -3.0,
+      3.0
+     ]
+    }
+   ],
+   "nominal": {
+    "holder.x": 0.38,
+    "holder.y": -0.3,
+    "holder.yaw_deg": -30.0,
+    "holder.spacing": 0.105,
+    "holder.rail_length": 0.275,
+    "holder.rail_width": 0.018,
+    "holder.rail_height": 0.015,
+    "holder.peg_count": 7,
+    "holder.peg_pitch": 0.04,
+    "holder.peg_diameter": 0.009,
+    "holder.peg_length": 0.069,
+    "holder.peg_tilt_deg": 0.0,
+    "holder.rung_x": 0.115,
+    "holder.mass": 0.2,
+    "holder.hue": 0.11,
+    "holder.saturation": 0.38,
+    "holder.value": 0.8,
+    "holder.total_height": 0.085,
+    "holder.roll_deg": 0.0,
+    "holder.pitch_deg": 0.0
+   }
+  },
+  "boxes": {
+   "kind": "task",
+   "applied_by": "insert_plate_real/core/randomize.materialize",
+   "reject": {
+    "rule": "python:dr_ranges.py:within_bounds",
+    "max_attempts": 4000,
+    "bounds": {
+     "boxes.x": [
+      0.5001,
+      0.5501
+     ],
+     "boxes.y": [
+      -0.6533,
+      -0.6033
+     ],
+     "boxes.yaw_deg": [
+      -6.9,
+      9.1
+     ],
+     "boxes.top_dx": [
+      0.0014,
+      0.0114
+     ],
+     "boxes.top_dy": [
+      -0.0079,
+      0.0021
+     ],
+     "boxes.top_yaw_deg": [
+      -3.5,
+      2.5
+     ],
+     "boxes.bottom_length": [
+      0.19475,
+      0.21525
+     ],
+     "boxes.bottom_width": [
+      0.19475,
+      0.21525
+     ],
+     "boxes.bottom_height": [
+      0.06137,
+      0.06783
+     ],
+     "boxes.top_length": [
+      0.19475,
+      0.21525
+     ],
+     "boxes.top_width": [
+      0.19475,
+      0.21525
+     ],
+     "boxes.top_height": [
+      0.07638,
+      0.08442
+     ],
+     "boxes.white_value": [
+      0.85,
+      0.95
+     ],
+     "boxes.teal_hue": [
+      0.514,
+      0.546
+     ],
+     "boxes.teal_saturation": [
+      0.77,
+      0.93
+     ],
+     "boxes.teal_value": [
+      0.54,
+      0.7
+     ]
+    }
+   },
+   "draws": [
+    {
+     "name": "boxes.x",
+     "evidence": "2026-11-22 fit on the first zed_left (+ right_wrist) frames of ep_163555/163618/163724 (realtwin/tools/align_ep.py)",
+     "uniform": [
+      0.5001,
+      0.5501
+     ]
+    },
+    {
+     "name": "boxes.y",
+     "evidence": "2026-11-22 fit on the first zed_left (+ right_wrist) frames of ep_163555/163618/163724 (realtwin/tools/align_ep.py)",
+     "uniform": [
+      -0.6533,
+      -0.6033
+     ]
+    },
+    {
+     "name": "boxes.yaw_deg",
+     "evidence": "2026-11-22 fit on the first zed_left (+ right_wrist) frames of ep_163555/163618/163724 (realtwin/tools/align_ep.py)",
+     "uniform": [
+      -6.9,
+      9.1
+     ]
+    },
+    {
+     "name": "boxes.top_dx",
+     "evidence": "2026-11-22 fit on the first zed_left (+ right_wrist) frames of ep_163555/163618/163724 (realtwin/tools/align_ep.py)",
+     "uniform": [
+      0.0014,
+      0.0114
+     ]
+    },
+    {
+     "name": "boxes.top_dy",
+     "evidence": "2026-11-22 fit on the first zed_left (+ right_wrist) frames of ep_163555/163618/163724 (realtwin/tools/align_ep.py)",
+     "uniform": [
+      -0.0079,
+      0.0021
+     ]
+    },
+    {
+     "name": "boxes.top_yaw_deg",
+     "evidence": "2026-11-22 fit on the first zed_left (+ right_wrist) frames of ep_163555/163618/163724 (realtwin/tools/align_ep.py)",
+     "uniform": [
+      -3.5,
+      2.5
+     ]
+    },
+    {
+     "name": "boxes.bottom_length",
+     "evidence": "filament boxes ~20.5 x 20.5 cm footprint; stack total 14.5 cm (split bottom/top by the image fit ratio .0688:.0848)",
+     "uniform": [
+      0.19475,
+      0.21525
+     ]
+    },
+    {
+     "name": "boxes.bottom_width",
+     "evidence": "filament boxes ~20.5 x 20.5 cm footprint; stack total 14.5 cm (split bottom/top by the image fit ratio .0688:.0848)",
+     "uniform": [
+      0.19475,
+      0.21525
+     ]
+    },
+    {
+     "name": "boxes.bottom_height",
+     "evidence": "filament boxes ~20.5 x 20.5 cm footprint; stack total 14.5 cm (split bottom/top by the image fit ratio .0688:.0848)",
+     "uniform": [
+      0.06137,
+      0.06783
+     ]
+    },
+    {
+     "name": "boxes.top_length",
+     "evidence": "filament boxes ~20.5 x 20.5 cm footprint; stack total 14.5 cm (split bottom/top by the image fit ratio .0688:.0848)",
+     "uniform": [
+      0.19475,
+      0.21525
+     ]
+    },
+    {
+     "name": "boxes.top_width",
+     "evidence": "filament boxes ~20.5 x 20.5 cm footprint; stack total 14.5 cm (split bottom/top by the image fit ratio .0688:.0848)",
+     "uniform": [
+      0.19475,
+      0.21525
+     ]
+    },
+    {
+     "name": "boxes.top_height",
+     "evidence": "filament boxes ~20.5 x 20.5 cm footprint; stack total 14.5 cm (split bottom/top by the image fit ratio .0688:.0848)",
+     "uniform": [
+      0.07638,
+      0.08442
+     ]
+    },
+    {
+     "name": "boxes.white_value",
+     "uniform": [
+      0.85,
+      0.95
+     ]
+    },
+    {
+     "name": "boxes.teal_hue",
+     "uniform": [
+      0.514,
+      0.546
+     ]
+    },
+    {
+     "name": "boxes.teal_saturation",
+     "uniform": [
+      0.77,
+      0.93
+     ]
+    },
+    {
+     "name": "boxes.teal_value",
+     "uniform": [
+      0.54,
+      0.7
+     ]
+    }
+   ],
+   "nominal": {
+    "boxes.x": 0.5251,
+    "boxes.y": -0.6283,
+    "boxes.yaw_deg": 1.06,
+    "boxes.top_dx": 0.0064,
+    "boxes.top_dy": -0.0029,
+    "boxes.top_yaw_deg": -0.5,
+    "boxes.bottom_length": 0.205,
+    "boxes.bottom_width": 0.205,
+    "boxes.bottom_height": 0.0646,
+    "boxes.top_length": 0.205,
+    "boxes.top_width": 0.205,
+    "boxes.top_height": 0.0804,
+    "boxes.white_value": 0.9,
+    "boxes.teal_hue": 0.53,
+    "boxes.teal_saturation": 0.85,
+    "boxes.teal_value": 0.62
+   }
+  }
+ }
+}

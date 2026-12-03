@@ -1,0 +1,347 @@
+{
+ "version": 3,
+ "meta": {
+  "task": "robosimstudio_tape_in_drawer",
+  "profile": "hybrid"
+ },
+ "subgraphs": {
+  "survey": {
+   "inputs": {},
+   "nodes": {
+    "run": {
+     "type": "script",
+     "script": "scripts/setup_scene.py",
+     "inputs": {}
+    },
+    "ok": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "run"
+    ],
+    [
+     "ok",
+     "END"
+    ]
+   ],
+   "conditional_edges": {
+    "run": {
+     "router_field": "route",
+     "mapping": {
+      "ok": "ok"
+     }
+    }
+   },
+   "outputs": {
+    "kin0": {
+     "$ref": "run.kin0"
+    },
+    "kin1": {
+     "$ref": "run.kin1"
+    },
+    "mount0": {
+     "$ref": "run.mount0"
+    },
+    "mount1": {
+     "$ref": "run.mount1"
+    },
+    "tape": {
+     "$ref": "run.tape"
+    },
+    "drawer": {
+     "$ref": "run.drawer"
+    }
+   },
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "ok"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "right_pick": {
+   "inputs": {
+    "kin1": "WorldConfig",
+    "mount1": "WorldConfig",
+    "tape": "WorldConfig"
+   },
+   "nodes": {
+    "run": {
+     "type": "script",
+     "script": "scripts/right_pick.py",
+     "inputs": {
+      "kin1": {
+       "$ref": "in.kin1"
+      },
+      "mount1": {
+       "$ref": "in.mount1"
+      },
+      "tape": {
+       "$ref": "in.tape"
+      }
+     }
+    },
+    "ok": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "run"
+    ],
+    [
+     "ok",
+     "END"
+    ]
+   ],
+   "conditional_edges": {
+    "run": {
+     "router_field": "route",
+     "mapping": {
+      "grasped": "ok"
+     }
+    }
+   },
+   "outputs": {
+    "grasp": {
+     "$ref": "run.grasp"
+    },
+    "ring": {
+     "$ref": "run.ring"
+    },
+    "hold": {
+     "$ref": "run.hold"
+    }
+   },
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "ok"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "place": {
+   "inputs": {
+    "kin1": "WorldConfig",
+    "mount1": "WorldConfig",
+    "drawer": "WorldConfig",
+    "hold": "WorldConfig"
+   },
+   "nodes": {
+    "run": {
+     "type": "script",
+     "script": "scripts/place.py",
+     "inputs": {
+      "kin1": {
+       "$ref": "in.kin1"
+      },
+      "mount1": {
+       "$ref": "in.mount1"
+      },
+      "drawer": {
+       "$ref": "in.drawer"
+      },
+      "hold": {
+       "$ref": "in.hold"
+      }
+     }
+    },
+    "ok": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "run"
+    ],
+    [
+     "ok",
+     "END"
+    ]
+   ],
+   "conditional_edges": {
+    "run": {
+     "router_field": "route",
+     "mapping": {
+      "placed": "ok"
+     }
+    }
+   },
+   "outputs": {
+    "placed": {
+     "$ref": "run.placed"
+    }
+   },
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "ok"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "close_drawer": {
+   "inputs": {
+    "kin1": "WorldConfig",
+    "mount1": "WorldConfig",
+    "drawer": "WorldConfig"
+   },
+   "nodes": {
+    "run": {
+     "type": "script",
+     "script": "scripts/close_drawer.py",
+     "inputs": {
+      "kin1": {
+       "$ref": "in.kin1"
+      },
+      "mount1": {
+       "$ref": "in.mount1"
+      },
+      "drawer": {
+       "$ref": "in.drawer"
+      }
+     }
+    },
+    "ok": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "run"
+    ],
+    [
+     "ok",
+     "END"
+    ]
+   ],
+   "conditional_edges": {
+    "run": {
+     "router_field": "route",
+     "mapping": {
+      "closed": "ok"
+     }
+    }
+   },
+   "outputs": {
+    "closed": {
+     "$ref": "run.closed"
+    }
+   },
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "ok"
+    ]
+   },
+   "on_error": "failed"
+  }
+ },
+ "nodes": {
+  "done": {
+   "type": "end",
+   "status": "success"
+  },
+  "failed": {
+   "type": "end",
+   "status": "failure"
+  },
+  "survey": {
+   "type": "subgraph",
+   "ref": "survey",
+   "inputs": {}
+  },
+  "right_pick": {
+   "type": "subgraph",
+   "ref": "right_pick",
+   "inputs": {
+    "kin1": {
+     "$ref": "survey.kin1"
+    },
+    "mount1": {
+     "$ref": "survey.mount1"
+    },
+    "tape": {
+     "$ref": "survey.tape"
+    }
+   }
+  },
+  "place": {
+   "type": "subgraph",
+   "ref": "place",
+   "inputs": {
+    "kin1": {
+     "$ref": "survey.kin1"
+    },
+    "mount1": {
+     "$ref": "survey.mount1"
+    },
+    "drawer": {
+     "$ref": "survey.drawer"
+    },
+    "hold": {
+     "$ref": "right_pick.hold"
+    }
+   }
+  },
+  "close_drawer": {
+   "type": "subgraph",
+   "ref": "close_drawer",
+   "inputs": {
+    "kin1": {
+     "$ref": "survey.kin1"
+    },
+    "mount1": {
+     "$ref": "survey.mount1"
+    },
+    "drawer": {
+     "$ref": "survey.drawer"
+    }
+   }
+  }
+ },
+ "edges": [
+  [
+   "START",
+   "survey"
+  ]
+ ],
+ "conditional_edges": {
+  "survey": {
+   "router_field": "exit",
+   "mapping": {
+    "ok": "right_pick",
+    "failed": "failed"
+   }
+  },
+  "right_pick": {
+   "router_field": "exit",
+   "mapping": {
+    "ok": "place",
+    "failed": "failed"
+   }
+  },
+  "place": {
+   "router_field": "exit",
+   "mapping": {
+    "ok": "close_drawer",
+    "failed": "failed"
+   }
+  },
+  "close_drawer": {
+   "router_field": "exit",
+   "mapping": {
+    "ok": "done",
+    "failed": "failed"
+   }
+  }
+ }
+}

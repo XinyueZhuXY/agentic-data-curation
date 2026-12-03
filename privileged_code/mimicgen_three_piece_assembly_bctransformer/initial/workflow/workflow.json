@@ -1,0 +1,2192 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "three_piece_assembly",
+    "description": "[relocate far piece 1] -> pick piece 1 -> insert in base -> [relocate far piece 2] -> pick piece 2 -> stack on piece 1"
+  },
+  "nodes": {
+    "pick_piece_1": {
+      "type": "subgraph",
+      "ref": "pick_piece_1"
+    },
+    "insert_piece_1": {
+      "type": "subgraph",
+      "ref": "insert_piece_1"
+    },
+    "pick_piece_2": {
+      "type": "subgraph",
+      "ref": "pick_piece_2"
+    },
+    "stack_piece_2": {
+      "type": "subgraph",
+      "ref": "stack_piece_2"
+    },
+    "relocate_piece_1": {
+      "type": "subgraph",
+      "ref": "relocate_piece_1"
+    },
+    "relocate_piece_2": {
+      "type": "subgraph",
+      "ref": "relocate_piece_2"
+    },
+    "reach_1": {
+      "type": "script",
+      "inputs": {
+        "object_name": "piece_1_root",
+        "far_radius_m": 0.72,
+        "target_name": "base_root",
+        "target_below_r": 0.0
+      },
+      "script": "scripts/top/reach_route.py"
+    },
+    "reach_2": {
+      "type": "script",
+      "inputs": {
+        "object_name": "piece_2_root",
+        "far_radius_m": 0.95
+      },
+      "script": "scripts/top/reach_route.py"
+    },
+    "success": {
+      "type": "end",
+      "status": "success"
+    },
+    "failure": {
+      "type": "end",
+      "status": "failure"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "reach_1"
+    ]
+  ],
+  "conditional_edges": {
+    "reach_1": {
+      "router_field": "route",
+      "mapping": {
+        "far": "relocate_piece_1",
+        "near": "pick_piece_1"
+      }
+    },
+    "relocate_piece_1": {
+      "router_field": "exit",
+      "mapping": {
+        "relocated": "pick_piece_1",
+        "failed": "failure"
+      }
+    },
+    "pick_piece_1": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "insert_piece_1",
+        "failed": "failure"
+      }
+    },
+    "insert_piece_1": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "reach_2",
+        "blocked": "failure"
+      }
+    },
+    "reach_2": {
+      "router_field": "route",
+      "mapping": {
+        "far": "relocate_piece_2",
+        "near": "pick_piece_2"
+      }
+    },
+    "relocate_piece_2": {
+      "router_field": "exit",
+      "mapping": {
+        "relocated": "pick_piece_2",
+        "failed": "failure"
+      }
+    },
+    "pick_piece_2": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "stack_piece_2",
+        "failed": "failure"
+      }
+    },
+    "stack_piece_2": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "success",
+        "blocked": "failure"
+      }
+    }
+  },
+  "subgraphs": {
+    "pick_piece_1": {
+      "skill": "generic",
+      "inputs": {},
+      "outputs": {},
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 4
+          },
+          "tool": "robot.open_gripper"
+        },
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_1_root",
+            "close_heading_deg": 180.0,
+            "site_dz": 0.028,
+            "hover_back_m": 0.1,
+            "max_tilt_deg": 22.0,
+            "tilt_ref_name": "base_root",
+            "max_in_tilt_deg": 15.0,
+            "tilt_start_r": 0.66,
+            "tilt_use_max_radius": true
+          },
+          "script": "scripts/pick_piece_1/plan_grasp.py"
+        },
+        "rotate_align": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            },
+            "tolerance": 0.008,
+            "max_steps": 30
+          },
+          "script": "scripts/pick_piece_1/move_to.py"
+        },
+        "refine_hover": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            },
+            "tolerance": 0.006,
+            "max_steps": 4
+          },
+          "script": "scripts/pick_piece_1/move_to.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.grasp_pose"
+            },
+            "tolerance": 0.004,
+            "max_steps": 35
+          },
+          "script": "scripts/pick_piece_1/move_to.py"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.close_gripper"
+        },
+        "verify_held": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_1_root",
+            "raise_on_fail": false
+          },
+          "script": "scripts/pick_piece_1/check_held.py"
+        },
+        "retry_rise": {
+          "type": "script",
+          "inputs": {
+            "dz": 0.05
+          },
+          "script": "scripts/pick_piece_1/rise.py"
+        },
+        "retry_open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 4
+          },
+          "tool": "robot.open_gripper"
+        },
+        "retry_plan": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_1_root",
+            "close_heading_deg": 180.0,
+            "site_dz": 0.028,
+            "hover_back_m": 0.1,
+            "max_tilt_deg": 22.0,
+            "tilt_ref_name": "base_root",
+            "max_in_tilt_deg": 15.0,
+            "tilt_start_r": 0.66,
+            "tilt_use_max_radius": true
+          },
+          "script": "scripts/pick_piece_1/plan_grasp.py"
+        },
+        "retry_hover": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "retry_plan.hover_pose"
+            },
+            "tolerance": 0.008,
+            "max_steps": 30
+          },
+          "script": "scripts/pick_piece_1/move_to.py"
+        },
+        "retry_descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "retry_plan.grasp_pose"
+            },
+            "tolerance": 0.004,
+            "max_steps": 35
+          },
+          "script": "scripts/pick_piece_1/move_to.py"
+        },
+        "retry_close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.close_gripper"
+        },
+        "retry_verify": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_1_root"
+          },
+          "script": "scripts/pick_piece_1/check_held.py"
+        },
+        "grasped": {
+          "type": "noop"
+        },
+        "transit": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            },
+            "obstacles": [
+              "piece_2_root"
+            ]
+          },
+          "script": "scripts/pick_piece_1/transit.py"
+        }
+      },
+      "edges": [
+        [
+          "retry_rise",
+          "retry_open"
+        ],
+        [
+          "retry_open",
+          "retry_plan"
+        ],
+        [
+          "retry_plan",
+          "retry_hover"
+        ],
+        [
+          "retry_hover",
+          "retry_descend"
+        ],
+        [
+          "retry_descend",
+          "retry_close"
+        ],
+        [
+          "retry_close",
+          "retry_verify"
+        ],
+        [
+          "retry_verify",
+          "grasped"
+        ],
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "plan"
+        ],
+        [
+          "plan",
+          "transit"
+        ],
+        [
+          "transit",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "refine_hover"
+        ],
+        [
+          "refine_hover",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "verify_held"
+        ],
+        [
+          "grasped",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "verify_held": {
+          "router_field": "route",
+          "mapping": {
+            "held": "grasped",
+            "retry": "retry_rise"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "insert_piece_1": {
+      "skill": "placing-held-feature",
+      "inputs": {},
+      "outputs": {},
+      "nodes": {
+        "lift": {
+          "type": "script",
+          "inputs": {
+            "held_name": "piece_1_root",
+            "carry_root_z": 0.12,
+            "close_heading_deg": 180.0,
+            "obstacles": [
+              "piece_2_root"
+            ]
+          },
+          "script": "scripts/insert_piece_1/lift_held.py"
+        },
+        "target_1": {
+          "type": "script",
+          "inputs": {
+            "target_name": "base_root",
+            "absolute_root_z": 0.12
+          },
+          "script": "scripts/insert_piece_1/target_point.py"
+        },
+        "mate_1": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "target_1.point"
+            },
+            "object_name": "piece_1_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/insert_piece_1/mate_feature.py"
+        },
+        "move_1": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_1.hand_goal"
+            },
+            "tolerance": 0.012,
+            "max_steps": 26
+          },
+          "script": "scripts/insert_piece_1/move_to.py"
+        },
+        "target_2": {
+          "type": "script",
+          "inputs": {
+            "target_name": "base_root",
+            "root_z_above_target": 0.085,
+            "held_name": "piece_1_root",
+            "bias_gain": 0.0
+          },
+          "script": "scripts/insert_piece_1/target_point.py"
+        },
+        "mate_2": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "target_2.point"
+            },
+            "object_name": "piece_1_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/insert_piece_1/mate_feature.py"
+        },
+        "move_2": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_2.hand_goal"
+            },
+            "tolerance": 0.003,
+            "max_steps": 25
+          },
+          "script": "scripts/insert_piece_1/move_to.py"
+        },
+        "target_3": {
+          "type": "script",
+          "inputs": {
+            "target_name": "base_root",
+            "root_z_above_target": 0.085,
+            "held_name": "piece_1_root",
+            "bias_gain": 0.5
+          },
+          "script": "scripts/insert_piece_1/target_point.py"
+        },
+        "mate_3": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "target_3.point"
+            },
+            "object_name": "piece_1_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/insert_piece_1/mate_feature.py"
+        },
+        "move_3": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_3.hand_goal"
+            },
+            "tolerance": 0.003,
+            "max_steps": 15,
+            "move_m": {
+              "$ref": "mate_3.move_m"
+            },
+            "skip_below_m": 0.0025
+          },
+          "script": "scripts/insert_piece_1/move_to.py"
+        },
+        "level": {
+          "type": "script",
+          "inputs": {
+            "held_name": "piece_1_root",
+            "ref_name": "base_root",
+            "sym_deg": 90.0,
+            "max_rate_rad": 0.1
+          },
+          "script": "scripts/insert_piece_1/level_held.py"
+        },
+        "target_4": {
+          "type": "script",
+          "inputs": {
+            "target_name": "base_root",
+            "root_z_above_target": 0.085,
+            "held_name": "piece_1_root",
+            "bias_gain": 0.5
+          },
+          "script": "scripts/insert_piece_1/target_point.py"
+        },
+        "mate_4": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "target_4.point"
+            },
+            "object_name": "piece_1_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/insert_piece_1/mate_feature.py"
+        },
+        "move_4": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_4.hand_goal"
+            },
+            "tolerance": 0.003,
+            "max_steps": 15,
+            "move_m": {
+              "$ref": "mate_4.move_m"
+            },
+            "skip_below_m": 0.0025
+          },
+          "script": "scripts/insert_piece_1/move_to.py"
+        },
+        "target_5": {
+          "type": "script",
+          "inputs": {
+            "target_name": "base_root",
+            "root_z_above_target": 0.085,
+            "held_name": "piece_1_root",
+            "bias_gain": 0.5
+          },
+          "script": "scripts/insert_piece_1/target_point.py"
+        },
+        "mate_5": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "target_5.point"
+            },
+            "object_name": "piece_1_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/insert_piece_1/mate_feature.py"
+        },
+        "move_5": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_5.hand_goal"
+            },
+            "tolerance": 0.003,
+            "max_steps": 15,
+            "move_m": {
+              "$ref": "mate_5.move_m"
+            },
+            "skip_below_m": 0.0025
+          },
+          "script": "scripts/insert_piece_1/move_to.py"
+        },
+        "level_2": {
+          "type": "script",
+          "inputs": {
+            "held_name": "piece_1_root",
+            "ref_name": "base_root",
+            "sym_deg": 90.0,
+            "max_rate_rad": 0.1
+          },
+          "script": "scripts/insert_piece_1/level_held.py"
+        },
+        "target_6": {
+          "type": "script",
+          "inputs": {
+            "target_name": "base_root",
+            "root_z_above_target": 0.085,
+            "held_name": "piece_1_root",
+            "bias_gain": 0.5
+          },
+          "script": "scripts/insert_piece_1/target_point.py"
+        },
+        "mate_6": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "target_6.point"
+            },
+            "object_name": "piece_1_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/insert_piece_1/mate_feature.py"
+        },
+        "move_6": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_6.hand_goal"
+            },
+            "tolerance": 0.003,
+            "max_steps": 15,
+            "move_m": {
+              "$ref": "mate_6.move_m"
+            },
+            "skip_below_m": 0.0025
+          },
+          "script": "scripts/insert_piece_1/move_to.py"
+        },
+        "check_xy": {
+          "type": "script",
+          "inputs": {
+            "held_name": "piece_1_root",
+            "target_name": "base_root",
+            "max_error_m": 0.0052,
+            "raise_on_fail": false
+          },
+          "script": "scripts/insert_piece_1/xy_error.py"
+        },
+        "xtarget_1": {
+          "type": "script",
+          "inputs": {
+            "target_name": "base_root",
+            "root_z_above_target": 0.085,
+            "held_name": "piece_1_root",
+            "bias_gain": 0.7
+          },
+          "script": "scripts/insert_piece_1/target_point.py"
+        },
+        "xmate_1": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "xtarget_1.point"
+            },
+            "object_name": "piece_1_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/insert_piece_1/mate_feature.py"
+        },
+        "xmove_1": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "xmate_1.hand_goal"
+            },
+            "tolerance": 0.002,
+            "max_steps": 25,
+            "move_m": {
+              "$ref": "xmate_1.move_m"
+            },
+            "skip_below_m": 0.002
+          },
+          "script": "scripts/insert_piece_1/move_to.py"
+        },
+        "xtarget_2": {
+          "type": "script",
+          "inputs": {
+            "target_name": "base_root",
+            "root_z_above_target": 0.085,
+            "held_name": "piece_1_root",
+            "bias_gain": 0.7
+          },
+          "script": "scripts/insert_piece_1/target_point.py"
+        },
+        "xmate_2": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "xtarget_2.point"
+            },
+            "object_name": "piece_1_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/insert_piece_1/mate_feature.py"
+        },
+        "xmove_2": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "xmate_2.hand_goal"
+            },
+            "tolerance": 0.002,
+            "max_steps": 25,
+            "move_m": {
+              "$ref": "xmate_2.move_m"
+            },
+            "skip_below_m": 0.002
+          },
+          "script": "scripts/insert_piece_1/move_to.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "held_name": "piece_1_root",
+            "target_name": "base_root",
+            "close_heading_deg": 180.0,
+            "goal_root_z_above_target": 0.0335,
+            "tolerance": 0.006,
+            "pre_gap_m": 0.04,
+            "max_steps": 25
+          },
+          "script": "scripts/insert_piece_1/descend_held.py"
+        },
+        "release": {
+          "type": "script",
+          "inputs": {
+            "place_position": {
+              "$ref": "descend.place_position"
+            },
+            "hover_z": -1.0,
+            "rise_m": 0.045,
+            "settle_steps": 6
+          },
+          "script": "scripts/insert_piece_1/place_release.py"
+        },
+        "retreat": {
+          "type": "script",
+          "script": "scripts/insert_piece_1/retreat_inward.py"
+        },
+        "verify": {
+          "type": "script",
+          "inputs": {
+            "flag": "first_piece_assembled"
+          },
+          "script": "scripts/insert_piece_1/check_flag.py"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "lift"
+        ],
+        [
+          "lift",
+          "target_1"
+        ],
+        [
+          "target_1",
+          "mate_1"
+        ],
+        [
+          "mate_1",
+          "move_1"
+        ],
+        [
+          "move_1",
+          "target_2"
+        ],
+        [
+          "target_2",
+          "mate_2"
+        ],
+        [
+          "mate_2",
+          "move_2"
+        ],
+        [
+          "move_2",
+          "level"
+        ],
+        [
+          "level",
+          "target_3"
+        ],
+        [
+          "target_3",
+          "mate_3"
+        ],
+        [
+          "mate_3",
+          "move_3"
+        ],
+        [
+          "move_3",
+          "target_4"
+        ],
+        [
+          "target_4",
+          "mate_4"
+        ],
+        [
+          "mate_4",
+          "move_4"
+        ],
+        [
+          "move_4",
+          "level_2"
+        ],
+        [
+          "level_2",
+          "target_5"
+        ],
+        [
+          "target_5",
+          "mate_5"
+        ],
+        [
+          "mate_5",
+          "move_5"
+        ],
+        [
+          "move_5",
+          "target_6"
+        ],
+        [
+          "target_6",
+          "mate_6"
+        ],
+        [
+          "mate_6",
+          "move_6"
+        ],
+        [
+          "xtarget_1",
+          "xmate_1"
+        ],
+        [
+          "xmate_1",
+          "xmove_1"
+        ],
+        [
+          "xmove_1",
+          "xtarget_2"
+        ],
+        [
+          "xtarget_2",
+          "xmate_2"
+        ],
+        [
+          "xmate_2",
+          "xmove_2"
+        ],
+        [
+          "xmove_2",
+          "descend"
+        ],
+        [
+          "move_6",
+          "check_xy"
+        ],
+        [
+          "descend",
+          "release"
+        ],
+        [
+          "release",
+          "retreat"
+        ],
+        [
+          "retreat",
+          "verify"
+        ],
+        [
+          "verify",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "check_xy": {
+          "router_field": "route",
+          "mapping": {
+            "ok": "descend",
+            "more": "xtarget_1"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "pick_piece_2": {
+      "skill": "generic",
+      "inputs": {},
+      "outputs": {},
+      "nodes": {
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_2_root",
+            "close_heading_deg": 180.0,
+            "site_dz": 0.068,
+            "hover_back_m": 0.05,
+            "max_tilt_deg": 20.0,
+            "tilt_ref_name": "piece_1_root",
+            "max_in_tilt_deg": 15.0,
+            "tilt_start_r": 0.66,
+            "tilt_use_max_radius": true
+          },
+          "script": "scripts/pick_piece_2/plan_grasp.py"
+        },
+        "rotate_align": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            },
+            "tolerance": 0.008,
+            "max_steps": 30
+          },
+          "script": "scripts/pick_piece_2/move_to.py"
+        },
+        "refine_hover": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            },
+            "tolerance": 0.006,
+            "max_steps": 4
+          },
+          "script": "scripts/pick_piece_2/move_to.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.grasp_pose"
+            },
+            "tolerance": 0.004,
+            "max_steps": 35
+          },
+          "script": "scripts/pick_piece_2/move_to.py"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.close_gripper"
+        },
+        "verify_held": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_2_root",
+            "raise_on_fail": false
+          },
+          "script": "scripts/pick_piece_2/check_held.py"
+        },
+        "retry_rise": {
+          "type": "script",
+          "inputs": {
+            "dz": 0.05
+          },
+          "script": "scripts/pick_piece_2/rise.py"
+        },
+        "retry_open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 4
+          },
+          "tool": "robot.open_gripper"
+        },
+        "retry_plan": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_2_root",
+            "close_heading_deg": 180.0,
+            "site_dz": 0.068,
+            "hover_back_m": 0.05,
+            "max_tilt_deg": 20.0,
+            "tilt_ref_name": "piece_1_root",
+            "max_in_tilt_deg": 15.0,
+            "tilt_start_r": 0.66,
+            "tilt_use_max_radius": true
+          },
+          "script": "scripts/pick_piece_2/plan_grasp.py"
+        },
+        "retry_hover": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "retry_plan.hover_pose"
+            },
+            "tolerance": 0.008,
+            "max_steps": 30
+          },
+          "script": "scripts/pick_piece_2/move_to.py"
+        },
+        "retry_descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "retry_plan.grasp_pose"
+            },
+            "tolerance": 0.004,
+            "max_steps": 35
+          },
+          "script": "scripts/pick_piece_2/move_to.py"
+        },
+        "retry_close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.close_gripper"
+        },
+        "retry_verify": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_2_root"
+          },
+          "script": "scripts/pick_piece_2/check_held.py"
+        },
+        "grasped": {
+          "type": "noop"
+        },
+        "orient": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            }
+          },
+          "script": "scripts/pick_piece_2/orient_hand.py"
+        },
+        "transit": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            },
+            "obstacles": [
+              "piece_1_root"
+            ]
+          },
+          "script": "scripts/pick_piece_2/transit.py"
+        }
+      },
+      "edges": [
+        [
+          "retry_rise",
+          "retry_open"
+        ],
+        [
+          "retry_open",
+          "retry_plan"
+        ],
+        [
+          "retry_plan",
+          "retry_hover"
+        ],
+        [
+          "retry_hover",
+          "retry_descend"
+        ],
+        [
+          "retry_descend",
+          "retry_close"
+        ],
+        [
+          "retry_close",
+          "retry_verify"
+        ],
+        [
+          "retry_verify",
+          "grasped"
+        ],
+        [
+          "START",
+          "plan"
+        ],
+        [
+          "plan",
+          "orient"
+        ],
+        [
+          "orient",
+          "transit"
+        ],
+        [
+          "transit",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "refine_hover"
+        ],
+        [
+          "refine_hover",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "verify_held"
+        ],
+        [
+          "grasped",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "verify_held": {
+          "router_field": "route",
+          "mapping": {
+            "held": "grasped",
+            "retry": "retry_rise"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "stack_piece_2": {
+      "skill": "placing-held-feature",
+      "inputs": {},
+      "outputs": {},
+      "nodes": {
+        "lift": {
+          "type": "script",
+          "inputs": {
+            "held_name": "piece_2_root",
+            "carry_root_z": 0.1,
+            "close_heading_deg": 180.0,
+            "obstacles": [
+              "piece_1_root"
+            ]
+          },
+          "script": "scripts/stack_piece_2/lift_held.py"
+        },
+        "target_1": {
+          "type": "script",
+          "inputs": {
+            "target_name": "piece_1_root",
+            "absolute_root_z": 0.1
+          },
+          "script": "scripts/stack_piece_2/target_point.py"
+        },
+        "mate_1": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "target_1.point"
+            },
+            "object_name": "piece_2_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/stack_piece_2/mate_feature.py"
+        },
+        "move_1": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_1.hand_goal"
+            },
+            "tolerance": 0.012,
+            "max_steps": 26
+          },
+          "script": "scripts/stack_piece_2/move_to.py"
+        },
+        "target_2": {
+          "type": "script",
+          "inputs": {
+            "target_name": "piece_1_root",
+            "root_z_above_target": 0.145,
+            "held_name": "piece_2_root",
+            "bias_gain": 0.0
+          },
+          "script": "scripts/stack_piece_2/target_point.py"
+        },
+        "mate_2": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "target_2.point"
+            },
+            "object_name": "piece_2_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/stack_piece_2/mate_feature.py"
+        },
+        "move_2": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_2.hand_goal"
+            },
+            "tolerance": 0.003,
+            "max_steps": 25
+          },
+          "script": "scripts/stack_piece_2/move_to.py"
+        },
+        "target_3": {
+          "type": "script",
+          "inputs": {
+            "target_name": "piece_1_root",
+            "root_z_above_target": 0.145,
+            "held_name": "piece_2_root",
+            "bias_gain": 0.5
+          },
+          "script": "scripts/stack_piece_2/target_point.py"
+        },
+        "mate_3": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "target_3.point"
+            },
+            "object_name": "piece_2_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/stack_piece_2/mate_feature.py"
+        },
+        "move_3": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_3.hand_goal"
+            },
+            "tolerance": 0.003,
+            "max_steps": 15,
+            "move_m": {
+              "$ref": "mate_3.move_m"
+            },
+            "skip_below_m": 0.0025
+          },
+          "script": "scripts/stack_piece_2/move_to.py"
+        },
+        "level": {
+          "type": "script",
+          "inputs": {
+            "held_name": "piece_2_root",
+            "ref_name": "piece_1_root",
+            "sym_deg": 180.0,
+            "max_rate_rad": 0.04
+          },
+          "script": "scripts/stack_piece_2/level_held.py"
+        },
+        "target_4": {
+          "type": "script",
+          "inputs": {
+            "target_name": "piece_1_root",
+            "root_z_above_target": 0.145,
+            "held_name": "piece_2_root",
+            "bias_gain": 0.5
+          },
+          "script": "scripts/stack_piece_2/target_point.py"
+        },
+        "mate_4": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "target_4.point"
+            },
+            "object_name": "piece_2_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/stack_piece_2/mate_feature.py"
+        },
+        "move_4": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_4.hand_goal"
+            },
+            "tolerance": 0.003,
+            "max_steps": 15,
+            "move_m": {
+              "$ref": "mate_4.move_m"
+            },
+            "skip_below_m": 0.0025
+          },
+          "script": "scripts/stack_piece_2/move_to.py"
+        },
+        "target_5": {
+          "type": "script",
+          "inputs": {
+            "target_name": "piece_1_root",
+            "root_z_above_target": 0.145,
+            "held_name": "piece_2_root",
+            "bias_gain": 0.5
+          },
+          "script": "scripts/stack_piece_2/target_point.py"
+        },
+        "mate_5": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "target_5.point"
+            },
+            "object_name": "piece_2_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/stack_piece_2/mate_feature.py"
+        },
+        "move_5": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_5.hand_goal"
+            },
+            "tolerance": 0.003,
+            "max_steps": 15,
+            "move_m": {
+              "$ref": "mate_5.move_m"
+            },
+            "skip_below_m": 0.0025
+          },
+          "script": "scripts/stack_piece_2/move_to.py"
+        },
+        "level_2": {
+          "type": "script",
+          "inputs": {
+            "held_name": "piece_2_root",
+            "ref_name": "piece_1_root",
+            "sym_deg": 180.0,
+            "max_rate_rad": 0.04
+          },
+          "script": "scripts/stack_piece_2/level_held.py"
+        },
+        "target_6": {
+          "type": "script",
+          "inputs": {
+            "target_name": "piece_1_root",
+            "root_z_above_target": 0.145,
+            "held_name": "piece_2_root",
+            "bias_gain": 0.5
+          },
+          "script": "scripts/stack_piece_2/target_point.py"
+        },
+        "mate_6": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "target_6.point"
+            },
+            "object_name": "piece_2_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/stack_piece_2/mate_feature.py"
+        },
+        "move_6": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "mate_6.hand_goal"
+            },
+            "tolerance": 0.003,
+            "max_steps": 15,
+            "move_m": {
+              "$ref": "mate_6.move_m"
+            },
+            "skip_below_m": 0.0025
+          },
+          "script": "scripts/stack_piece_2/move_to.py"
+        },
+        "check_xy": {
+          "type": "script",
+          "inputs": {
+            "held_name": "piece_2_root",
+            "target_name": "piece_1_root",
+            "max_dx_m": 0.014,
+            "max_dy_m": 0.0035,
+            "raise_on_fail": false
+          },
+          "script": "scripts/stack_piece_2/xy_error.py"
+        },
+        "xtarget_1": {
+          "type": "script",
+          "inputs": {
+            "target_name": "piece_1_root",
+            "root_z_above_target": 0.145,
+            "held_name": "piece_2_root",
+            "bias_gain": 0.7
+          },
+          "script": "scripts/stack_piece_2/target_point.py"
+        },
+        "xmate_1": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "xtarget_1.point"
+            },
+            "object_name": "piece_2_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/stack_piece_2/mate_feature.py"
+        },
+        "xmove_1": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "xmate_1.hand_goal"
+            },
+            "tolerance": 0.002,
+            "max_steps": 25,
+            "move_m": {
+              "$ref": "xmate_1.move_m"
+            },
+            "skip_below_m": 0.002
+          },
+          "script": "scripts/stack_piece_2/move_to.py"
+        },
+        "xtarget_2": {
+          "type": "script",
+          "inputs": {
+            "target_name": "piece_1_root",
+            "root_z_above_target": 0.145,
+            "held_name": "piece_2_root",
+            "bias_gain": 0.7
+          },
+          "script": "scripts/stack_piece_2/target_point.py"
+        },
+        "xmate_2": {
+          "type": "script",
+          "inputs": {
+            "target": {
+              "$ref": "xtarget_2.point"
+            },
+            "object_name": "piece_2_root",
+            "feature_local": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "script": "scripts/stack_piece_2/mate_feature.py"
+        },
+        "xmove_2": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "xmate_2.hand_goal"
+            },
+            "tolerance": 0.002,
+            "max_steps": 25,
+            "move_m": {
+              "$ref": "xmate_2.move_m"
+            },
+            "skip_below_m": 0.002
+          },
+          "script": "scripts/stack_piece_2/move_to.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "held_name": "piece_2_root",
+            "target_name": "piece_1_root",
+            "close_heading_deg": 180.0,
+            "goal_root_z_above_target": 0.062,
+            "tolerance": 0.0025,
+            "pre_gap_m": 0.015,
+            "max_steps": 25
+          },
+          "script": "scripts/stack_piece_2/descend_held.py"
+        },
+        "release": {
+          "type": "script",
+          "inputs": {
+            "place_position": {
+              "$ref": "descend.place_position"
+            },
+            "hover_z": -1.0,
+            "rise_m": 0.05,
+            "settle_steps": 6
+          },
+          "script": "scripts/stack_piece_2/place_release.py"
+        },
+        "retreat": {
+          "type": "script",
+          "script": "scripts/stack_piece_2/retreat_inward.py"
+        },
+        "verify": {
+          "type": "script",
+          "inputs": {
+            "flag": "native_success"
+          },
+          "script": "scripts/stack_piece_2/check_flag.py"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "lift"
+        ],
+        [
+          "lift",
+          "target_1"
+        ],
+        [
+          "target_1",
+          "mate_1"
+        ],
+        [
+          "mate_1",
+          "move_1"
+        ],
+        [
+          "move_1",
+          "target_2"
+        ],
+        [
+          "target_2",
+          "mate_2"
+        ],
+        [
+          "mate_2",
+          "move_2"
+        ],
+        [
+          "move_2",
+          "level"
+        ],
+        [
+          "level",
+          "target_3"
+        ],
+        [
+          "target_3",
+          "mate_3"
+        ],
+        [
+          "mate_3",
+          "move_3"
+        ],
+        [
+          "move_3",
+          "target_4"
+        ],
+        [
+          "target_4",
+          "mate_4"
+        ],
+        [
+          "mate_4",
+          "move_4"
+        ],
+        [
+          "move_4",
+          "level_2"
+        ],
+        [
+          "level_2",
+          "target_5"
+        ],
+        [
+          "target_5",
+          "mate_5"
+        ],
+        [
+          "mate_5",
+          "move_5"
+        ],
+        [
+          "move_5",
+          "target_6"
+        ],
+        [
+          "target_6",
+          "mate_6"
+        ],
+        [
+          "mate_6",
+          "move_6"
+        ],
+        [
+          "xtarget_1",
+          "xmate_1"
+        ],
+        [
+          "xmate_1",
+          "xmove_1"
+        ],
+        [
+          "xmove_1",
+          "xtarget_2"
+        ],
+        [
+          "xtarget_2",
+          "xmate_2"
+        ],
+        [
+          "xmate_2",
+          "xmove_2"
+        ],
+        [
+          "xmove_2",
+          "descend"
+        ],
+        [
+          "move_6",
+          "check_xy"
+        ],
+        [
+          "descend",
+          "release"
+        ],
+        [
+          "release",
+          "retreat"
+        ],
+        [
+          "retreat",
+          "verify"
+        ],
+        [
+          "verify",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "check_xy": {
+          "router_field": "route",
+          "mapping": {
+            "ok": "descend",
+            "more": "xtarget_1"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "relocate_piece_1": {
+      "skill": "generic",
+      "inputs": {},
+      "outputs": {},
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 4
+          },
+          "tool": "robot.open_gripper"
+        },
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_1_root",
+            "close_heading_deg": 180.0,
+            "site_dz": 0.02,
+            "hover_back_m": 0.1,
+            "max_tilt_deg": 25.0
+          },
+          "script": "scripts/relocate_piece_1/plan_grasp.py"
+        },
+        "hover": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            },
+            "tolerance": 0.01,
+            "max_steps": 18
+          },
+          "script": "scripts/relocate_piece_1/move_to.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.grasp_pose"
+            },
+            "tolerance": 0.009,
+            "max_steps": 22
+          },
+          "script": "scripts/relocate_piece_1/move_to.py"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.close_gripper"
+        },
+        "verify_held": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_1_root",
+            "raise_on_fail": false
+          },
+          "script": "scripts/relocate_piece_1/check_held.py"
+        },
+        "retry_rise": {
+          "type": "script",
+          "inputs": {
+            "dz": 0.05
+          },
+          "script": "scripts/relocate_piece_1/rise.py"
+        },
+        "retry_open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 4
+          },
+          "tool": "robot.open_gripper"
+        },
+        "retry_plan": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_1_root",
+            "close_heading_deg": 180.0,
+            "site_dz": 0.02,
+            "hover_back_m": 0.1,
+            "max_tilt_deg": 25.0,
+            "tilt_ref_name": "",
+            "max_in_tilt_deg": 0.0,
+            "tilt_start_r": 0.66,
+            "tilt_use_max_radius": false
+          },
+          "script": "scripts/relocate_piece_1/plan_grasp.py"
+        },
+        "retry_hover": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "retry_plan.hover_pose"
+            },
+            "tolerance": 0.008,
+            "max_steps": 30
+          },
+          "script": "scripts/relocate_piece_1/move_to.py"
+        },
+        "retry_descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "retry_plan.grasp_pose"
+            },
+            "tolerance": 0.004,
+            "max_steps": 35
+          },
+          "script": "scripts/relocate_piece_1/move_to.py"
+        },
+        "retry_close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.close_gripper"
+        },
+        "retry_verify": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_1_root"
+          },
+          "script": "scripts/relocate_piece_1/check_held.py"
+        },
+        "slide": {
+          "type": "script",
+          "inputs": {
+            "held_name": "piece_1_root",
+            "obstacles": [
+              "piece_2_root"
+            ],
+            "goal_radius_m": 0.58,
+            "spot_obstacles": [
+              "base_root",
+              "piece_2_root"
+            ]
+          },
+          "script": "scripts/relocate_piece_1/slide_inward.py"
+        },
+        "release": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 4
+          },
+          "tool": "robot.open_gripper"
+        },
+        "rise": {
+          "type": "script",
+          "inputs": {
+            "dz": 0.04
+          },
+          "script": "scripts/relocate_piece_1/rise.py"
+        },
+        "relocated": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "retry_rise",
+          "retry_open"
+        ],
+        [
+          "retry_open",
+          "retry_plan"
+        ],
+        [
+          "retry_plan",
+          "retry_hover"
+        ],
+        [
+          "retry_hover",
+          "retry_descend"
+        ],
+        [
+          "retry_descend",
+          "retry_close"
+        ],
+        [
+          "retry_close",
+          "retry_verify"
+        ],
+        [
+          "retry_verify",
+          "slide"
+        ],
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "plan"
+        ],
+        [
+          "plan",
+          "hover"
+        ],
+        [
+          "hover",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "verify_held"
+        ],
+        [
+          "slide",
+          "release"
+        ],
+        [
+          "release",
+          "rise"
+        ],
+        [
+          "rise",
+          "relocated"
+        ],
+        [
+          "relocated",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "verify_held": {
+          "router_field": "route",
+          "mapping": {
+            "held": "slide",
+            "retry": "retry_rise"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "relocated"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "relocate_piece_2": {
+      "skill": "generic",
+      "inputs": {},
+      "outputs": {},
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 4
+          },
+          "tool": "robot.open_gripper"
+        },
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_2_root",
+            "close_heading_deg": 180.0,
+            "site_dz": 0.068,
+            "hover_back_m": 0.05,
+            "max_tilt_deg": 20.1
+          },
+          "script": "scripts/relocate_piece_2/plan_grasp.py"
+        },
+        "hover": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            },
+            "tolerance": 0.01,
+            "max_steps": 18
+          },
+          "script": "scripts/relocate_piece_2/move_to.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.grasp_pose"
+            },
+            "tolerance": 0.009,
+            "max_steps": 22
+          },
+          "script": "scripts/relocate_piece_2/move_to.py"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.close_gripper"
+        },
+        "verify_held": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_2_root",
+            "raise_on_fail": false
+          },
+          "script": "scripts/relocate_piece_2/check_held.py"
+        },
+        "retry_rise": {
+          "type": "script",
+          "inputs": {
+            "dz": 0.05
+          },
+          "script": "scripts/relocate_piece_2/rise.py"
+        },
+        "retry_open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 4
+          },
+          "tool": "robot.open_gripper"
+        },
+        "retry_plan": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_2_root",
+            "close_heading_deg": 180.0,
+            "site_dz": 0.068,
+            "hover_back_m": 0.05,
+            "max_tilt_deg": 20.1,
+            "tilt_ref_name": "",
+            "max_in_tilt_deg": 0.0,
+            "tilt_start_r": 0.66,
+            "tilt_use_max_radius": false
+          },
+          "script": "scripts/relocate_piece_2/plan_grasp.py"
+        },
+        "retry_hover": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "retry_plan.hover_pose"
+            },
+            "tolerance": 0.008,
+            "max_steps": 30
+          },
+          "script": "scripts/relocate_piece_2/move_to.py"
+        },
+        "retry_descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "retry_plan.grasp_pose"
+            },
+            "tolerance": 0.004,
+            "max_steps": 35
+          },
+          "script": "scripts/relocate_piece_2/move_to.py"
+        },
+        "retry_close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.close_gripper"
+        },
+        "retry_verify": {
+          "type": "script",
+          "inputs": {
+            "object_name": "piece_2_root"
+          },
+          "script": "scripts/relocate_piece_2/check_held.py"
+        },
+        "slide": {
+          "type": "script",
+          "inputs": {
+            "held_name": "piece_2_root",
+            "obstacles": [
+              "piece_1_root"
+            ],
+            "goal_radius_m": 0.58,
+            "spot_obstacles": [
+              "base_root",
+              "piece_1_root"
+            ]
+          },
+          "script": "scripts/relocate_piece_2/slide_inward.py"
+        },
+        "release": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 4
+          },
+          "tool": "robot.open_gripper"
+        },
+        "rise": {
+          "type": "script",
+          "inputs": {
+            "dz": 0.04
+          },
+          "script": "scripts/relocate_piece_2/rise.py"
+        },
+        "relocated": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "retry_rise",
+          "retry_open"
+        ],
+        [
+          "retry_open",
+          "retry_plan"
+        ],
+        [
+          "retry_plan",
+          "retry_hover"
+        ],
+        [
+          "retry_hover",
+          "retry_descend"
+        ],
+        [
+          "retry_descend",
+          "retry_close"
+        ],
+        [
+          "retry_close",
+          "retry_verify"
+        ],
+        [
+          "retry_verify",
+          "slide"
+        ],
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "plan"
+        ],
+        [
+          "plan",
+          "hover"
+        ],
+        [
+          "hover",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "verify_held"
+        ],
+        [
+          "slide",
+          "release"
+        ],
+        [
+          "release",
+          "rise"
+        ],
+        [
+          "rise",
+          "relocated"
+        ],
+        [
+          "relocated",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "verify_held": {
+          "router_field": "route",
+          "mapping": {
+            "held": "slide",
+            "retry": "retry_rise"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "relocated"
+        ]
+      },
+      "on_error": "failed"
+    }
+  }
+}

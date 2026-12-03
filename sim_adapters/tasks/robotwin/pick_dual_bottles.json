@@ -1,0 +1,58 @@
+{
+  "schema_version": "agent2policy-task/2",
+  "id": "robotwin_pick_dual_bottles",
+  "language_description": "Two aloha-agilex arms in RoboTwin 2.0's pick_dual_bottles task: pick up both bottles and hold them up in front of the robot.",
+  "goal": "End holding both bottles lifted off the table, the left bottle near (x, y) = (-0.06, -0.105) and the right bottle near (0.06, -0.105), so that the task's native success check holds when the graph finishes, within 400 recorded frames.",
+  "environment": {
+    "benchmark": "RoboTwin 2.0",
+    "env_name": "pick_dual_bottles",
+    "task_config": "demo_clean",
+    "adapter": "sim_adapters.backends.robotwin.backend:RoboTwinBackend",
+    "cameras": [
+      "head_camera",
+      "front_camera",
+      "left_camera",
+      "right_camera"
+    ],
+    "camera_width": 320,
+    "camera_height": 240,
+    "objects": [
+      "left bottle (001_bottle model 13, starts on the left, x < 0)",
+      "right bottle (001_bottle model 16, starts on the right, x > 0)"
+    ],
+    "success_text": "For each bottle its reference point (on its axis, about 12 cm above its base, i.e. mid-height) must be within 10 cm in x and within 10 cm in y of its target -- (-0.06, -0.105) for the left bottle, (0.06, -0.105) for the right bottle -- and higher than z = 0.89 m (the table top is z = 0.74 m, so the bottle is lifted about 3 cm or more). Gripper state is not checked.",
+    "reset_text": "Every scene draws the left bottle's position (x in [-0.25, -0.05], y in [0.03, 0.23]) and the right bottle's (x in [0.05, 0.25], y in [0.03, 0.23]), each standing upright with a random rotation about its own axis. Table, lighting, robot start pose and cameras are fixed (demo_clean). Under the vision profile every object pose must be measured from the cameras.",
+    "scene_seeds": {
+      "development": "{bench_root}/splits/pick_dual_bottles_gapdev.json",
+      "final": "{bench_root}/splits/pick_dual_bottles_gapfinal.json"
+    },
+    "note": "The environment is this repository's RoboTwin benchmark (benchmarks/robotwin: RoboTwin stable_2.0 @13c3c47). Scene i of a split is the i-th seed from the split's base that RoboTwin's official privileged code solves, the filter RoboTwin's eval and the benchmark's held-out split apply.",
+    "randomized": [
+      "left bottle position and rotation about its axis",
+      "right bottle position and rotation about its axis"
+    ]
+  },
+  "privileged_state": {
+    "read_only": true,
+    "scope": "task Actor poses (bottle1 = left, bottle2 = right) and both gripper-centre poses; evaluator and debugging only under the vision profile"
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.98,
+    "comparator": ">=",
+    "optimization_target": 1.0,
+    "native_success_only": true,
+    "development_episode_budget": 1500,
+    "splits": {
+      "development": {
+        "seed_start": 8500000,
+        "num_trials": 200,
+        "horizon": 400
+      },
+      "final": {
+        "seed_start": 8600000,
+        "num_trials": 500,
+        "horizon": 400
+      }
+    }
+  }
+}

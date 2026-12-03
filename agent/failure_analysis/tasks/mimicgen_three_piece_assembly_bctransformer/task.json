@@ -1,0 +1,107 @@
+{
+ "id": "three_piece_assembly_d1",
+ "language_description": "Insert piece 1 into the base, then piece 2 onto piece 1.",
+ "semantic_entities": {
+  "piece_1": {
+   "role": "manipulated_object",
+   "body": "piece_1_root",
+   "geom_prefix": "piece_1_",
+   "support": true
+  },
+  "piece_2": {
+   "role": "manipulated_object",
+   "body": "piece_2_root",
+   "geom_prefix": "piece_2_"
+  },
+  "base": {
+   "role": "placement_target",
+   "body": "base_root",
+   "geom_prefix": "base_"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_grip_site",
+   "geom_prefix": "gripper0_"
+  },
+  "table": {
+   "role": "support_surface",
+   "frame": "table_top",
+   "geom": "table_collision"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "piece_1_in_base",
+      "relation": "relative_pose",
+      "subject": "piece_1",
+      "target": "base"
+     },
+     {
+      "name": "piece_2_in_piece_1",
+      "relation": "relative_pose",
+      "subject": "piece_2",
+      "target": "piece_1"
+     },
+     {
+      "name": "piece_1_grasped",
+      "relation": "boolean",
+      "source": "piece_1.held"
+     },
+     {
+      "name": "piece_2_grasped",
+      "relation": "boolean",
+      "source": "piece_2.held"
+     },
+     {
+      "name": "piece_1_on_base",
+      "relation": "boolean",
+      "source": "piece_1.supported.base"
+     },
+     {
+      "name": "piece_2_on_piece_1",
+      "relation": "boolean",
+      "source": "piece_2.supported.piece_1"
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "piece_1": {
+    "up_axis": 2
+   },
+   "piece_2": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "base",
+   "piece_1",
+   "table"
+  ],
+  "joints": [],
+  "goal": "base"
+ },
+ "data_conventions": [
+  "Robot: one Panda arm (7 joints) with a parallel gripper; `gripper` is its grip site. 20 control steps per second.",
+  "Demos (`demo.hdf5`) store `states` = [time, qpos, qvel] of the episode's own MuJoCo model (`model_file` attribute); generator demos also `step_index` + `step_names` (its subtasks); official demos have no steps (one step, `task`)."
+ ]
+}

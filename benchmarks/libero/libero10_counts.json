@@ -1,0 +1,81 @@
+{
+ "_doc": "Official LIBERO-10 episode counts per task (task order = libero.libero.benchmark 'libero_10'); a multi-task collect splits N demos over the tasks in these proportions. Counts of physical-intelligence/libero, identical to lerobot/libero v3.0.",
+ "source": "physical-intelligence/libero@a4336d589d589045d1c56423ffdf3b88a0e19b1f meta/episodes.jsonl",
+ "libero_10": [
+  {
+   "task_id": 0,
+   "task": "put both the alphabet soup and the tomato sauce in the basket",
+   "episodes": 33,
+   "frames": 9571
+  },
+  {
+   "task_id": 1,
+   "task": "put both the cream cheese box and the butter in the basket",
+   "episodes": 49,
+   "frames": 12702
+  },
+  {
+   "task_id": 2,
+   "task": "turn on the stove and put the moka pot on it",
+   "episodes": 41,
+   "frames": 10866
+  },
+  {
+   "task_id": 3,
+   "task": "put the black bowl in the bottom drawer of the cabinet and close it",
+   "episodes": 35,
+   "frames": 8577
+  },
+  {
+   "task_id": 4,
+   "task": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+   "episodes": 38,
+   "frames": 9807
+  },
+  {
+   "task_id": 5,
+   "task": "pick up the book and place it in the back compartment of the caddy",
+   "episodes": 41,
+   "frames": 7634
+  },
+  {
+   "task_id": 6,
+   "task": "put the white mug on the plate and put the chocolate pudding to the right of the plate",
+   "episodes": 36,
+   "frames": 9020
+  },
+  {
+   "task_id": 7,
+   "task": "put both the alphabet soup and the cream cheese box in the basket",
+   "episodes": 43,
+   "frames": 11494
+  },
+  {
+   "task_id": 8,
+   "task": "put both moka pots on the stove",
+   "episodes": 29,
+   "frames": 11808
+  },
+  {
+   "task_id": 9,
+   "task": "put the yellow and white mug in the microwave and close it",
+   "episodes": 34,
+   "frames": 9990
+  }
+ ],
+ "libero_10_total": {
+  "episodes": 379,
+  "frames": 101469
+ },
+ "other_suites_fixed": {
+  "libero_spatial": 432,
+  "libero_object": 454,
+  "libero_goal": 428,
+  "total": 1314,
+  "frames": 171996
+ },
+ "all": {
+  "episodes": 1693,
+  "frames": 273465
+ }
+}

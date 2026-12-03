@@ -1,0 +1,45 @@
+name: T_right_wrist_gripper_cam
+matrix:
+- - 0.042171347599902875
+  - 0.9013212227551303
+  - 0.43109352912425575
+  - -0.06999484206423993
+- - 0.9991013878591947
+  - -0.03621149249151706
+  - -0.022025998033425004
+  - 0.0036586654456926024
+- - -0.004241959386864169
+  - 0.4316350092644643
+  - -0.9020383719985678
+  - -0.07008026212327104
+- - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+metadata:
+  method: solve_cell.py model zed_base (ChArUco, arm FK anchored)
+  runs:
+  - calibration/checkerboard_method/samples_zedxm/run_001
+  - calibration/checkerboard_method/samples_right/run_001
+  - calibration/checkerboard_method/samples_zedxm/run_002
+  - calibration/checkerboard_method/samples_right/run_002
+  - calibration/checkerboard_method/samples_zedxm/run_003
+  - calibration/checkerboard_method/samples_right/run_003
+  camera: R
+  held_out:
+    left_wrist:
+      median_px: 5.258
+      p90_px: 9.989
+      n: 839
+    left_wrist_right:
+      median_px: 4.969
+      p90_px: 9.23
+      n: 790
+    right_wrist:
+      median_px: 2.608
+      p90_px: 4.902
+      n: 683
+    zed_left:
+      median_px: 0.636
+      p90_px: 1.269
+      n: 1296

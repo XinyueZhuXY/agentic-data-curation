@@ -1,0 +1,1978 @@
+{
+ "format": "r2s-randomization/1",
+ "task": "tape",
+ "updated": "2026-11-22 tape_v3_real",
+ "stream_default": [
+  "$seed",
+  31390,
+  "$group"
+ ],
+ "params": {
+  "units": "metres, radians unless _deg/_mm; RGB effects in DN",
+  "seed_zero_exact": false,
+  "note": "Realistic default: bounded normals and muted material palettes; no psychedelic/checker/neon families. Wide profile is randomization_wide.yaml.",
+  "profile": "realistic",
+  "camera_white_balance_nominal": {
+   "zed_left": [
+    1,
+    1,
+    1
+   ],
+   "left_wrist": [
+    1,
+    1,
+    1
+   ],
+   "right_wrist": [
+    1,
+    1,
+    1
+   ]
+  },
+  "appearance_evidence": "Pilot real-vs-sim material/ISP statistics: darker cream grid and wood, moderate directional light, mild gamma and measured D405 pink cast. No histogram matching.",
+  "camera_response": {
+   "zed_left": {},
+   "left_wrist": {},
+   "right_wrist": {}
+  },
+  "response_evidence": "Per-camera baseline response from real/pilot medians (including D405 pink cast); random deviations stay mild. Not adaptive histogram matching.",
+  "nonzero_pegboard_proxy_shift_m": 0.06,
+  "recentering_note": "2026-11-17 packaging revision: measured real/sim median centring; global neutral material/ambient centres plus per-camera fixed ISP gains. No per-frame matching.",
+  "training_revision": "2026-11-17: wider drawer pose/opening and feasible settled home-posture jitter; policy observation errors are opt-in and separate.",
+  "pegboard_clearance_m": 0.012,
+  "real_cell_note": "2026-11-22 real-cell twin (tape_v3_real): seed 0 is the real-cell nominal (materialized from these nominal values, no camera jitter or image effects); nonzero seeds draw around it. Box: rear border at x=.7425 (pegboard proxy front face); box can only move toward the robots from the border.",
+  "border_front_face_x_m": 0.7455,
+  "mat_offset_table_frame_m": [
+   0.015,
+   -0.055
+  ],
+  "mat_offset_evidence": "2026-11-22: zed_left mat-boundary edge fit over 5 real frames (tape 151124 q0/14/20, hang 153558 q0/9), confirmed by the left-wrist home view; the real mat lies 5.5 cm toward the right arm and 1.5 cm farther than the inherited twin mat.",
+  "camera_response_v2": {
+   "zed_left": {
+    "contrast": 1.15,
+    "exposure": 1.0772105757544905,
+    "saturation": 0.5627977637416247
+   },
+   "left_wrist": {
+    "contrast": 1.04,
+    "exposure": 1.2093943296619876,
+    "saturation": 0.7777708055366699,
+    "gamma": 0.94
+   },
+   "right_wrist": {
+    "contrast": 0.95,
+    "exposure": 1.0508210126063542,
+    "saturation": 1.1220970071131786
+   }
+  },
+  "camera_white_balance_nominal_v2": {
+   "zed_left": [
+    0.9850493755573974,
+    0.995,
+    0.9496341892441429
+   ],
+   "left_wrist": [
+    0.9983533501087662,
+    1.0,
+    0.9659614693998344
+   ],
+   "right_wrist": [
+    1.0964431594287158,
+    0.94,
+    1.0038678174856748
+   ]
+  },
+  "camera_response_note": "2026-11-22: per-camera response now = fitted camera_gain_rgb in realcell_photometric.json (applied to every render); DR image effects are spreads around it. v2 ISP centres kept under *_v2 for reference."
+ },
+ "groups": {
+  "background": {
+   "kind": "common",
+   "stream": [
+    "$seed",
+    31390,
+    "$group"
+   ],
+   "nominal": {
+    "background.surface": "real",
+    "background.wall": "real",
+    "background.hue": 0.1,
+    "background.saturation": 0.13,
+    "background.value": 0.9,
+    "background.contrast": 0.2,
+    "background.pattern_scale": 1.0,
+    "background.wall_hue": 0.09,
+    "background.wall_value": 0.69,
+    "background.robot_gain": 1.0,
+    "background.housing_value": 0.73,
+    "background.cable_hue": 0.76,
+    "background.texture_seed": 1,
+    "background.grid_line_frac": 0.045,
+    "background.arm_shell": "white",
+    "background.arm_shell_value": 0.86,
+    "background.mat_line_blue": 1.0,
+    "background.table": "dark",
+    "background.mat_saturation": 0.6
+   },
+   "draws": [
+    {
+     "name": "background.surface",
+     "evidence": "2026-11-22: real = texture baked from the calibrated zed_left home frames (pixel-aligned real mat); others keep the appearance spread.",
+     "choice": {
+      "options": [
+       "real",
+       "grid_real",
+       "grid_light",
+       "grid_dark",
+       "wood",
+       "dark_wood",
+       "plain",
+       "cloth"
+      ],
+      "p": [
+       0.45,
+       0.3,
+       0.1,
+       0.03,
+       0.05,
+       0.02,
+       0.03,
+       0.02
+      ]
+     }
+    },
+    {
+     "name": "background.wall",
+     "choice": {
+      "options": [
+       "real",
+       "source",
+       "slats",
+       "plain",
+       "glass"
+      ],
+      "p": [
+       0.45,
+       0.3,
+       0.13,
+       0.08,
+       0.04
+      ]
+     },
+     "evidence": "2026-11-22: real = enlarged backdrop plane with the texture baked from the zed_left home frames (window, slats, ledge, desk)."
+    },
+    {
+     "name": "background.hue",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.1,
+      "sd": 0.015
+     }
+    },
+    {
+     "name": "background.saturation",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.13,
+      "sd": 0.04
+     }
+    },
+    {
+     "name": "background.value",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.9,
+      "sd": 0.06
+     }
+    },
+    {
+     "name": "background.contrast",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.2,
+      "sd": 0.04
+     }
+    },
+    {
+     "name": "background.pattern_scale",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 1,
+      "sd": 0.07
+     }
+    },
+    {
+     "name": "background.wall_hue",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.09,
+      "sd": 0.012
+     }
+    },
+    {
+     "name": "background.wall_value",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.69,
+      "sd": 0.07
+     }
+    },
+    {
+     "name": "background.robot_gain",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 1,
+      "sd": 0.045
+     }
+    },
+    {
+     "name": "background.housing_value",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.73,
+      "sd": 0.035
+     }
+    },
+    {
+     "name": "background.cable_hue",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.76,
+      "sd": 0.02
+     }
+    },
+    {
+     "name": "background.texture_seed",
+     "integers": [
+      1,
+      2147483647
+     ],
+     "evidence": "Deterministic procedural detail seed."
+    },
+    {
+     "name": "background.grid_line_frac",
+     "normal": {
+      "mean": 0.045,
+      "sd": 0.008
+     },
+     "evidence": "25.4 mm real mat grid; 0.6\u20131.7 mm line thickness engineering range, antialiased in texture UV."
+    },
+    {
+     "name": "background.arm_shell",
+     "choice": {
+      "options": [
+       "white",
+       "grey",
+       "black"
+      ],
+      "p": [
+       0.8,
+       0.08,
+       0.12
+      ]
+     },
+     "evidence": "2026-11-22 real-cell twin (tape_v3_real): real YAM upper-arm/forearm shells are white (zed mid-run frames); minority grey/black keeps the old black twin arms in support."
+    },
+    {
+     "name": "background.arm_shell_value",
+     "normal": {
+      "mean": 0.86,
+      "sd": 0.04
+     },
+     "evidence": "2026-11-22 real-cell twin (tape_v3_real): white shell brightness"
+    },
+    {
+     "name": "background.mat_line_blue",
+     "normal": {
+      "mean": 1.0,
+      "sd": 0.12
+     },
+     "evidence": "2026-11-22 real-cell twin (tape_v3_real): blue grid line strength around the real mat"
+    },
+    {
+     "name": "background.table",
+     "choice": {
+      "options": [
+       "dark",
+       "light"
+      ],
+      "p": [
+       0.6,
+       0.4
+      ]
+     },
+     "evidence": "2026-11-22: the real desk beside/behind the mat is black (zed/left-wrist home frames); the inherited beige table stays as the minority option."
+    },
+    {
+     "name": "background.mat_saturation",
+     "uniform": [
+      0.25,
+      1.15
+     ],
+     "evidence": "DR coverage 11-22: real ZED mat saturation (9) below every seed; procedural mat chroma scaled toward its luminance (foam tint and blue lines), nominal 0.6, wide range (wrist views are more saturated)"
+    }
+   ],
+   "applied_by": "randomize.materialize",
+   "reject": {
+    "rule": "python:dr_ranges.py:within_bounds",
+    "max_attempts": 4000,
+    "bounds": {
+     "background.hue": [
+      0.05,
+      0.15
+     ],
+     "background.saturation": [
+      0.03,
+      0.25
+     ],
+     "background.value": [
+      0.68,
+      0.98
+     ],
+     "background.contrast": [
+      0.1,
+      0.32
+     ],
+     "background.pattern_scale": [
+      0.82,
+      1.18
+     ],
+     "background.wall_hue": [
+      0.05,
+      0.14
+     ],
+     "background.wall_value": [
+      0.45,
+      0.82
+     ],
+     "background.robot_gain": [
+      0.88,
+      1.12
+     ],
+     "background.housing_value": [
+      0.64,
+      0.82
+     ],
+     "background.cable_hue": [
+      0.69,
+      0.82
+     ],
+     "background.grid_line_frac": [
+      0.025,
+      0.065
+     ],
+     "background.arm_shell_value": [
+      0.74,
+      0.96
+     ],
+     "background.mat_line_blue": [
+      0.7,
+      1.3
+     ],
+     "background.mat_saturation": [
+      0.25,
+      1.15
+     ]
+    }
+   }
+  },
+  "light": {
+   "kind": "common",
+   "stream": [
+    "$seed",
+    31390,
+    "$group"
+   ],
+   "nominal": {
+    "light.azimuth_deg": 45,
+    "light.elevation_deg": 80,
+    "light.key": 0.45,
+    "light.ambient": 0.5,
+    "light.temperature": 5300,
+    "light.count": 2,
+    "light.shadows": false,
+    "light.fill": 0.3,
+    "light.window": 0.25
+   },
+   "draws": [
+    {
+     "name": "light.azimuth_deg",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 45,
+      "sd": 13
+     }
+    },
+    {
+     "name": "light.elevation_deg",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 70,
+      "sd": 6
+     }
+    },
+    {
+     "name": "light.key",
+     "evidence": "Centred from 16-seed pilot against 36 tape frames/camera; moderate photometric response, independently jittered.",
+     "normal": {
+      "mean": 0.65,
+      "sd": 0.1
+     }
+    },
+    {
+     "name": "light.ambient",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.345,
+      "sd": 0.045
+     }
+    },
+    {
+     "name": "light.temperature",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 5300,
+      "sd": 450
+     }
+    },
+    {
+     "name": "light.count",
+     "evidence": "Real lab/home material palette, mostly the recorded setting; weights are engineering choices.",
+     "choice": {
+      "options": [
+       1,
+       2,
+       3
+      ],
+      "p": [
+       0.2,
+       0.65,
+       0.15
+      ]
+     }
+    },
+    {
+     "name": "light.shadows",
+     "choice": {
+      "options": [
+       false,
+       true
+      ],
+      "p": [
+       1.0,
+       0.0
+      ]
+     },
+     "evidence": "no cast shadows anywhere (real shadows faint/diffuse; MuJoCo shadows are hard and also fall on the backdrop/sill); shading only from ambient + key + fill + window lights"
+    }
+   ],
+   "applied_by": "randomize.materialize",
+   "reject": {
+    "rule": "python:dr_ranges.py:within_bounds",
+    "max_attempts": 4000,
+    "bounds": {
+     "light.azimuth_deg": [
+      10,
+      80
+     ],
+     "light.elevation_deg": [
+      50,
+      85
+     ],
+     "light.key": [
+      0.4,
+      0.95
+     ],
+     "light.ambient": [
+      0.2,
+      0.46
+     ],
+     "light.temperature": [
+      4000,
+      6500
+     ]
+    }
+   }
+  },
+  "image": {
+   "kind": "common",
+   "stream": [
+    "$seed",
+    31390,
+    "$group"
+   ],
+   "nominal": {
+    "image.brightness": 0,
+    "image.contrast": 1,
+    "image.saturation": 1,
+    "image.hue_deg": 0,
+    "image.white_balance": 1,
+    "image.gamma": 1,
+    "image.exposure": 1,
+    "image.noise_dn": 0,
+    "image.blur_sigma_px": 0,
+    "image.jpeg_quality": 100,
+    "image.vignette": 0,
+    "image.frame_exposure": 0,
+    "image.pose_mm": 0,
+    "image.focal_error": 0
+   },
+   "draws": [
+    {
+     "name": "image.brightness",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0,
+      "sd": 3
+     }
+    },
+    {
+     "name": "image.contrast",
+     "evidence": "Centred from 16-seed pilot against 36 tape frames/camera; moderate photometric response, independently jittered.",
+     "normal": {
+      "mean": 1.05,
+      "sd": 0.035
+     }
+    },
+    {
+     "name": "image.saturation",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 1,
+      "sd": 0.04
+     }
+    },
+    {
+     "name": "image.hue_deg",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0,
+      "sd": 0.7
+     }
+    },
+    {
+     "name": "image.white_balance",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 1,
+      "sd": 0.025
+     }
+    },
+    {
+     "name": "image.gamma",
+     "evidence": "Centred from 16-seed pilot against 36 tape frames/camera; moderate photometric response, independently jittered.",
+     "normal": {
+      "mean": 1.12,
+      "sd": 0.035
+     }
+    },
+    {
+     "name": "image.exposure",
+     "evidence": "widened 11-22: the insert/place teleop days show right-wrist frames ~40% brighter than the twin at the same gain (auto exposure); range 0.8-1.35",
+     "normal": {
+      "mean": 1.0,
+      "sd": 0.09
+     }
+    },
+    {
+     "name": "image.noise_dn",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 1,
+      "sd": 0.5
+     }
+    },
+    {
+     "name": "image.blur_sigma_px",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.25,
+      "sd": 0.18
+     }
+    },
+    {
+     "name": "image.jpeg_quality",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 94,
+      "sd": 2.5
+     }
+    },
+    {
+     "name": "image.vignette",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.025,
+      "sd": 0.015
+     }
+    },
+    {
+     "name": "image.frame_exposure",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.007,
+      "sd": 0.004
+     }
+    },
+    {
+     "name": "image.pose_mm",
+     "const": 0,
+     "evidence": "Camera perturbations are applied once per episode by the separate camera group, not image warps."
+    },
+    {
+     "name": "image.focal_error",
+     "const": 0,
+     "evidence": "Camera perturbations are applied once per episode by the separate camera group, not image warps."
+    }
+   ],
+   "applied_by": "randomize.materialize",
+   "reject": {
+    "rule": "python:dr_ranges.py:within_bounds",
+    "max_attempts": 4000,
+    "bounds": {
+     "image.brightness": [
+      -7,
+      7
+     ],
+     "image.contrast": [
+      0.96,
+      1.14
+     ],
+     "image.saturation": [
+      0.9,
+      1.1
+     ],
+     "image.hue_deg": [
+      -2,
+      2
+     ],
+     "image.white_balance": [
+      0.94,
+      1.06
+     ],
+     "image.gamma": [
+      1.03,
+      1.21
+     ],
+     "image.exposure": [
+      0.8,
+      1.35
+     ],
+     "image.noise_dn": [
+      0,
+      2.2
+     ],
+     "image.blur_sigma_px": [
+      0,
+      0.65
+     ],
+     "image.jpeg_quality": [
+      86,
+      100
+     ],
+     "image.vignette": [
+      0,
+      0.065
+     ],
+     "image.frame_exposure": [
+      0,
+      0.016
+     ]
+    }
+   }
+  },
+  "tape": {
+   "kind": "task/size",
+   "stream": [
+    "$seed",
+    31390,
+    "$group"
+   ],
+   "nominal": {
+    "tape.od": 0.093,
+    "tape.id": 0.076,
+    "tape.height": 0.024,
+    "tape.mass": 0.055,
+    "tape.x": 0.3372,
+    "tape.y": -0.0851,
+    "tape.yaw_deg": 0,
+    "tape.blue_hue": 0.635,
+    "tape.saturation": 0.7,
+    "tape.value": 0.62,
+    "tape.core_value": 0.8,
+    "tape.colour": "blue"
+   },
+   "draws": [
+    {
+     "name": "tape.od",
+     "evidence": "OD 9.3 cm",
+     "normal": {
+      "mean": 0.093,
+      "sd": 0.0015
+     }
+    },
+    {
+     "name": "tape.id",
+     "evidence": "core opening 7.6 cm",
+     "normal": {
+      "mean": 0.076,
+      "sd": 0.0008
+     }
+    },
+    {
+     "name": "tape.height",
+     "evidence": "width 2.4 cm",
+     "normal": {
+      "mean": 0.024,
+      "sd": 0.0008
+     }
+    },
+    {
+     "name": "tape.mass",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.055,
+      "sd": 0.004
+     }
+    },
+    {
+     "name": "tape.x",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.352,
+      "sd": 0.024
+     }
+    },
+    {
+     "name": "tape.y",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": -0.101,
+      "sd": 0.046
+     }
+    },
+    {
+     "name": "tape.yaw_deg",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0,
+      "sd": 55
+     }
+    },
+    {
+     "name": "tape.blue_hue",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.62,
+      "sd": 0.012
+     }
+    },
+    {
+     "name": "tape.saturation",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.62,
+      "sd": 0.08
+     }
+    },
+    {
+     "name": "tape.value",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.7,
+      "sd": 0.06
+     }
+    },
+    {
+     "name": "tape.core_value",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.75,
+      "sd": 0.05
+     }
+    },
+    {
+     "name": "tape.colour",
+     "choice": {
+      "options": [
+       "blue",
+       "beige",
+       "black",
+       "green"
+      ],
+      "p": [
+       0.95,
+       0.03,
+       0.01,
+       0.01
+      ]
+     },
+     "evidence": "Real lab/home material palette, mostly the recorded setting; weights are engineering choices."
+    }
+   ],
+   "applied_by": "randomize.materialize",
+   "reject": {
+    "rule": "python:dr_ranges.py:within_bounds",
+    "max_attempts": 4000,
+    "bounds": {
+     "tape.od": [
+      0.089,
+      0.097
+     ],
+     "tape.id": [
+      0.074,
+      0.078
+     ],
+     "tape.height": [
+      0.0225,
+      0.0255
+     ],
+     "tape.mass": [
+      0.047,
+      0.064
+     ],
+     "tape.x": [
+      0.3,
+      0.395
+     ],
+     "tape.y": [
+      -0.18,
+      -0.04
+     ],
+     "tape.yaw_deg": [
+      -180,
+      180
+     ],
+     "tape.blue_hue": [
+      0.58,
+      0.66
+     ],
+     "tape.saturation": [
+      0.38,
+      0.85
+     ],
+     "tape.value": [
+      0.5,
+      0.9
+     ],
+     "tape.core_value": [
+      0.56,
+      0.9
+     ]
+    }
+   }
+  },
+  "box": {
+   "kind": "task/size",
+   "stream": [
+    "$seed",
+    31390,
+    "$group"
+   ],
+   "nominal": {
+    "box.length": 0.25,
+    "box.width": 0.157,
+    "box.height": 0.155,
+    "box.opening": 0.18,
+    "box.split": 0,
+    "box.wall_scale": 1,
+    "box.notch_width": 0.052,
+    "box.notch_depth": 0.022,
+    "box.dx": 0.029,
+    "box.dy": 0.007,
+    "box.yaw_deg": 1.4,
+    "box.mass": 0.7,
+    "box.frictionloss": 0.35,
+    "box.damping": 1,
+    "box.hue": 0.1,
+    "box.saturation": 0.03,
+    "box.value": 0.82,
+    "box.material": "white",
+    "box.droop_mm": 5.0,
+    "box.play_mm": 0.0,
+    "box.drawer_wall_scale": 1.0,
+    "box.housing_wall_scale": 1.0,
+    "box.drawer_depth_scale": 1.0,
+    "box.drawer_width_clear": 1.0,
+    "box.ear_height_scale": 1.0,
+    "box.drawer_value_delta": 0.0,
+    "box.drawer_specular": 0.12,
+    "box.seam_dark": 0.75,
+    "box.stop_timeconst": 0.01,
+    "box.bottom_offset": 0.0
+   },
+   "draws": [
+    {
+     "name": "box.length",
+     "normal": {
+      "mean": 0.25,
+      "sd": 0.002
+     }
+    },
+    {
+     "name": "box.width",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.157,
+      "sd": 0.002
+     }
+    },
+    {
+     "name": "box.height",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.157,
+      "sd": 0.003
+     }
+    },
+    {
+     "name": "box.opening",
+     "evidence": "intended medium opening 18 cm, randomized 16-20 cm (the two logged real runs sat at 160/149 mm)",
+     "normal": {
+      "mean": 0.18,
+      "sd": 0.012
+     }
+    },
+    {
+     "name": "box.split",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0,
+      "sd": 0.0006
+     }
+    },
+    {
+     "name": "box.wall_scale",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 1,
+      "sd": 0.04
+     }
+    },
+    {
+     "name": "box.notch_width",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.052,
+      "sd": 0.002
+     }
+    },
+    {
+     "name": "box.notch_depth",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.022,
+      "sd": 0.0015
+     }
+    },
+    {
+     "name": "box.dx",
+     "evidence": "2026-11-22: real box stands against the rear border; image fit (zed corner keypoints + zed edge chamfer, run real_tape_e500_20261121-151124) puts it at v2 nominal +29 mm; it can only move toward the robots (half-normal, sd 12 mm, up to 40 mm).",
+     "halfnormal": {
+      "top": 0.029,
+      "sd": 0.012,
+      "sign": -1
+     }
+    },
+    {
+     "name": "box.dy",
+     "evidence": "User TRAINING_DR_BRIEF.md part B (2026-11-17); opening sd 12 mm assumed because only its mean/bounds were specified.",
+     "normal": {
+      "mean": 0.007,
+      "sd": 0.012
+     }
+    },
+    {
+     "name": "box.yaw_deg",
+     "evidence": "User TRAINING_DR_BRIEF.md part B (2026-11-17); opening sd 12 mm assumed because only its mean/bounds were specified.",
+     "normal": {
+      "mean": 1.4,
+      "sd": 2.5
+     }
+    },
+    {
+     "name": "box.mass",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.7,
+      "sd": 0.025
+     }
+    },
+    {
+     "name": "box.frictionloss",
+     "evidence": "slide friction / break-away (stiction): wide",
+     "uniform": [
+      0.2,
+      0.6
+     ]
+    },
+    {
+     "name": "box.damping",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 1,
+      "sd": 0.08
+     }
+    },
+    {
+     "name": "box.hue",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.1,
+      "sd": 0.015
+     }
+    },
+    {
+     "name": "box.saturation",
+     "evidence": "Realistic default: centred on person dimensions, the four 2026-11-16 tape episodes, source material colours and moderate indoor conditions; engineering spread, not population frequencies.",
+     "normal": {
+      "mean": 0.08,
+      "sd": 0.025
+     }
+    },
+    {
+     "name": "box.value",
+     "evidence": "2026-11-22: real box renders ~12% darker than a pure-white twin box in the zed home frames (photometric fit); DR around it.",
+     "normal": {
+      "mean": 0.85,
+      "sd": 0.05
+     }
+    },
+    {
+     "name": "box.material",
+     "choice": {
+      "options": [
+       "white",
+       "offwhite",
+       "grey",
+       "wood",
+       "pastel"
+      ],
+      "p": [
+       0.7,
+       0.2,
+       0.04,
+       0.04,
+       0.02
+      ]
+     },
+     "evidence": "Real lab/home material palette, mostly the recorded setting; weights are engineering choices."
+    },
+    {
+     "name": "box.droop_mm",
+     "uniform": [
+      0.0,
+      8.0
+     ],
+     "evidence": "real top drawer sags nose-down when pulled out (housing clearance); front drop at 20 cm open, scaled with the opening; 0-15 mm, nominal 5 (not measured) | capped at 8 mm (10 mm still caught once in 20): a drop > ~12 mm makes the front catch the bottom drawer on push-to-close (4/20 privileged code failures at 12-15 mm, all others passed); the real 8 mm gap to the bottom drawer bounds the real sag too"
+    },
+    {
+     "name": "box.play_mm",
+     "uniform": [
+      -1.5,
+      1.5
+     ],
+     "evidence": "lateral play of the top drawer in the housing (spring-centred slide, mm)"
+    },
+    {
+     "name": "box.drawer_wall_scale",
+     "uniform": [
+      0.88,
+      1.12
+     ],
+     "evidence": "drawer wall/front thickness, +-12%"
+    },
+    {
+     "name": "box.housing_wall_scale",
+     "uniform": [
+      0.88,
+      1.12
+     ],
+     "evidence": "housing panel/lip thickness, +-12%"
+    },
+    {
+     "name": "box.drawer_depth_scale",
+     "uniform": [
+      0.94,
+      1.0
+     ],
+     "evidence": "drawer inner depth (shorter only: no interpenetration with the housing back)"
+    },
+    {
+     "name": "box.drawer_width_clear",
+     "uniform": [
+      0.96,
+      1.0
+     ],
+     "evidence": "drawer width / housing clearance (narrower only)"
+    },
+    {
+     "name": "box.ear_height_scale",
+     "uniform": [
+      0.88,
+      1.12
+     ],
+     "evidence": "front-panel ear height relative to the notch depth"
+    },
+    {
+     "name": "box.drawer_value_delta",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "drawer vs housing white: brightness difference"
+    },
+    {
+     "name": "box.drawer_specular",
+     "uniform": [
+      0.05,
+      0.3
+     ],
+     "evidence": "drawer roughness/specular differs from the housing"
+    },
+    {
+     "name": "box.seam_dark",
+     "uniform": [
+      0.5,
+      0.95
+     ],
+     "evidence": "visible seam/gap lines at the housing front (relative brightness)"
+    },
+    {
+     "name": "box.stop_timeconst",
+     "uniform": [
+      0.005,
+      0.03
+     ],
+     "evidence": "slide end-stop softness (solreflimit time constant, s)"
+    },
+    {
+     "name": "box.bottom_offset",
+     "uniform": [
+      0.0,
+      0.01
+     ],
+     "evidence": "bottom drawer slightly pulled out (m)"
+    }
+   ],
+   "applied_by": "randomize.materialize",
+   "reject": {
+    "rule": "python:dr_ranges.py:within_bounds",
+    "max_attempts": 4000,
+    "bounds": {
+     "box.length": [
+      0.245,
+      0.255
+     ],
+     "box.width": [
+      0.152,
+      0.162
+     ],
+     "box.height": [
+      0.15,
+      0.165
+     ],
+     "box.opening": [
+      0.16,
+      0.2
+     ],
+     "box.split": [
+      -0.0015,
+      0.0015
+     ],
+     "box.wall_scale": [
+      0.9,
+      1.1
+     ],
+     "box.notch_width": [
+      0.046,
+      0.058
+     ],
+     "box.notch_depth": [
+      0.018,
+      0.024
+     ],
+     "box.dx": [
+      -0.011,
+      0.029
+     ],
+     "box.dy": [
+      -0.023,
+      0.037
+     ],
+     "box.yaw_deg": [
+      -4.4,
+      7.2
+     ],
+     "box.mass": [
+      0.64,
+      0.76
+     ],
+     "box.frictionloss": [
+      0.2,
+      0.6
+     ],
+     "box.damping": [
+      0.8,
+      1.2
+     ],
+     "box.hue": [
+      0.05,
+      0.15
+     ],
+     "box.saturation": [
+      0.02,
+      0.15
+     ],
+     "box.value": [
+      0.7,
+      0.98
+     ],
+     "box.droop_mm": [
+      0,
+      8
+     ],
+     "box.play_mm": [
+      -1.5,
+      1.5
+     ],
+     "box.drawer_wall_scale": [
+      0.88,
+      1.12
+     ],
+     "box.housing_wall_scale": [
+      0.88,
+      1.12
+     ],
+     "box.drawer_depth_scale": [
+      0.94,
+      1.0
+     ],
+     "box.drawer_width_clear": [
+      0.96,
+      1.0
+     ],
+     "box.ear_height_scale": [
+      0.88,
+      1.12
+     ],
+     "box.drawer_value_delta": [
+      -0.06,
+      0.06
+     ],
+     "box.drawer_specular": [
+      0.05,
+      0.3
+     ],
+     "box.seam_dark": [
+      0.5,
+      0.95
+     ],
+     "box.stop_timeconst": [
+      0.005,
+      0.03
+     ],
+     "box.bottom_offset": [
+      0.0,
+      0.01
+     ]
+    }
+   }
+  },
+  "camera": {
+   "kind": "common",
+   "stream": [
+    "$seed",
+    31390,
+    "$group"
+   ],
+   "nominal": {
+    "camera.zed_left.tx_mm": 0,
+    "camera.zed_left.ty_mm": 0,
+    "camera.zed_left.tz_mm": 0,
+    "camera.zed_left.rx_deg": 0,
+    "camera.zed_left.ry_deg": 0,
+    "camera.zed_left.rz_deg": 0,
+    "camera.zed_left.focal_gain": 1,
+    "camera.zed_left.cx_px": 0,
+    "camera.zed_left.cy_px": 0,
+    "camera.left_wrist.tx_mm": 0,
+    "camera.left_wrist.ty_mm": 0,
+    "camera.left_wrist.tz_mm": 0,
+    "camera.left_wrist.rx_deg": 0,
+    "camera.left_wrist.ry_deg": 0,
+    "camera.left_wrist.rz_deg": 0,
+    "camera.left_wrist.focal_gain": 1,
+    "camera.left_wrist.cx_px": 0,
+    "camera.left_wrist.cy_px": 0,
+    "camera.right_wrist.tx_mm": 0,
+    "camera.right_wrist.ty_mm": 0,
+    "camera.right_wrist.tz_mm": 0,
+    "camera.right_wrist.rx_deg": 0,
+    "camera.right_wrist.ry_deg": 0,
+    "camera.right_wrist.rz_deg": 0,
+    "camera.right_wrist.focal_gain": 1,
+    "camera.right_wrist.cx_px": 0,
+    "camera.right_wrist.cy_px": 0,
+    "camera.zed_left.k1": 0.0,
+    "camera.left_wrist.k1": 0.0,
+    "camera.right_wrist.k1": 0.0
+   },
+   "draws": [
+    {
+     "name": "camera.zed_left.tx_mm",
+     "normal": {
+      "mean": 0,
+      "sd": 2.5
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.zed_left.ty_mm",
+     "normal": {
+      "mean": 0,
+      "sd": 2.5
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.zed_left.tz_mm",
+     "normal": {
+      "mean": 0,
+      "sd": 2.5
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.zed_left.rx_deg",
+     "normal": {
+      "mean": 0,
+      "sd": 0.25
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.zed_left.ry_deg",
+     "normal": {
+      "mean": 0,
+      "sd": 0.25
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.zed_left.rz_deg",
+     "normal": {
+      "mean": 0,
+      "sd": 0.25
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.zed_left.focal_gain",
+     "normal": {
+      "mean": 1,
+      "sd": 0.008
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.zed_left.cx_px",
+     "normal": {
+      "mean": 0,
+      "sd": 2.5
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.zed_left.cy_px",
+     "normal": {
+      "mean": 0,
+      "sd": 2.5
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.left_wrist.tx_mm",
+     "normal": {
+      "mean": 0,
+      "sd": 1.7
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.left_wrist.ty_mm",
+     "normal": {
+      "mean": 0,
+      "sd": 1.7
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.left_wrist.tz_mm",
+     "normal": {
+      "mean": 0,
+      "sd": 1.7
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.left_wrist.rx_deg",
+     "normal": {
+      "mean": 0,
+      "sd": 0.8
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.left_wrist.ry_deg",
+     "normal": {
+      "mean": 0,
+      "sd": 0.8
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.left_wrist.rz_deg",
+     "normal": {
+      "mean": 0,
+      "sd": 0.8
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.left_wrist.focal_gain",
+     "normal": {
+      "mean": 1,
+      "sd": 0.008
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.left_wrist.cx_px",
+     "normal": {
+      "mean": 0,
+      "sd": 2.5
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.left_wrist.cy_px",
+     "normal": {
+      "mean": 0,
+      "sd": 2.5
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.right_wrist.tx_mm",
+     "normal": {
+      "mean": 0,
+      "sd": 1.7
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.right_wrist.ty_mm",
+     "normal": {
+      "mean": 0,
+      "sd": 1.7
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.right_wrist.tz_mm",
+     "normal": {
+      "mean": 0,
+      "sd": 1.7
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.right_wrist.rx_deg",
+     "normal": {
+      "mean": 0,
+      "sd": 0.8
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.right_wrist.ry_deg",
+     "normal": {
+      "mean": 0,
+      "sd": 0.8
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.right_wrist.rz_deg",
+     "normal": {
+      "mean": 0,
+      "sd": 0.8
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.right_wrist.focal_gain",
+     "normal": {
+      "mean": 1,
+      "sd": 0.008
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.right_wrist.cx_px",
+     "normal": {
+      "mean": 0,
+      "sd": 2.5
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.right_wrist.cy_px",
+     "normal": {
+      "mean": 0,
+      "sd": 2.5
+     },
+     "evidence": "calibration error DR (wrists +-1.5 deg / +-3 mm, ZED +-0.5 deg / +-5 mm, fx/fy +-1-2 %, cx/cy +-3-5 px; covers the left wrist 1-5 deg / 3 mm calibration disagreement in the tails)"
+    },
+    {
+     "name": "camera.zed_left.k1",
+     "normal": {
+      "mean": 0,
+      "sd": 0.015
+     },
+     "evidence": "radial lens distortion jitter (applied as an image remap in visual_dr.augment)"
+    },
+    {
+     "name": "camera.left_wrist.k1",
+     "normal": {
+      "mean": 0,
+      "sd": 0.015
+     },
+     "evidence": "radial lens distortion jitter (applied as an image remap in visual_dr.augment)"
+    },
+    {
+     "name": "camera.right_wrist.k1",
+     "normal": {
+      "mean": 0,
+      "sd": 0.015
+     },
+     "evidence": "radial lens distortion jitter (applied as an image remap in visual_dr.augment)"
+    }
+   ],
+   "applied_by": "randomize.materialize cameras only",
+   "reject": {
+    "rule": "python:dr_ranges.py:within_bounds",
+    "max_attempts": 4000,
+    "bounds": {
+     "camera.zed_left.tx_mm": [
+      -5,
+      5
+     ],
+     "camera.zed_left.ty_mm": [
+      -5,
+      5
+     ],
+     "camera.zed_left.tz_mm": [
+      -5,
+      5
+     ],
+     "camera.zed_left.rx_deg": [
+      -1,
+      1
+     ],
+     "camera.zed_left.ry_deg": [
+      -1,
+      1
+     ],
+     "camera.zed_left.rz_deg": [
+      -1,
+      1
+     ],
+     "camera.zed_left.focal_gain": [
+      0.985,
+      1.015
+     ],
+     "camera.zed_left.cx_px": [
+      -4,
+      4
+     ],
+     "camera.zed_left.cy_px": [
+      -4,
+      4
+     ],
+     "camera.left_wrist.tx_mm": [
+      -3,
+      3
+     ],
+     "camera.left_wrist.ty_mm": [
+      -3,
+      3
+     ],
+     "camera.left_wrist.tz_mm": [
+      -3,
+      3
+     ],
+     "camera.left_wrist.rx_deg": [
+      -1.5,
+      1.5
+     ],
+     "camera.left_wrist.ry_deg": [
+      -1.5,
+      1.5
+     ],
+     "camera.left_wrist.rz_deg": [
+      -1.5,
+      1.5
+     ],
+     "camera.left_wrist.focal_gain": [
+      0.985,
+      1.015
+     ],
+     "camera.left_wrist.cx_px": [
+      -4,
+      4
+     ],
+     "camera.left_wrist.cy_px": [
+      -4,
+      4
+     ],
+     "camera.right_wrist.tx_mm": [
+      -3,
+      3
+     ],
+     "camera.right_wrist.ty_mm": [
+      -3,
+      3
+     ],
+     "camera.right_wrist.tz_mm": [
+      -3,
+      3
+     ],
+     "camera.right_wrist.rx_deg": [
+      -1.5,
+      1.5
+     ],
+     "camera.right_wrist.ry_deg": [
+      -1.5,
+      1.5
+     ],
+     "camera.right_wrist.rz_deg": [
+      -1.5,
+      1.5
+     ],
+     "camera.right_wrist.focal_gain": [
+      0.985,
+      1.015
+     ],
+     "camera.right_wrist.cx_px": [
+      -4,
+      4
+     ],
+     "camera.right_wrist.cy_px": [
+      -4,
+      4
+     ],
+     "camera.zed_left.k1": [
+      -0.04,
+      0.04
+     ],
+     "camera.left_wrist.k1": [
+      -0.04,
+      0.04
+     ],
+     "camera.right_wrist.k1": [
+      -0.04,
+      0.04
+     ]
+    }
+   }
+  },
+  "robot_start": {
+   "kind": "task/robot",
+   "stream": [
+    "$seed",
+    31390,
+    "$group"
+   ],
+   "nominal": {
+    "robot_start.left_joint1": 0.0,
+    "robot_start.left_joint2": 0.0,
+    "robot_start.left_joint3": 0.0,
+    "robot_start.left_joint4": 0.0,
+    "robot_start.left_joint5": 0.0,
+    "robot_start.left_joint6": 0.0,
+    "robot_start.right_joint1": 0.0,
+    "robot_start.right_joint2": 0.0,
+    "robot_start.right_joint3": 0.0,
+    "robot_start.right_joint4": 0.0,
+    "robot_start.right_joint5": 0.0,
+    "robot_start.right_joint6": 0.0
+   },
+   "draws": [
+    {
+     "name": "robot_start.left_joint1",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "User part B: home plus bounded normal; source joints 2/3 are at their lower limit, so reject negative starts for those joints."
+    },
+    {
+     "name": "robot_start.left_joint2",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "User part B: home plus bounded normal; source joints 2/3 are at their lower limit, so reject negative starts for those joints."
+    },
+    {
+     "name": "robot_start.left_joint3",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "User part B: home plus bounded normal; source joints 2/3 are at their lower limit, so reject negative starts for those joints."
+    },
+    {
+     "name": "robot_start.left_joint4",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "User part B: home plus bounded normal; source joints 2/3 are at their lower limit, so reject negative starts for those joints."
+    },
+    {
+     "name": "robot_start.left_joint5",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "User part B: home plus bounded normal; source joints 2/3 are at their lower limit, so reject negative starts for those joints."
+    },
+    {
+     "name": "robot_start.left_joint6",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "User part B: home plus bounded normal; source joints 2/3 are at their lower limit, so reject negative starts for those joints."
+    },
+    {
+     "name": "robot_start.right_joint1",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "User part B: home plus bounded normal; source joints 2/3 are at their lower limit, so reject negative starts for those joints."
+    },
+    {
+     "name": "robot_start.right_joint2",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "User part B: home plus bounded normal; source joints 2/3 are at their lower limit, so reject negative starts for those joints."
+    },
+    {
+     "name": "robot_start.right_joint3",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "User part B: home plus bounded normal; source joints 2/3 are at their lower limit, so reject negative starts for those joints."
+    },
+    {
+     "name": "robot_start.right_joint4",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "User part B: home plus bounded normal; source joints 2/3 are at their lower limit, so reject negative starts for those joints."
+    },
+    {
+     "name": "robot_start.right_joint5",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "User part B: home plus bounded normal; source joints 2/3 are at their lower limit, so reject negative starts for those joints."
+    },
+    {
+     "name": "robot_start.right_joint6",
+     "normal": {
+      "mean": 0.0,
+      "sd": 0.025
+     },
+     "evidence": "User part B: home plus bounded normal; source joints 2/3 are at their lower limit, so reject negative starts for those joints."
+    }
+   ],
+   "reject": {
+    "rule": "python:dr_ranges.py:within_bounds",
+    "max_attempts": 100000,
+    "bounds": {
+     "robot_start.left_joint1": [
+      -0.05,
+      0.05
+     ],
+     "robot_start.left_joint2": [
+      0.0,
+      0.05
+     ],
+     "robot_start.left_joint3": [
+      0.0,
+      0.05
+     ],
+     "robot_start.left_joint4": [
+      -0.05,
+      0.05
+     ],
+     "robot_start.left_joint5": [
+      -0.05,
+      0.05
+     ],
+     "robot_start.left_joint6": [
+      -0.05,
+      0.05
+     ],
+     "robot_start.right_joint1": [
+      -0.05,
+      0.05
+     ],
+     "robot_start.right_joint2": [
+      0.0,
+      0.05
+     ],
+     "robot_start.right_joint3": [
+      0.0,
+      0.05
+     ],
+     "robot_start.right_joint4": [
+      -0.05,
+      0.05
+     ],
+     "robot_start.right_joint5": [
+      -0.05,
+      0.05
+     ],
+     "robot_start.right_joint6": [
+      -0.05,
+      0.05
+     ]
+    }
+   }
+  },
+  "wide": {
+   "kind": "visual",
+   "nominal": {
+    "wide.on": false
+   },
+   "draws": [
+    {
+     "name": "wide.on",
+     "choice": {
+      "options": [
+       false,
+       true
+      ],
+      "p": [
+       0.5,
+       0.5
+      ]
+     },
+     "evidence": "~50% realistic (close to real), ~50% wide visual randomization (core/wide_dr.py); physics unchanged"
+    }
+   ]
+  },
+  "arm_calib": {
+   "kind": "calibration",
+   "nominal": {
+    "arm_calib.right_base.dx_mm": 0.0,
+    "arm_calib.right_base.dy_mm": 0.0,
+    "arm_calib.right_base.dz_mm": 0.0,
+    "arm_calib.right_base.roll_deg": 0.0,
+    "arm_calib.right_base.pitch_deg": 0.0,
+    "arm_calib.right_base.yaw_deg": 0.0
+   },
+   "draws": [
+    {
+     "name": "arm_calib.right_base.dx_mm",
+     "normal": {
+      "mean": 0,
+      "sd": 2.0
+     },
+     "evidence": "arm-to-arm calibration (right base vs left, +-3-5 mm / +-0.5-1 deg; the twin used two calibrations 12.6 mm / 1.2 deg apart)"
+    },
+    {
+     "name": "arm_calib.right_base.dy_mm",
+     "normal": {
+      "mean": 0,
+      "sd": 2.0
+     },
+     "evidence": "arm-to-arm calibration (right base vs left, +-3-5 mm / +-0.5-1 deg; the twin used two calibrations 12.6 mm / 1.2 deg apart)"
+    },
+    {
+     "name": "arm_calib.right_base.dz_mm",
+     "normal": {
+      "mean": 0,
+      "sd": 2.0
+     },
+     "evidence": "arm-to-arm calibration (right base vs left, +-3-5 mm / +-0.5-1 deg; the twin used two calibrations 12.6 mm / 1.2 deg apart)"
+    },
+    {
+     "name": "arm_calib.right_base.roll_deg",
+     "normal": {
+      "mean": 0,
+      "sd": 0.4
+     },
+     "evidence": "arm-to-arm calibration (right base vs left, +-3-5 mm / +-0.5-1 deg; the twin used two calibrations 12.6 mm / 1.2 deg apart)"
+    },
+    {
+     "name": "arm_calib.right_base.pitch_deg",
+     "normal": {
+      "mean": 0,
+      "sd": 0.4
+     },
+     "evidence": "arm-to-arm calibration (right base vs left, +-3-5 mm / +-0.5-1 deg; the twin used two calibrations 12.6 mm / 1.2 deg apart)"
+    },
+    {
+     "name": "arm_calib.right_base.yaw_deg",
+     "normal": {
+      "mean": 0,
+      "sd": 0.4
+     },
+     "evidence": "arm-to-arm calibration (right base vs left, +-3-5 mm / +-0.5-1 deg; the twin used two calibrations 12.6 mm / 1.2 deg apart)"
+    }
+   ],
+   "reject": {
+    "rule": "python:dr_ranges.py:within_bounds",
+    "max_attempts": 200,
+    "bounds": {
+     "arm_calib.right_base.dx_mm": [
+      -6,
+      6
+     ],
+     "arm_calib.right_base.dy_mm": [
+      -6,
+      6
+     ],
+     "arm_calib.right_base.dz_mm": [
+      -6,
+      6
+     ],
+     "arm_calib.right_base.roll_deg": [
+      -1.2,
+      1.2
+     ],
+     "arm_calib.right_base.pitch_deg": [
+      -1.2,
+      1.2
+     ],
+     "arm_calib.right_base.yaw_deg": [
+      -1.2,
+      1.2
+     ]
+    }
+   }
+  }
+ }
+}

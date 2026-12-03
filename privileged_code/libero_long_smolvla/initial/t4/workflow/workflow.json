@@ -1,0 +1,1831 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "libero10_t4_mugs_on_plates",
+    "description": "Put the white mug on the left plate and the yellow-and-white mug on the right plate."
+  },
+  "nodes": {
+    "perceive_scene": {
+      "type": "subgraph",
+      "ref": "perceive_scene"
+    },
+    "done": {
+      "type": "end",
+      "status": "success"
+    },
+    "abort": {
+      "type": "end",
+      "status": "failure"
+    },
+    "grasp_white": {
+      "type": "subgraph",
+      "ref": "grasp_white"
+    },
+    "regrasp_white": {
+      "type": "subgraph",
+      "ref": "regrasp_white"
+    },
+    "place_white": {
+      "type": "subgraph",
+      "inputs": {
+        "plate_obb": {
+          "$ref": "perceive_scene.left_plate_obb"
+        },
+        "grasp_pose": {
+          "$ref": "grasp_white.grasp_pose"
+        },
+        "mug_center": {
+          "$ref": "grasp_white.mug_center"
+        },
+        "tcp_above_base_m": {
+          "$ref": "grasp_white.tcp_above_base_m"
+        }
+      },
+      "ref": "place_white"
+    },
+    "place_white_b": {
+      "type": "subgraph",
+      "inputs": {
+        "plate_obb": {
+          "$ref": "perceive_scene.left_plate_obb"
+        },
+        "grasp_pose": {
+          "$ref": "regrasp_white.grasp_pose"
+        },
+        "mug_center": {
+          "$ref": "regrasp_white.mug_center"
+        },
+        "tcp_above_base_m": {
+          "$ref": "regrasp_white.tcp_above_base_m"
+        }
+      },
+      "ref": "place_white_b"
+    },
+    "verify_white": {
+      "type": "subgraph",
+      "inputs": {
+        "plate_obb": {
+          "$ref": "perceive_scene.left_plate_obb"
+        }
+      },
+      "ref": "verify_white"
+    },
+    "verify_white_b": {
+      "type": "subgraph",
+      "inputs": {
+        "plate_obb": {
+          "$ref": "perceive_scene.left_plate_obb"
+        }
+      },
+      "ref": "verify_white_b"
+    },
+    "grasp_yellow": {
+      "type": "subgraph",
+      "ref": "grasp_yellow"
+    },
+    "regrasp_yellow": {
+      "type": "subgraph",
+      "ref": "regrasp_yellow"
+    },
+    "place_yellow": {
+      "type": "subgraph",
+      "inputs": {
+        "plate_obb": {
+          "$ref": "perceive_scene.right_plate_obb"
+        },
+        "grasp_pose": {
+          "$ref": "grasp_yellow.grasp_pose"
+        },
+        "mug_center": {
+          "$ref": "grasp_yellow.mug_center"
+        },
+        "tcp_above_base_m": {
+          "$ref": "grasp_yellow.tcp_above_base_m"
+        }
+      },
+      "ref": "place_yellow"
+    },
+    "place_yellow_b": {
+      "type": "subgraph",
+      "inputs": {
+        "plate_obb": {
+          "$ref": "perceive_scene.right_plate_obb"
+        },
+        "grasp_pose": {
+          "$ref": "regrasp_yellow.grasp_pose"
+        },
+        "mug_center": {
+          "$ref": "regrasp_yellow.mug_center"
+        },
+        "tcp_above_base_m": {
+          "$ref": "regrasp_yellow.tcp_above_base_m"
+        }
+      },
+      "ref": "place_yellow_b"
+    },
+    "verify_yellow": {
+      "type": "subgraph",
+      "inputs": {
+        "plate_obb": {
+          "$ref": "perceive_scene.right_plate_obb"
+        }
+      },
+      "ref": "verify_yellow"
+    },
+    "verify_yellow_b": {
+      "type": "subgraph",
+      "inputs": {
+        "plate_obb": {
+          "$ref": "perceive_scene.right_plate_obb"
+        }
+      },
+      "ref": "verify_yellow_b"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "perceive_scene"
+    ]
+  ],
+  "conditional_edges": {
+    "grasp_white": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "place_white",
+        "missed": "regrasp_white",
+        "failed": "regrasp_white"
+      }
+    },
+    "regrasp_white": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "place_white_b",
+        "missed": "abort",
+        "failed": "abort"
+      }
+    },
+    "place_white": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "verify_white",
+        "blocked": "regrasp_white"
+      }
+    },
+    "place_white_b": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "verify_white_b",
+        "blocked": "abort"
+      }
+    },
+    "verify_white": {
+      "router_field": "exit",
+      "mapping": {
+        "on_plate": "grasp_yellow",
+        "off_plate": "regrasp_white",
+        "lost": "regrasp_white"
+      }
+    },
+    "verify_white_b": {
+      "router_field": "exit",
+      "mapping": {
+        "on_plate": "grasp_yellow",
+        "off_plate": "abort",
+        "lost": "abort"
+      }
+    },
+    "grasp_yellow": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "place_yellow",
+        "missed": "regrasp_yellow",
+        "failed": "regrasp_yellow"
+      }
+    },
+    "regrasp_yellow": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "place_yellow_b",
+        "missed": "abort",
+        "failed": "abort"
+      }
+    },
+    "place_yellow": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "verify_yellow",
+        "blocked": "regrasp_yellow"
+      }
+    },
+    "place_yellow_b": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "verify_yellow_b",
+        "blocked": "abort"
+      }
+    },
+    "verify_yellow": {
+      "router_field": "exit",
+      "mapping": {
+        "on_plate": "done",
+        "off_plate": "regrasp_yellow",
+        "lost": "regrasp_yellow"
+      }
+    },
+    "verify_yellow_b": {
+      "router_field": "exit",
+      "mapping": {
+        "on_plate": "done",
+        "off_plate": "abort",
+        "lost": "abort"
+      }
+    },
+    "perceive_scene": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "grasp_white",
+        "not_found": "abort"
+      }
+    }
+  },
+  "subgraphs": {
+    "perceive_scene": {
+      "skill": "generic",
+      "inputs": {},
+      "outputs": {
+        "white_mug_obb": {
+          "$ref": "locate.white_mug_obb"
+        },
+        "yellow_mug_obb": {
+          "$ref": "locate.yellow_mug_obb"
+        },
+        "left_plate_obb": {
+          "$ref": "locate.left_plate_obb"
+        },
+        "right_plate_obb": {
+          "$ref": "locate.right_plate_obb"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "agentview",
+            "require": [
+              "white_mug",
+              "yellow_mug",
+              "left_plate",
+              "right_plate"
+            ]
+          },
+          "script": "scripts/perceive_scene/perceive_tabletop.py"
+        },
+        "found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate"
+        ],
+        [
+          "locate",
+          "found"
+        ],
+        [
+          "found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "found"
+        ]
+      },
+      "on_error": "not_found"
+    },
+    "grasp_white": {
+      "skill": "generic",
+      "inputs": {},
+      "outputs": {
+        "grasp_pose": {
+          "$ref": "plan.grasp_pose"
+        },
+        "mug_center": {
+          "$ref": "plan.mug_center"
+        },
+        "tcp_above_base_m": {
+          "$ref": "measure.tcp_above_base_m"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "agentview",
+            "require": [
+              "white_mug"
+            ]
+          },
+          "script": "scripts/grasp_white/perceive_tabletop.py"
+        },
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.open_gripper"
+        },
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "mug_obb": {
+              "$ref": "locate.white_mug_obb"
+            },
+            "side_heading_deg": -90.0,
+            "grip_depth_m": 0.03,
+            "hover_m": 0.07,
+            "lift_m": 0.1
+          },
+          "script": "scripts/grasp_white/plan_rim_grasp.py"
+        },
+        "hover": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "descend": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.grasp_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 20
+          },
+          "tool": "robot.close_gripper"
+        },
+        "lift": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.lift_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "observe_held": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "measure": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe_held.cameras"
+            },
+            "grasp_pose": {
+              "$ref": "plan.grasp_pose"
+            },
+            "mug_center": {
+              "$ref": "plan.mug_center"
+            },
+            "mug_bottom_z": {
+              "$ref": "plan.mug_bottom_z"
+            }
+          },
+          "script": "scripts/grasp_white/measure_held.py"
+        },
+        "grasped": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate"
+        ],
+        [
+          "locate",
+          "open"
+        ],
+        [
+          "open",
+          "plan"
+        ],
+        [
+          "plan",
+          "hover"
+        ],
+        [
+          "hover",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "lift"
+        ],
+        [
+          "lift",
+          "observe_held"
+        ],
+        [
+          "observe_held",
+          "measure"
+        ],
+        [
+          "grasped",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "measure": {
+          "router_field": "route",
+          "mapping": {
+            "held": "grasped",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped",
+          "missed"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "regrasp_white": {
+      "skill": "generic",
+      "inputs": {},
+      "outputs": {
+        "grasp_pose": {
+          "$ref": "plan.grasp_pose"
+        },
+        "mug_center": {
+          "$ref": "plan.mug_center"
+        },
+        "tcp_above_base_m": {
+          "$ref": "measure.tcp_above_base_m"
+        }
+      },
+      "nodes": {
+        "back_off": {
+          "type": "script",
+          "script": "scripts/regrasp_white/back_off.py"
+        },
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "agentview",
+            "require": [
+              "white_mug"
+            ]
+          },
+          "script": "scripts/regrasp_white/perceive_tabletop.py"
+        },
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.open_gripper"
+        },
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "mug_obb": {
+              "$ref": "locate.white_mug_obb"
+            },
+            "side_heading_deg": -90.0,
+            "grip_depth_m": 0.03,
+            "hover_m": 0.07,
+            "lift_m": 0.1
+          },
+          "script": "scripts/regrasp_white/plan_rim_grasp.py"
+        },
+        "hover": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "descend": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.grasp_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 20
+          },
+          "tool": "robot.close_gripper"
+        },
+        "lift": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.lift_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "observe_held": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "measure": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe_held.cameras"
+            },
+            "grasp_pose": {
+              "$ref": "plan.grasp_pose"
+            },
+            "mug_center": {
+              "$ref": "plan.mug_center"
+            },
+            "mug_bottom_z": {
+              "$ref": "plan.mug_bottom_z"
+            }
+          },
+          "script": "scripts/regrasp_white/measure_held.py"
+        },
+        "grasped": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "back_off"
+        ],
+        [
+          "back_off",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate"
+        ],
+        [
+          "locate",
+          "open"
+        ],
+        [
+          "open",
+          "plan"
+        ],
+        [
+          "plan",
+          "hover"
+        ],
+        [
+          "hover",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "lift"
+        ],
+        [
+          "lift",
+          "observe_held"
+        ],
+        [
+          "observe_held",
+          "measure"
+        ],
+        [
+          "grasped",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "measure": {
+          "router_field": "route",
+          "mapping": {
+            "held": "grasped",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped",
+          "missed"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "place_white": {
+      "skill": "generic",
+      "inputs": {
+        "plate_obb": "OrientedBoundingBox",
+        "grasp_pose": "Se3Pose",
+        "mug_center": "Vec3",
+        "tcp_above_base_m": "float"
+      },
+      "outputs": {},
+      "nodes": {
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "plate_obb": {
+              "$ref": "in.plate_obb"
+            },
+            "grasp_pose": {
+              "$ref": "in.grasp_pose"
+            },
+            "mug_center": {
+              "$ref": "in.mug_center"
+            },
+            "tcp_above_base_m": {
+              "$ref": "in.tcp_above_base_m"
+            },
+            "release_clearance_m": 0.012,
+            "retreat_m": 0.1
+          },
+          "script": "scripts/place_white/plan_place.py"
+        },
+        "carry": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.carry_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "lower": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.release_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "release": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.open_gripper"
+        },
+        "retreat": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.retreat_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "plan"
+        ],
+        [
+          "plan",
+          "carry"
+        ],
+        [
+          "carry",
+          "lower"
+        ],
+        [
+          "lower",
+          "release"
+        ],
+        [
+          "release",
+          "retreat"
+        ],
+        [
+          "retreat",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "place_white_b": {
+      "skill": "generic",
+      "inputs": {
+        "plate_obb": "OrientedBoundingBox",
+        "grasp_pose": "Se3Pose",
+        "mug_center": "Vec3",
+        "tcp_above_base_m": "float"
+      },
+      "outputs": {},
+      "nodes": {
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "plate_obb": {
+              "$ref": "in.plate_obb"
+            },
+            "grasp_pose": {
+              "$ref": "in.grasp_pose"
+            },
+            "mug_center": {
+              "$ref": "in.mug_center"
+            },
+            "tcp_above_base_m": {
+              "$ref": "in.tcp_above_base_m"
+            },
+            "release_clearance_m": 0.012,
+            "retreat_m": 0.1
+          },
+          "script": "scripts/place_white_b/plan_place.py"
+        },
+        "carry": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.carry_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "lower": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.release_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "release": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.open_gripper"
+        },
+        "retreat": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.retreat_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "plan"
+        ],
+        [
+          "plan",
+          "carry"
+        ],
+        [
+          "carry",
+          "lower"
+        ],
+        [
+          "lower",
+          "release"
+        ],
+        [
+          "release",
+          "retreat"
+        ],
+        [
+          "retreat",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "verify_white": {
+      "skill": "generic",
+      "inputs": {
+        "plate_obb": "OrientedBoundingBox"
+      },
+      "outputs": {},
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "agentview",
+            "require": [
+              "white_mug"
+            ]
+          },
+          "script": "scripts/verify_white/perceive_tabletop.py"
+        },
+        "judge": {
+          "type": "script",
+          "inputs": {
+            "mug_obb": {
+              "$ref": "locate.white_mug_obb"
+            },
+            "plate_obb": {
+              "$ref": "in.plate_obb"
+            }
+          },
+          "script": "scripts/verify_white/check_on_plate.py"
+        },
+        "on_plate": {
+          "type": "noop"
+        },
+        "off_plate": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate"
+        ],
+        [
+          "locate",
+          "judge"
+        ],
+        [
+          "on_plate",
+          "END"
+        ],
+        [
+          "off_plate",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "judge": {
+          "router_field": "route",
+          "mapping": {
+            "on_plate": "on_plate",
+            "off_plate": "off_plate"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "on_plate",
+          "off_plate"
+        ]
+      },
+      "on_error": "lost"
+    },
+    "verify_white_b": {
+      "skill": "generic",
+      "inputs": {
+        "plate_obb": "OrientedBoundingBox"
+      },
+      "outputs": {},
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "agentview",
+            "require": [
+              "white_mug"
+            ]
+          },
+          "script": "scripts/verify_white_b/perceive_tabletop.py"
+        },
+        "judge": {
+          "type": "script",
+          "inputs": {
+            "mug_obb": {
+              "$ref": "locate.white_mug_obb"
+            },
+            "plate_obb": {
+              "$ref": "in.plate_obb"
+            }
+          },
+          "script": "scripts/verify_white_b/check_on_plate.py"
+        },
+        "on_plate": {
+          "type": "noop"
+        },
+        "off_plate": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate"
+        ],
+        [
+          "locate",
+          "judge"
+        ],
+        [
+          "on_plate",
+          "END"
+        ],
+        [
+          "off_plate",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "judge": {
+          "router_field": "route",
+          "mapping": {
+            "on_plate": "on_plate",
+            "off_plate": "off_plate"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "on_plate",
+          "off_plate"
+        ]
+      },
+      "on_error": "lost"
+    },
+    "grasp_yellow": {
+      "skill": "generic",
+      "inputs": {},
+      "outputs": {
+        "grasp_pose": {
+          "$ref": "plan.grasp_pose"
+        },
+        "mug_center": {
+          "$ref": "plan.mug_center"
+        },
+        "tcp_above_base_m": {
+          "$ref": "measure.tcp_above_base_m"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "agentview",
+            "require": [
+              "yellow_mug"
+            ]
+          },
+          "script": "scripts/grasp_yellow/perceive_tabletop.py"
+        },
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.open_gripper"
+        },
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "mug_obb": {
+              "$ref": "locate.yellow_mug_obb"
+            },
+            "side_heading_deg": 90.0,
+            "grip_depth_m": 0.03,
+            "hover_m": 0.07,
+            "lift_m": 0.1
+          },
+          "script": "scripts/grasp_yellow/plan_rim_grasp.py"
+        },
+        "hover": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "descend": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.grasp_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 20
+          },
+          "tool": "robot.close_gripper"
+        },
+        "lift": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.lift_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "observe_held": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "measure": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe_held.cameras"
+            },
+            "grasp_pose": {
+              "$ref": "plan.grasp_pose"
+            },
+            "mug_center": {
+              "$ref": "plan.mug_center"
+            },
+            "mug_bottom_z": {
+              "$ref": "plan.mug_bottom_z"
+            }
+          },
+          "script": "scripts/grasp_yellow/measure_held.py"
+        },
+        "grasped": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate"
+        ],
+        [
+          "locate",
+          "open"
+        ],
+        [
+          "open",
+          "plan"
+        ],
+        [
+          "plan",
+          "hover"
+        ],
+        [
+          "hover",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "lift"
+        ],
+        [
+          "lift",
+          "observe_held"
+        ],
+        [
+          "observe_held",
+          "measure"
+        ],
+        [
+          "grasped",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "measure": {
+          "router_field": "route",
+          "mapping": {
+            "held": "grasped",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped",
+          "missed"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "regrasp_yellow": {
+      "skill": "generic",
+      "inputs": {},
+      "outputs": {
+        "grasp_pose": {
+          "$ref": "plan.grasp_pose"
+        },
+        "mug_center": {
+          "$ref": "plan.mug_center"
+        },
+        "tcp_above_base_m": {
+          "$ref": "measure.tcp_above_base_m"
+        }
+      },
+      "nodes": {
+        "back_off": {
+          "type": "script",
+          "script": "scripts/regrasp_yellow/back_off.py"
+        },
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "agentview",
+            "require": [
+              "yellow_mug"
+            ]
+          },
+          "script": "scripts/regrasp_yellow/perceive_tabletop.py"
+        },
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.open_gripper"
+        },
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "mug_obb": {
+              "$ref": "locate.yellow_mug_obb"
+            },
+            "side_heading_deg": 90.0,
+            "grip_depth_m": 0.03,
+            "hover_m": 0.07,
+            "lift_m": 0.1
+          },
+          "script": "scripts/regrasp_yellow/plan_rim_grasp.py"
+        },
+        "hover": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "descend": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.grasp_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 20
+          },
+          "tool": "robot.close_gripper"
+        },
+        "lift": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.lift_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "observe_held": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "measure": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe_held.cameras"
+            },
+            "grasp_pose": {
+              "$ref": "plan.grasp_pose"
+            },
+            "mug_center": {
+              "$ref": "plan.mug_center"
+            },
+            "mug_bottom_z": {
+              "$ref": "plan.mug_bottom_z"
+            }
+          },
+          "script": "scripts/regrasp_yellow/measure_held.py"
+        },
+        "grasped": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "back_off"
+        ],
+        [
+          "back_off",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate"
+        ],
+        [
+          "locate",
+          "open"
+        ],
+        [
+          "open",
+          "plan"
+        ],
+        [
+          "plan",
+          "hover"
+        ],
+        [
+          "hover",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "lift"
+        ],
+        [
+          "lift",
+          "observe_held"
+        ],
+        [
+          "observe_held",
+          "measure"
+        ],
+        [
+          "grasped",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "measure": {
+          "router_field": "route",
+          "mapping": {
+            "held": "grasped",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped",
+          "missed"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "place_yellow": {
+      "skill": "generic",
+      "inputs": {
+        "plate_obb": "OrientedBoundingBox",
+        "grasp_pose": "Se3Pose",
+        "mug_center": "Vec3",
+        "tcp_above_base_m": "float"
+      },
+      "outputs": {},
+      "nodes": {
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "plate_obb": {
+              "$ref": "in.plate_obb"
+            },
+            "grasp_pose": {
+              "$ref": "in.grasp_pose"
+            },
+            "mug_center": {
+              "$ref": "in.mug_center"
+            },
+            "tcp_above_base_m": {
+              "$ref": "in.tcp_above_base_m"
+            },
+            "release_clearance_m": 0.012,
+            "retreat_m": 0.1
+          },
+          "script": "scripts/place_yellow/plan_place.py"
+        },
+        "carry": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.carry_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "lower": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.release_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "release": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.open_gripper"
+        },
+        "retreat": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.retreat_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "plan"
+        ],
+        [
+          "plan",
+          "carry"
+        ],
+        [
+          "carry",
+          "lower"
+        ],
+        [
+          "lower",
+          "release"
+        ],
+        [
+          "release",
+          "retreat"
+        ],
+        [
+          "retreat",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "place_yellow_b": {
+      "skill": "generic",
+      "inputs": {
+        "plate_obb": "OrientedBoundingBox",
+        "grasp_pose": "Se3Pose",
+        "mug_center": "Vec3",
+        "tcp_above_base_m": "float"
+      },
+      "outputs": {},
+      "nodes": {
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "plate_obb": {
+              "$ref": "in.plate_obb"
+            },
+            "grasp_pose": {
+              "$ref": "in.grasp_pose"
+            },
+            "mug_center": {
+              "$ref": "in.mug_center"
+            },
+            "tcp_above_base_m": {
+              "$ref": "in.tcp_above_base_m"
+            },
+            "release_clearance_m": 0.012,
+            "retreat_m": 0.1
+          },
+          "script": "scripts/place_yellow_b/plan_place.py"
+        },
+        "carry": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.carry_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "lower": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.release_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "release": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.open_gripper"
+        },
+        "retreat": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.retreat_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "plan"
+        ],
+        [
+          "plan",
+          "carry"
+        ],
+        [
+          "carry",
+          "lower"
+        ],
+        [
+          "lower",
+          "release"
+        ],
+        [
+          "release",
+          "retreat"
+        ],
+        [
+          "retreat",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "verify_yellow": {
+      "skill": "generic",
+      "inputs": {
+        "plate_obb": "OrientedBoundingBox"
+      },
+      "outputs": {},
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "agentview",
+            "require": [
+              "yellow_mug"
+            ]
+          },
+          "script": "scripts/verify_yellow/perceive_tabletop.py"
+        },
+        "judge": {
+          "type": "script",
+          "inputs": {
+            "mug_obb": {
+              "$ref": "locate.yellow_mug_obb"
+            },
+            "plate_obb": {
+              "$ref": "in.plate_obb"
+            }
+          },
+          "script": "scripts/verify_yellow/check_on_plate.py"
+        },
+        "on_plate": {
+          "type": "noop"
+        },
+        "off_plate": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate"
+        ],
+        [
+          "locate",
+          "judge"
+        ],
+        [
+          "on_plate",
+          "END"
+        ],
+        [
+          "off_plate",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "judge": {
+          "router_field": "route",
+          "mapping": {
+            "on_plate": "on_plate",
+            "off_plate": "off_plate"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "on_plate",
+          "off_plate"
+        ]
+      },
+      "on_error": "lost"
+    },
+    "verify_yellow_b": {
+      "skill": "generic",
+      "inputs": {
+        "plate_obb": "OrientedBoundingBox"
+      },
+      "outputs": {},
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "agentview",
+            "require": [
+              "yellow_mug"
+            ]
+          },
+          "script": "scripts/verify_yellow_b/perceive_tabletop.py"
+        },
+        "judge": {
+          "type": "script",
+          "inputs": {
+            "mug_obb": {
+              "$ref": "locate.yellow_mug_obb"
+            },
+            "plate_obb": {
+              "$ref": "in.plate_obb"
+            }
+          },
+          "script": "scripts/verify_yellow_b/check_on_plate.py"
+        },
+        "on_plate": {
+          "type": "noop"
+        },
+        "off_plate": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate"
+        ],
+        [
+          "locate",
+          "judge"
+        ],
+        [
+          "on_plate",
+          "END"
+        ],
+        [
+          "off_plate",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "judge": {
+          "router_field": "route",
+          "mapping": {
+            "on_plate": "on_plate",
+            "off_plate": "off_plate"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "on_plate",
+          "off_plate"
+        ]
+      },
+      "on_error": "lost"
+    }
+  }
+}

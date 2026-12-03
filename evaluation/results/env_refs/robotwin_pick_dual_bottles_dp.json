@@ -1,0 +1,25 @@
+{
+ "attempts": 5,
+ "kept": 5,
+ "demos": [
+  {
+   "seed": 3000000,
+   "length": 109,
+   "actions_sha256": "9548810880ca82d2"
+  },
+  {
+   "seed": 3000001,
+   "length": 109,
+   "actions_sha256": "9fac3e1361505e37"
+  },
+  {
+   "seed": 3000002,
+   "length": 116,
+   "actions_sha256": "b8af9bf2ff491127"
+  }
+ ],
+ "setting": "robotwin_pick_dual_bottles_dp",
+ "program": "final",
+ "n": 3,
+ "seed_start": 3000000
+}

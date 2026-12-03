@@ -1,0 +1,57 @@
+{
+  "environment": {
+    "adapter": "sim_adapters.backends.maniskill.backend:ManiSkillBackend",
+    "benchmark": "ManiSkill3",
+    "camera_height": 512,
+    "camera_width": 512,
+    "cameras": [
+      "base_camera"
+    ],
+    "control_freq": 20,
+    "control_mode": "pd_ee_delta_pose",
+    "env_name": "LiftPegUpright-v1",
+    "note": "mani_skill 3.0.0b15 / sapien 3.0.0b1; env = gym.make(LiftPegUpright-v1, control_mode=pd_ee_delta_pose, reward_mode=sparse, max_episode_steps=100, sim_backend=cpu, reconfiguration_freq=1) as the policy's evaluation env; scene = env.reset(seed=trial seed); camera = the policy's one sensor (base_camera; 128x128 RGB for the policy) rendered at 512x512 RGB-D for the graph; 7-d arm action mapped to the normalized pd_ee_delta_pose action",
+    "robot": "panda",
+    "sim_backend": "cpu",
+    "vision_sim_tools": []
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.98,
+    "comparator": ">=",
+    "development_episode_budget": 3000,
+    "native_success_only": true,
+    "optimization_target": 1.0,
+    "splits": {
+      "development": {
+        "horizon": 100,
+        "num_trials": 200,
+        "seed_start": 185000000
+      },
+      "final": {
+        "horizon": 100,
+        "num_trials": 500,
+        "seed_start": 185100000
+      }
+    }
+  },
+  "goal": "ManiSkill3's native success check for LiftPegUpright-v1 (evaluate()['success']) holds when the graph ends, within 100 control steps: the peg's long axis is vertical (within 0.08 rad as ManiSkill measures it) and its centre is 0.12 m +- 0.005 m above the table, i.e. it stands on one end on the table.",
+  "graph_profile": {
+    "camera_height": 512,
+    "camera_width": 512,
+    "cameras": [
+      "base_camera"
+    ],
+    "debug_privileged": true,
+    "name": "vision",
+    "perception": "vision",
+    "runtime_privileged": false,
+    "skill_registries": []
+  },
+  "id": "maniskill_lift_peg_upright",
+  "language_description": "Pick up the red and blue peg lying on the table and stand it upright on one end on the table.",
+  "privileged_state": {
+    "read_only": true,
+    "scope": "peg pose and size, robot qpos, native success"
+  },
+  "schema_version": "agent2policy-task/2"
+}

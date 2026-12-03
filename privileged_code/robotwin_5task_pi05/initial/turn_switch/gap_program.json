@@ -1,0 +1,8 @@
+{
+ "self_learning": {
+  "task": "robotwin/turn_switch.json",
+  "profile": "privileged"
+ },
+ "render_cap": 7,
+ "python": "${GAP_PYTHON}"
+}

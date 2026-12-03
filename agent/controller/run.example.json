@@ -1,0 +1,60 @@
+{
+ "run_id": "RUN_ID",
+ "bench": "mimicgen",
+ "task": "coffee_d1",
+ "arch": "act",
+ "python": "$SIM_PYTHON",
+ "policy_python": "$POLICY_PYTHON",
+ "eval_python": "",
+ "failure_analysis_python": "",
+ "code": "$RUNS_ROOT/RUN_ID/code",
+ "env_source": "",
+ "env_extra": "",
+ "gpus": [0, 1],
+ "heldout_n": 200,
+ "heldout_split": "heldout",
+ "heldout_seeds": [2000000, 2000500],
+ "success_field": null,
+ "renderer_jobs": false,
+ "check_script": "",
+ "max_train_demos": 1000,
+ "max_len_mult": 5,
+ "seeds": {
+  "heldout": 2000000,
+  "dev": 1000000,
+  "check": 4000000,
+  "demo0": 42000000,
+  "demo_block": 50000,
+  "demo_span": 1000000000
+ },
+ "caps": {
+  "collect_flags": ["check", "perturb", "seeds", "record"],
+  "eval_flags": ["n-action-steps"],
+  "eval_records": "npz"
+ },
+ "task_meta": {
+  "train_file": "lerobot",
+  "train_episodes": 1000,
+  "stock_steps": 100000,
+  "steps_per_epoch": 1,
+  "probe_frac": 0.25,
+  "collect_workers": 16,
+  "check_workers": 16,
+  "eval_workers": 16,
+  "submit_workers": 24,
+  "auto_eval_workers": 8,
+  "train_cpus": 8,
+  "train_slots": "half",
+  "policy_eval_gpu": "half",
+  "eval_device": "cuda",
+  "code_gpu": "one",
+  "prepare_workers": 8,
+  "prepare": [
+   "{py} -m benchmarks.robosuite_common.render_images --bench {bench} --task {task} --src {d}/demo.hdf5 --out {d}/images.hdf5 --size 224 --cameras agentview robot0_eye_in_hand --workers {workers}",
+   "{spy} {code}/policies/to_lerobot.py {d}/images.hdf5 {d}/lerobot --cameras agentview_image,robot0_eye_in_hand_image --size 0 --like {root}/data/initial/lerobot --overwrite"
+  ],
+  "stills": {"cameras": "agentview:224,robot0_eye_in_hand:224", "third": "frontview:384"},
+  "visibility": {"setting": "mimicgen_coffee_act", "backend": "robosuite",
+                 "cameras": "agentview:224,robot0_eye_in_hand:224", "python": "$ANALYSIS_PYTHON"}
+ }
+}

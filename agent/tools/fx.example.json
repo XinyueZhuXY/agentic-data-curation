@@ -1,0 +1,18 @@
+{
+ "ssh": "GPU_HOST",
+ "root": "$RUNS_ROOT/RUN_ID",
+ "run_id": "RUN_ID",
+ "control": "$CONTROL_ROOT/RUN_ID",
+ "bench": "mimicgen",
+ "task": "coffee_d1",
+ "arch": "act",
+ "code_markers": ["workflow/workflow.json", "program.py"],
+ "collect_flags": ["check", "perturb", "seeds", "record"],
+ "eval_flags": ["n-action-steps"],
+ "check_seed0": 4000000,
+ "heldout_seeds": [2000000, 2000500],
+ "failure_analysis_remote": false,
+ "analysis_python": "$ANALYSIS_PYTHON",
+ "local_python": "",
+ "local_collect": ""
+}

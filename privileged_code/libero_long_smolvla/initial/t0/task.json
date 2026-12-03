@@ -1,0 +1,64 @@
+{
+ "environment": {
+  "adapter": "harness.backends.robosuite.libero:LiberoBackend",
+  "benchmark": "LIBERO",
+  "camera_height": 512,
+  "camera_width": 512,
+  "cameras": [
+   "agentview",
+   "robot0_eye_in_hand"
+  ],
+  "control_freq": 20,
+  "controller": "OSC_POSE",
+  "env_name": "libero_10/0",
+  "fixture_samplers": "fresh_env",
+  "initial_states": "sampled",
+  "note": "the env of benchmarks/libero/env.py (hf-libero 0.1.4, robosuite 1.4.0, mujoco 3.8.1; 10 settle steps; 520 steps); scenes from LIBERO's placement sampler seeded with the trial seed (never the official test init states); cameras = the policies' two views (agentview, wrist), rendered at 512x512 for the graph (the policies see them at 256x256)",
+  "settle_steps": 10,
+  "suite": "libero_10",
+  "task_id": 0,
+  "vision_sim_tools": []
+ },
+ "evaluation": {
+  "acceptance_success_rate": 0.98,
+  "comparator": ">=",
+  "development_episode_budget": 3000,
+  "native_success_only": true,
+  "optimization_target": 1.0,
+  "splits": {
+   "development": {
+    "horizon": 520,
+    "num_trials": 200,
+    "seed_start": 80000000
+   },
+   "final": {
+    "horizon": 520,
+    "num_trials": 500,
+    "seed_start": 80100000
+   }
+  }
+ },
+ "goal": "LIBERO's native success predicate for this task holds within 520 control steps: In(alphabet_soup_1, basket_1_contain_region) AND In(tomato_sauce_1, basket_1_contain_region), all on the same step.",
+ "graph_profile": {
+  "camera_height": 512,
+  "camera_width": 512,
+  "cameras": [
+   "agentview",
+   "robot0_eye_in_hand"
+  ],
+  "debug_privileged": true,
+  "name": "vision",
+  "perception": "vision",
+  "runtime_privileged": false,
+  "skill_registries": [
+   "${GAP_SKILLS_ROOT}/open-robot-skills"
+  ]
+ },
+ "id": "libero10_t0",
+ "language_description": "Put both the alphabet soup and the tomato sauce in the basket.",
+ "privileged_state": {
+  "read_only": true,
+  "scope": "all named MuJoCo bodies, geoms, sites, joints, contacts, observations, and LIBERO goal predicates"
+ },
+ "schema_version": "agent2policy-task/2"
+}

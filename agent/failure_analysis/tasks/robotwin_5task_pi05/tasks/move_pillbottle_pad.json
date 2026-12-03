@@ -1,0 +1,95 @@
+{
+ "id": "move_pillbottle_pad",
+ "language_description": "Put the pill bottle upright on the blue pad.",
+ "primary_arm": "by_side",
+ "side_object": "pillbottle",
+ "semantic_entities": {
+  "pillbottle": {
+   "role": "manipulated_object",
+   "body": "pillbottle"
+  },
+  "pad": {
+   "role": "placement_target",
+   "body": "pad"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_grip_site"
+  },
+  "table": {
+   "role": "support_surface",
+   "body": "table"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "pillbottle_in_gripper",
+      "relation": "relative_pose",
+      "subject": "pillbottle",
+      "target": "gripper"
+     },
+     {
+      "name": "pillbottle_on_pad",
+      "relation": "relative_pose",
+      "subject": "pillbottle",
+      "target": "pad"
+     },
+     {
+      "name": "pillbottle_grasped",
+      "relation": "boolean",
+      "source": "pillbottle.held"
+     },
+     {
+      "name": "pillbottle_on_pad_contact",
+      "relation": "boolean",
+      "source": "pillbottle.supported.pad"
+     },
+     {
+      "name": "pillbottle_on_table",
+      "relation": "boolean",
+      "source": "pillbottle.supported.table"
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "pillbottle": {
+    "up_axis": 1
+   },
+   "pad": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "pad",
+   "table"
+  ],
+  "joints": [],
+  "goal": "pad"
+ },
+ "data_conventions": [
+  "Robot: aloha-agilex, two 6-joint arms with parallel grippers; `gripper` is the primary arm's end effector; finger contacts count either hand. One step = one policy action (RoboTwin take_action).",
+  "Demos (`demo.hdf5` from collect.py) and recorded runs store `states` = RoboTwin's flat SAPIEN state (attribute `state_layout`), `step_index` per step and `step_names` (one step per privileged code move).",
+  "Ten-task row (robotwin10): this is one task's analysis. Demos = this task's demos of the data set (attribute `task_id`); recorded runs = this task's (`rollouts/<task>_shard<k>.hdf5` of the evaluation), each named by its scene seed (the merged eval.json calls it `scene_seed`; its `seed` there is (task id + 1) * 100,000,000 + scene seed).",
+  "`gripper` = the arm on the side `pillbottle` starts on (left if x < 0, else right), per episode."
+ ]
+}

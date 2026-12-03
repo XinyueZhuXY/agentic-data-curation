@@ -1,0 +1,14 @@
+{
+  "_comment": "Original ACT (tonyzhaozh/act @742c753), imitate_episodes.py unmodified, with the README training command. Fixed by the repo: 4 encoder / 7 decoder layers, 8 heads, ResNet18 backbone (lr_backbone 1e-5), 80/20 train/validation split. Evaluation: temporal ensembling (k = 0.01). The training length (num_epochs) is the only setting a run changes.",
+  "repo": "https://github.com/tonyzhaozh/act",
+  "commit": "742c753c0d4a5d87076c8f69e5628c79a8cc5488",
+  "task_name": "sim_insertion_human",
+  "policy_class": "ACT",
+  "kl_weight": 10,
+  "chunk_size": 100,
+  "hidden_dim": 512,
+  "batch_size": 8,
+  "dim_feedforward": 3200,
+  "lr": 1e-5,
+  "num_epochs": 2000
+}

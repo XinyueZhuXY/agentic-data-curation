@@ -1,0 +1,91 @@
+{
+ "id": "square",
+ "language_description": "Pick up the square nut and place it over the square peg.",
+ "semantic_entities": {
+  "nut": {
+   "role": "manipulated_object",
+   "body": "SquareNut_main",
+   "geom_prefix": "SquareNut_g"
+  },
+  "peg": {
+   "role": "placement_target",
+   "body": "peg1"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_right_grip_site",
+   "geom_prefix": "gripper0_"
+  },
+  "table": {
+   "role": "support_surface",
+   "frame": "table_top",
+   "geom": "table_collision"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "nut_in_peg",
+      "relation": "relative_pose",
+      "subject": "nut",
+      "target": "peg"
+     },
+     {
+      "name": "nut_in_gripper",
+      "relation": "relative_pose",
+      "subject": "nut",
+      "target": "gripper"
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     },
+     {
+      "name": "nut_grasped",
+      "relation": "boolean",
+      "source": "nut.held"
+     },
+     {
+      "name": "nut_on_peg",
+      "relation": "boolean",
+      "source": "nut.supported.peg"
+     },
+     {
+      "name": "nut_on_table",
+      "relation": "boolean",
+      "source": "nut.supported.table"
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "nut": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "peg",
+   "table"
+  ],
+  "joints": [],
+  "goal": "peg"
+ },
+ "data_conventions": [
+  "Robot: Panda arm(s) with parallel grippers (robosuite 1.5); `gripper` is robot0's grip site. 20 control steps per second.",
+  "Demos (`demo.hdf5`) store `states` = [time, qpos, qvel] of the episode's own MuJoCo model (`model_file`); demos from scripted privileged code also `step_index` + `step_names`; the official human demos have no steps (the whole demo is one step, `task`)."
+ ]
+}

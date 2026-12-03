@@ -1,0 +1,65 @@
+{
+  "environment": {
+    "adapter": "sim_adapters.backends.rss.backend:RssBackend",
+    "benchmark": "RoboSimStudio",
+    "cameras": [
+      "zed_left",
+      "left_wrist",
+      "right_wrist"
+    ],
+    "control_freq": 20,
+    "env_name": "Insert_NominalDR",
+    "reference": "benchmarks/robosimstudio/twin_tasks/insert_plate_real/randomization.md",
+    "rss": {
+      "root": "benchmarks/robosimstudio/twin_tasks",
+      "task": "insert_plate_real/nominal_dr"
+    },
+    "slots_per_gpu": 8,
+    "source": "RoboSimStudio digital twin of a real bimanual YAM cell on CPU MuJoCo (cork plate on a box stack, bamboo dish rack) with the real cell's command path and realistic per-episode scene, image and camera variation"
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.98,
+    "comparator": ">",
+    "development_episode_budget": 3000,
+    "native_success_only": true,
+    "optimization_target": 1.0,
+    "speed": {
+      "optimize_throughput": true,
+      "time_limit_s": 150
+    },
+    "splits": {
+      "development": {
+        "horizon": 3000,
+        "num_trials": 200,
+        "seed_start": 249300000
+      },
+      "final": {
+        "horizon": 3000,
+        "num_trials": 500,
+        "seed_start": 249400000
+      }
+    }
+  },
+  "goal": "End with the round cork plate standing upright in the dish rack: its disc plane within 35 deg of vertical and roughly across the rack's rails, its centre above the rack between the rails' outer faces, its lowest rim point within 30 mm of the rail tops, touching the rack and neither the box stack nor a gripper, and plate and rack at rest for 0.5 s (ten consecutive 20 Hz steps), satisfying the task's native success predicate. Two i2rt YAM arms stand on the YAM cell's table; the plate lies on the box stack and the dish rack stands on the mat. Every episode draws a new scene from the realistic randomization (plate, rack and box stack size and pose; table, backdrop, lighting and colours; camera calibration and image effects; arm joint errors); randomization.md in the workspace describes the ranges. One graph must solve all of them. The target is a success rate above 98% on the full 200-seed development split, and then above 98% on the 500-seed final split.",
+  "graph_profile": {
+    "camera_height": 512,
+    "camera_width": 512,
+    "cameras": [
+      "zed_left",
+      "left_wrist",
+      "right_wrist"
+    ],
+    "debug_privileged": true,
+    "name": "hybrid",
+    "perception": "vision+simulator",
+    "runtime_privileged": true,
+    "skill_registries": []
+  },
+  "id": "robosimstudio_insert_plate",
+  "language_description": "Pick up the cork plate from the box stack and stand it upright in the dish rack.",
+  "privileged_state": {
+    "read_only": true,
+    "scope": "Read-only plate, rack and box-stack poses and native goal measurements."
+  },
+  "schema_version": "agent2policy-task/2"
+}

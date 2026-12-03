@@ -1,0 +1,133 @@
+{
+ "id": "coffee_d1",
+ "language_description": "Pick up the coffee pod, put it into the pod holder, and close the machine's lid.",
+ "semantic_entities": {
+  "pod": {
+   "role": "manipulated_payload",
+   "body": "coffee_pod_main"
+  },
+  "holder": {
+   "role": "placement_target",
+   "body": "coffee_machine_pod_holder_root",
+   "bodies": [
+    "coffee_machine_pod_holder_holder_main",
+    "coffee_machine_pod_holder_cup_body_root",
+    "coffee_machine_pod_holder_cup_base_main"
+   ]
+  },
+  "lid": {
+   "role": "articulated_container",
+   "body": "coffee_machine_lid_main",
+   "joint": "coffee_machine_lid_main_joint0"
+  },
+  "machine": {
+   "role": "support_surface",
+   "body": "coffee_machine_body_main",
+   "bodies": [
+    "coffee_machine_body_main",
+    "coffee_machine_base_main"
+   ]
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_grip_site",
+   "geom_prefix": "gripper0_"
+  },
+  "table": {
+   "role": "support_surface",
+   "frame": "table_top",
+   "geom": "table_collision"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task: pod in the holder, lid closed."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "pod_in_holder",
+      "relation": "relative_pose",
+      "subject": "pod",
+      "target": "holder",
+      "components": [
+       "position"
+      ]
+     },
+     {
+      "name": "pod_in_gripper",
+      "relation": "relative_pose",
+      "subject": "pod",
+      "target": "gripper"
+     },
+     {
+      "name": "gripper_in_lid",
+      "relation": "relative_pose",
+      "subject": "gripper",
+      "target": "lid",
+      "milestone": false
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     },
+     {
+      "name": "pod_grasped",
+      "relation": "boolean",
+      "source": "pod.held"
+     },
+     {
+      "name": "left_finger_contact",
+      "relation": "boolean",
+      "source": "pod.left_contact"
+     },
+     {
+      "name": "right_finger_contact",
+      "relation": "boolean",
+      "source": "pod.right_contact"
+     },
+     {
+      "name": "pod_on_holder",
+      "relation": "boolean",
+      "source": "pod.supported.holder"
+     },
+     {
+      "name": "lid_joint",
+      "relation": "scalar",
+      "source": "lid.joint",
+      "scale_floor": 0.01
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "pod": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "holder",
+   "lid",
+   "machine",
+   "table"
+  ],
+  "joints": [
+   "lid"
+  ],
+  "goal": "holder"
+ },
+ "data_conventions": [
+  "Robot: one Panda arm (7 joints) with a parallel gripper; `gripper` is its grip site. 20 control steps per second.",
+  "Demos (`demo.hdf5`) store `states` = [time, qpos, qvel] of the episode's own MuJoCo model (`model_file` attribute); generator demos also `step_index` + `step_names` (its subtasks); official demos have no steps (one step, `task`)."
+ ]
+}

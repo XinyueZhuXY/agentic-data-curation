@@ -1,0 +1,11 @@
+(define (problem nominal_dr)
+  (:language pick up the cork plate from the box stack and stand it upright in the dish rack)
+  (:staging (:scene void) (:embodiment tape_source_yam_v1)
+            (:scene-resident true) (:physics tape_cpu@v1)
+            (:max-steps 1600) (:cameras tape_policy@v1)
+            (:episodes (:count 100000000) (:seed 0) (:sampler insert_realistic)
+                       (:model-key-fields insert_seed)))
+  (:fixtures cell - insert_native_cell)
+  (:objects plate - insert_plate_ref holder - insert_holder_ref boxes - insert_boxes_ref)
+  ; Native drawn-geometry check (core/checker.py), held 0.5 s.
+  (:goal (hold-for 0.5 (>= (plate-inserted plate holder) 1))))

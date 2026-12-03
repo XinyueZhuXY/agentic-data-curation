@@ -1,0 +1,8 @@
+{
+ "self_learning": {
+  "task": "robotwin/move_can_pot.json",
+  "profile": "privileged"
+ },
+ "render_cap": 6,
+ "python": "${GAP_PYTHON}"
+}

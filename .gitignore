@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+/build/
+/dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environments and upstream checkouts built by setup/*.sh
+/envs/
+/third_party/
+
+# Run outputs, data and checkpoints (hosted on Hugging Face, never committed)
+/work/
+/outputs/
+/downloads/
+/data/
+/runs/
+/repro/
+/try_out/
+wandb/
+*.hdf5
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.mp4
+
+# Machine-specific settings and credentials
+.env
+.env.*
+sim_adapters.toml
+scripts/release/sources.*.json
+agent/tools/fx.json
+agent/driver/drive.env
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

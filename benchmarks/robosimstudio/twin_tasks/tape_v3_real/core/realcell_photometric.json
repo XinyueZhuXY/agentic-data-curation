@@ -1,0 +1,250 @@
+{
+ "note": "Shared real-cell photometric nominal, fitted to real camera frames (display-space ratios, albedo from zed_left, wrist gains from mat+arm pixels). Mat, backdrop (enlarged plane) and desk carry textures baked from the real zed_left/wrist frames (assets/real_textures). Arm link2/link3 are split white/black per face (assets/arm_paint).",
+ "albedo": {
+  "arm_shell": [
+   0.2883,
+   0.2883,
+   0.2883
+  ],
+  "arm_black": [
+   0.0754,
+   0.0831,
+   0.0861
+  ],
+  "gripper": [
+   0.0566,
+   0.0604,
+   0.0747
+  ],
+  "cam_mount": [
+   0.0821,
+   0.0918,
+   0.0973
+  ],
+  "frame": [
+   0.05,
+   0.05,
+   0.06
+  ],
+  "mat": [
+   0.7259,
+   0.6842,
+   0.6641
+  ],
+  "sill": [
+   0.55,
+   0.42,
+   0.28
+  ],
+  "post": [
+   0.3262,
+   0.3299,
+   0.3011
+  ],
+  "plate": [
+   0.07,
+   0.07,
+   0.075
+  ],
+  "backdrop": [
+   0.6736,
+   0.6743,
+   0.6777
+  ],
+  "apron": [
+   0.85,
+   0.85,
+   0.83
+  ]
+ },
+ "emission": {
+  "arm_shell": 0.0
+ },
+ "camera_gain_rgb": {
+  "zed_left": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "left_wrist": [
+   0.984455943107605,
+   0.9742268323898315,
+   0.9011628031730652
+  ],
+  "right_wrist": [
+   0.8756476640701294,
+   0.7525773048400879,
+   0.800000011920929
+  ]
+ },
+ "fit_source": "real camera frames",
+ "albedo_note": "arm_shell: neutral white-grey (median real/sim ratio on zed shell pixels at the nominal lights x 0.85 reference albedo); no colour tint.",
+ "camera_gain_note": "wrist gains = median real/sim over mat pixels, zed fixed 1",
+ "_fit": {
+  "source": "photometric fit",
+  "deltaE_after": {
+   "zed_left": {
+    "apron": {
+     "mean": 37.12009811401367,
+     "median": 40.84193801879883,
+     "px": 67827
+    },
+    "arm_black": {
+     "mean": 6.2271623611450195,
+     "median": 4.835152626037598,
+     "px": 224231
+    },
+    "arm_shell": {
+     "mean": 21.892929077148438,
+     "median": 17.359498977661133,
+     "px": 150843
+    },
+    "backdrop": {
+     "mean": 3.9135971069335938,
+     "median": 2.0380845069885254,
+     "px": 789762
+    },
+    "cam_mount": {
+     "mean": 14.419013023376465,
+     "median": 10.203766822814941,
+     "px": 22808
+    },
+    "gripper": {
+     "mean": 5.254919052124023,
+     "median": 3.4416093826293945,
+     "px": 74643
+    },
+    "mat": {
+     "mean": 15.397513389587402,
+     "median": 11.547870635986328,
+     "px": 885056
+    },
+    "obj_box": {
+     "mean": 23.79774284362793,
+     "median": 26.445222854614258,
+     "px": 87846
+    },
+    "obj_tape": {
+     "mean": 39.479312896728516,
+     "median": 31.438034057617188,
+     "px": 4215
+    },
+    "plate": {
+     "mean": 21.788822174072266,
+     "median": 9.134161949157715,
+     "px": 161425
+    },
+    "post": {
+     "mean": 8.763294219970703,
+     "median": 7.906630516052246,
+     "px": 8035
+    },
+    "sill": {
+     "mean": 41.212615966796875,
+     "median": 40.241878509521484,
+     "px": 44564
+    }
+   },
+   "left_wrist": {
+    "apron": {
+     "mean": 39.082069396972656,
+     "median": 38.418514251708984,
+     "px": 270498
+    },
+    "backdrop": {
+     "mean": 16.20174217224121,
+     "median": 15.071239471435547,
+     "px": 1976938
+    },
+    "gripper": {
+     "mean": 12.948138236999512,
+     "median": 11.89304256439209,
+     "px": 444681
+    },
+    "mat": {
+     "mean": 15.857392311096191,
+     "median": 10.238163948059082,
+     "px": 1604712
+    },
+    "obj_box": {
+     "mean": 12.445683479309082,
+     "median": 10.391822814941406,
+     "px": 353159
+    },
+    "obj_tape": {
+     "mean": 43.95322799682617,
+     "median": 39.102046966552734,
+     "px": 54593
+    },
+    "plate": {
+     "mean": 18.463232040405273,
+     "median": 8.691119194030762,
+     "px": 524199
+    },
+    "post": {
+     "mean": 11.774133682250977,
+     "median": 6.866021633148193,
+     "px": 49506
+    },
+    "sill": {
+     "mean": 29.26023292541504,
+     "median": 30.733224868774414,
+     "px": 126046
+    },
+    "arm_black": {
+     "mean": 14.95087718963623,
+     "median": 12.680272102355957,
+     "px": 71240
+    },
+    "arm_shell": {
+     "mean": 31.910816192626953,
+     "median": 33.755126953125,
+     "px": 57564
+    },
+    "cam_mount": {
+     "mean": 31.64063262939453,
+     "median": 33.8690299987793,
+     "px": 4358
+    },
+    "frame": {
+     "mean": 15.308778762817383,
+     "median": 9.820613861083984,
+     "px": 8145
+    }
+   },
+   "right_wrist": {
+    "apron": {
+     "mean": 24.221004486083984,
+     "median": 24.737716674804688,
+     "px": 16980
+    },
+    "backdrop": {
+     "mean": 16.729124069213867,
+     "median": 14.217782020568848,
+     "px": 218318
+    },
+    "gripper": {
+     "mean": 7.242971897125244,
+     "median": 5.462817192077637,
+     "px": 51716
+    },
+    "mat": {
+     "mean": 14.035606384277344,
+     "median": 10.704267501831055,
+     "px": 138293
+    },
+    "obj_box": {
+     "mean": 28.410133361816406,
+     "median": 27.90262222290039,
+     "px": 421321
+    },
+    "sill": {
+     "mean": 32.358802795410156,
+     "median": 31.735013961791992,
+     "px": 15543
+    }
+   }
+  }
+ },
+ "_hand_set": "apron (white painted sill face), sill cap (wood) and desk plate (black) set by hand: their thin regions overlap neighbouring real structure, so a per-region fit is unreliable"
+}

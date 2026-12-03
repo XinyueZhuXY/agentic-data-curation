@@ -1,0 +1,703 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "coffee_pod_and_lid",
+    "description": "Vision-only: localize holder/lid/pod from RGB-D, grasp the pod, insert it, close the lid."
+  },
+  "nodes": {
+    "perceive_scene": {
+      "type": "subgraph",
+      "ref": "perceive_scene"
+    },
+    "grasp_pod": {
+      "type": "subgraph",
+      "ref": "grasp_pod"
+    },
+    "insert_pod": {
+      "type": "subgraph",
+      "ref": "insert_pod"
+    },
+    "close_lid": {
+      "type": "subgraph",
+      "ref": "close_lid"
+    },
+    "success": {
+      "type": "end",
+      "status": "success"
+    },
+    "failure": {
+      "type": "end",
+      "status": "failure"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "perceive_scene"
+    ]
+  ],
+  "conditional_edges": {
+    "perceive_scene": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "grasp_pod",
+        "not_found": "failure"
+      }
+    },
+    "grasp_pod": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "insert_pod",
+        "failed": "failure"
+      }
+    },
+    "insert_pod": {
+      "router_field": "exit",
+      "mapping": {
+        "inserted": "close_lid",
+        "failed": "failure"
+      }
+    },
+    "close_lid": {
+      "router_field": "exit",
+      "mapping": {
+        "closed": "success",
+        "still_open": "failure",
+        "failed": "failure"
+      }
+    }
+  },
+  "subgraphs": {
+    "perceive_scene": {
+      "skill": "generic",
+      "inputs": {},
+      "outputs": {
+        "holder_center": {
+          "$ref": "locate_machine.holder_center"
+        },
+        "rim_z": {
+          "$ref": "locate_machine.rim_z"
+        },
+        "machine_yaw": {
+          "$ref": "locate_machine.yaw_rad"
+        },
+        "hand_yaw": {
+          "$ref": "locate_machine.hand_yaw"
+        },
+        "pod_obb": {
+          "$ref": "refine_pod.pod_obb"
+        },
+        "pod_top": {
+          "$ref": "refine_pod.pod_top"
+        },
+        "pod_height": {
+          "$ref": "refine_pod.pod_height_m"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate_machine": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_names": [
+              "agentview",
+              "frontview"
+            ]
+          },
+          "script": "scripts/perceive_scene/locate_machine.py"
+        },
+        "fit_table": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "agentview",
+            "roi_center": [
+              0.49,
+              0.235,
+              -0.112
+            ],
+            "roi_radius_m": 0.25
+          },
+          "script": "scripts/perceive_scene/perceive_support.py"
+        },
+        "perceive_pod_agentview": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "agentview",
+            "plane_point": {
+              "$ref": "fit_table.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "fit_table.plane_normal"
+            },
+            "min_height_m": 0.015,
+            "max_height_m": 0.075,
+            "roi_center": [
+              0.49,
+              0.235,
+              -0.112
+            ],
+            "roi_radius_m": 0.19,
+            "max_footprint_m": 0.12,
+            "min_points": 40,
+            "select": "largest"
+          },
+          "script": "scripts/perceive_scene/perceive_by_height.py"
+        },
+        "perceive_pod_frontview": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "frontview",
+            "plane_point": {
+              "$ref": "fit_table.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "fit_table.plane_normal"
+            },
+            "min_height_m": 0.015,
+            "max_height_m": 0.075,
+            "roi_center": [
+              0.49,
+              0.235,
+              -0.112
+            ],
+            "roi_radius_m": 0.19,
+            "max_footprint_m": 0.12,
+            "min_points": 40,
+            "select": "largest"
+          },
+          "script": "scripts/perceive_scene/perceive_by_height.py"
+        },
+        "refine_pod": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "views": [
+              {
+                "$ref": "perceive_pod_agentview"
+              },
+              {
+                "$ref": "perceive_pod_frontview"
+              }
+            ],
+            "plane_point": {
+              "$ref": "fit_table.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "fit_table.plane_normal"
+            }
+          },
+          "script": "scripts/perceive_scene/refine_pod.py"
+        },
+        "found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate_machine"
+        ],
+        [
+          "locate_machine",
+          "fit_table"
+        ],
+        [
+          "fit_table",
+          "perceive_pod_agentview"
+        ],
+        [
+          "perceive_pod_agentview",
+          "perceive_pod_frontview"
+        ],
+        [
+          "perceive_pod_frontview",
+          "refine_pod"
+        ],
+        [
+          "refine_pod",
+          "found"
+        ],
+        [
+          "found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "found"
+        ]
+      },
+      "on_error": "not_found"
+    },
+    "grasp_pod": {
+      "skill": "generic",
+      "inputs": {
+        "pod_top": "Vec3",
+        "pod_obb": "OrientedBoundingBox",
+        "hand_yaw": "float"
+      },
+      "outputs": {
+        "ee_pose_at_grasp": {
+          "$ref": "observe.arms.0.ee_pose"
+        },
+        "grasp_pose": {
+          "$ref": "compute_align.grasp_pose"
+        },
+        "pod_in_hand": {
+          "$ref": "check_grasp.pod_in_hand"
+        }
+      },
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "fraction": 1.0,
+            "settle_steps": 0
+          },
+          "tool": "robot.set_grip"
+        },
+        "compute_align": {
+          "type": "script",
+          "inputs": {
+            "pod_top": {
+              "$ref": "in.pod_top"
+            },
+            "hand_yaw": {
+              "$ref": "in.hand_yaw"
+            }
+          },
+          "script": "scripts/grasp_pod/compute_align_pose.py"
+        },
+        "rotate_align": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.align_pose"
+            },
+            "tolerance": 0.004,
+            "max_steps": 80
+          },
+          "script": "scripts/grasp_pod/go_pose.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.grasp_pose"
+            },
+            "tolerance": 0.003,
+            "max_steps": 40,
+            "max_err_m": 0.012
+          },
+          "script": "scripts/grasp_pod/go_pose.py"
+        },
+        "center": {
+          "type": "script",
+          "inputs": {
+            "pod_top": {
+              "$ref": "in.pod_top"
+            },
+            "rotation": {
+              "$ref": "compute_align.grasp_pose.rotation"
+            }
+          },
+          "script": "scripts/grasp_pod/center_on_pod.py"
+        },
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "close": {
+          "type": "script",
+          "inputs": {
+            "fraction": 0.0
+          },
+          "script": "scripts/grasp_pod/grip_and_hold.py"
+        },
+        "check_grasp": {
+          "type": "script",
+          "inputs": {
+            "pod_top": {
+              "$ref": "in.pod_top"
+            },
+            "ee_pose_at_grasp": {
+              "$ref": "observe.arms.0.ee_pose"
+            }
+          },
+          "script": "scripts/grasp_pod/check_grasp.py"
+        },
+        "grasped": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "compute_align"
+        ],
+        [
+          "compute_align",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "descend"
+        ],
+        [
+          "descend",
+          "center"
+        ],
+        [
+          "center",
+          "observe"
+        ],
+        [
+          "observe",
+          "close"
+        ],
+        [
+          "close",
+          "check_grasp"
+        ],
+        [
+          "check_grasp",
+          "grasped"
+        ],
+        [
+          "grasped",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "insert_pod": {
+      "skill": "generic",
+      "inputs": {
+        "holder_center": "Vec3",
+        "rim_z": "float",
+        "pod_in_hand": "Vec3",
+        "pod_height": "float",
+        "grasp_pose": "Se3Pose"
+      },
+      "outputs": {},
+      "nodes": {
+        "plan_insert": {
+          "type": "script",
+          "inputs": {
+            "holder_center": {
+              "$ref": "in.holder_center"
+            },
+            "rim_z": {
+              "$ref": "in.rim_z"
+            },
+            "pod_in_hand": {
+              "$ref": "in.pod_in_hand"
+            },
+            "pod_height": {
+              "$ref": "in.pod_height"
+            },
+            "grasp_pose": {
+              "$ref": "in.grasp_pose"
+            }
+          },
+          "script": "scripts/insert_pod/plan_insert.py"
+        },
+        "transport": {
+          "type": "script",
+          "inputs": {
+            "transit_pose": {
+              "$ref": "plan_insert.transit_pose"
+            }
+          },
+          "script": "scripts/insert_pod/transport.py"
+        },
+        "register": {
+          "type": "script",
+          "inputs": {
+            "pod_in_hand": {
+              "$ref": "in.pod_in_hand"
+            },
+            "pod_height": {
+              "$ref": "in.pod_height"
+            }
+          },
+          "script": "scripts/insert_pod/register_held_pod.py"
+        },
+        "align": {
+          "type": "script",
+          "inputs": {
+            "holder_center": {
+              "$ref": "in.holder_center"
+            },
+            "rim_z": {
+              "$ref": "in.rim_z"
+            },
+            "pod_off": {
+              "$ref": "register.pod_off"
+            },
+            "rotation": {
+              "$ref": "in.grasp_pose.rotation"
+            }
+          },
+          "script": "scripts/insert_pod/align_over_holder.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "command_pose": {
+              "$ref": "align.command_pose"
+            },
+            "pod_off": {
+              "$ref": "align.pod_off"
+            },
+            "rim_z": {
+              "$ref": "in.rim_z"
+            }
+          },
+          "script": "scripts/insert_pod/descend_insert.py"
+        },
+        "release": {
+          "type": "script",
+          "inputs": {
+            "fraction": 1.0
+          },
+          "script": "scripts/insert_pod/grip_and_hold.py"
+        },
+        "retreat": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan_insert.transit_pose"
+            },
+            "tolerance": 0.008,
+            "max_steps": 30,
+            "max_err_m": 0.05
+          },
+          "script": "scripts/insert_pod/go_pose.py"
+        },
+        "verify": {
+          "type": "script",
+          "inputs": {
+            "holder_center": {
+              "$ref": "in.holder_center"
+            },
+            "rim_z": {
+              "$ref": "in.rim_z"
+            }
+          },
+          "script": "scripts/insert_pod/verify_insert.py"
+        },
+        "inserted": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "plan_insert"
+        ],
+        [
+          "plan_insert",
+          "transport"
+        ],
+        [
+          "transport",
+          "register"
+        ],
+        [
+          "register",
+          "align"
+        ],
+        [
+          "align",
+          "descend"
+        ],
+        [
+          "descend",
+          "release"
+        ],
+        [
+          "release",
+          "retreat"
+        ],
+        [
+          "retreat",
+          "verify"
+        ],
+        [
+          "verify",
+          "inserted"
+        ],
+        [
+          "inserted",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "inserted"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "close_lid": {
+      "skill": "generic",
+      "inputs": {
+        "holder_center": "Vec3",
+        "rim_z": "float",
+        "machine_yaw": "float",
+        "hand_yaw": "float"
+      },
+      "outputs": {},
+      "nodes": {
+        "plan_push": {
+          "type": "script",
+          "inputs": {
+            "holder_center": {
+              "$ref": "in.holder_center"
+            },
+            "rim_z": {
+              "$ref": "in.rim_z"
+            },
+            "machine_yaw": {
+              "$ref": "in.machine_yaw"
+            },
+            "hand_yaw": {
+              "$ref": "in.hand_yaw"
+            }
+          },
+          "script": "scripts/close_lid/plan_lid_push.py"
+        },
+        "close_fingers": {
+          "type": "tool",
+          "inputs": {
+            "fraction": 0.0,
+            "settle_steps": 0
+          },
+          "tool": "robot.set_grip"
+        },
+        "push": {
+          "type": "script",
+          "inputs": {
+            "over_pose": {
+              "$ref": "plan_push.over_pose"
+            },
+            "behind_pose": {
+              "$ref": "plan_push.behind_pose"
+            },
+            "sweep_pose": {
+              "$ref": "plan_push.sweep_pose"
+            },
+            "front_pose": {
+              "$ref": "plan_push.front_pose"
+            },
+            "press_pose": {
+              "$ref": "plan_push.press_pose"
+            },
+            "clear_pose": {
+              "$ref": "plan_push.clear_pose"
+            }
+          },
+          "script": "scripts/close_lid/push_lid.py"
+        },
+        "verify": {
+          "type": "script",
+          "inputs": {
+            "holder_center": {
+              "$ref": "in.holder_center"
+            },
+            "rim_z": {
+              "$ref": "in.rim_z"
+            }
+          },
+          "script": "scripts/close_lid/verify_lid.py"
+        },
+        "closed": {
+          "type": "noop"
+        },
+        "still_open": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "plan_push"
+        ],
+        [
+          "plan_push",
+          "close_fingers"
+        ],
+        [
+          "close_fingers",
+          "push"
+        ],
+        [
+          "push",
+          "verify"
+        ],
+        [
+          "closed",
+          "END"
+        ],
+        [
+          "still_open",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "verify": {
+          "router_field": "route",
+          "mapping": {
+            "closed": "closed",
+            "open": "still_open"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "closed",
+          "still_open"
+        ]
+      },
+      "on_error": "failed"
+    }
+  }
+}

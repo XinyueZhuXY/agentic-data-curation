@@ -1,0 +1,25 @@
+{
+ "attempts": 3,
+ "kept": 3,
+ "demos": [
+  {
+   "seed": 3005000,
+   "length": 256,
+   "actions_sha256": "e6196cc9ee1d8b62"
+  },
+  {
+   "seed": 3010000,
+   "length": 206,
+   "actions_sha256": "471ec9cba4ff995b"
+  },
+  {
+   "seed": 3035000,
+   "length": 241,
+   "actions_sha256": "f80513097590c1d2"
+  }
+ ],
+ "setting": "libero_long_smolvla",
+ "program": "final",
+ "n": 3,
+ "seed_start": 3000000
+}

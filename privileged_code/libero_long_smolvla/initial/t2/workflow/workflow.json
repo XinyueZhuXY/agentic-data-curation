@@ -1,0 +1,1154 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "libero10_t2_vision",
+    "description": "Turn on the stove and put the moka pot on it (vision-only, agentview RGB-D)"
+  },
+  "nodes": {
+    "survey": {
+      "type": "subgraph",
+      "ref": "survey"
+    },
+    "turn_on_stove": {
+      "type": "subgraph",
+      "inputs": {
+        "knob_center": {
+          "$ref": "survey.knob_center"
+        },
+        "knob_top_z": {
+          "$ref": "survey.knob_top_z"
+        },
+        "burner_center": {
+          "$ref": "survey.burner_center"
+        },
+        "lever_yaw_deg": {
+          "$ref": "survey.lever_yaw_deg"
+        }
+      },
+      "ref": "turn_on_stove"
+    },
+    "retry_stove": {
+      "type": "subgraph",
+      "inputs": {
+        "knob_center": {
+          "$ref": "survey.knob_center"
+        },
+        "knob_top_z": {
+          "$ref": "survey.knob_top_z"
+        },
+        "burner_center": {
+          "$ref": "survey.burner_center"
+        },
+        "lever_yaw_deg": {
+          "$ref": "survey.lever_yaw_deg"
+        }
+      },
+      "ref": "retry_stove"
+    },
+    "grasp_pot": {
+      "type": "subgraph",
+      "inputs": {
+        "pot_center": {
+          "$ref": "survey.pot_center"
+        },
+        "pot_top_z": {
+          "$ref": "survey.pot_top_z"
+        },
+        "table_z": {
+          "$ref": "survey.table_z"
+        }
+      },
+      "ref": "grasp_pot"
+    },
+    "retry_grasp": {
+      "type": "subgraph",
+      "inputs": {
+        "pot_center": {
+          "$ref": "survey.pot_center"
+        },
+        "pot_top_z": {
+          "$ref": "survey.pot_top_z"
+        },
+        "table_z": {
+          "$ref": "survey.table_z"
+        }
+      },
+      "ref": "retry_grasp"
+    },
+    "carry_pot": {
+      "type": "subgraph",
+      "inputs": {
+        "burner_center": {
+          "$ref": "survey.burner_center"
+        },
+        "pot_center": {
+          "$ref": "survey.pot_center"
+        },
+        "pot_top_z": {
+          "$ref": "survey.pot_top_z"
+        }
+      },
+      "ref": "carry_pot"
+    },
+    "release_pot": {
+      "type": "subgraph",
+      "inputs": {
+        "drop_position": {
+          "$ref": "carry_pot.drop_position"
+        },
+        "drop_rotation": {
+          "$ref": "carry_pot.drop_rotation"
+        }
+      },
+      "ref": "release_pot"
+    },
+    "done": {
+      "type": "end",
+      "status": "success"
+    },
+    "abort": {
+      "type": "end",
+      "status": "failure"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "survey"
+    ]
+  ],
+  "conditional_edges": {
+    "survey": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "turn_on_stove",
+        "not_found": "abort"
+      }
+    },
+    "turn_on_stove": {
+      "router_field": "exit",
+      "mapping": {
+        "turned": "grasp_pot",
+        "not_on": "retry_stove",
+        "blocked": "retry_stove"
+      }
+    },
+    "retry_stove": {
+      "router_field": "exit",
+      "mapping": {
+        "turned": "grasp_pot",
+        "not_on": "abort",
+        "blocked": "abort"
+      }
+    },
+    "grasp_pot": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "carry_pot",
+        "missed": "retry_grasp",
+        "failed": "retry_grasp"
+      }
+    },
+    "retry_grasp": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "carry_pot",
+        "missed": "abort",
+        "failed": "abort"
+      }
+    },
+    "carry_pot": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "release_pot",
+        "blocked": "abort"
+      }
+    },
+    "release_pot": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "done",
+        "blocked": "abort"
+      }
+    }
+  },
+  "subgraphs": {
+    "survey": {
+      "skill": "perceiving-support-surfaces",
+      "inputs": {},
+      "outputs": {
+        "knob_center": {
+          "$ref": "locate.knob_center"
+        },
+        "knob_top_z": {
+          "$ref": "locate.knob_top_z"
+        },
+        "lever_yaw_deg": {
+          "$ref": "locate.lever_yaw_deg"
+        },
+        "pot_center": {
+          "$ref": "locate.pot_center"
+        },
+        "pot_top_z": {
+          "$ref": "locate.pot_top_z"
+        },
+        "burner_center": {
+          "$ref": "locate.burner_center"
+        },
+        "table_z": {
+          "$ref": "locate.table_z"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "support": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "agentview"
+          },
+          "script": "scripts/survey/perceive_support.py"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "plane_point": {
+              "$ref": "support.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "support.plane_normal"
+            }
+          },
+          "script": "scripts/survey/locate_scene.py"
+        },
+        "found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "support"
+        ],
+        [
+          "support",
+          "locate"
+        ],
+        [
+          "locate",
+          "found"
+        ],
+        [
+          "found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "found"
+        ]
+      },
+      "on_error": "not_found"
+    },
+    "turn_on_stove": {
+      "skill": "generic",
+      "inputs": {
+        "knob_center": "Vec3",
+        "knob_top_z": "float",
+        "lever_yaw_deg": "float",
+        "burner_center": "Vec3"
+      },
+      "outputs": {
+        "turned_deg": {
+          "$ref": "twist.turned_deg"
+        },
+        "lever_yaw_deg": {
+          "$ref": "verify.lever_yaw_deg"
+        },
+        "red_fraction": {
+          "$ref": "verify.red_fraction"
+        }
+      },
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 5
+          },
+          "tool": "robot.open_gripper"
+        },
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "knob_center": {
+              "$ref": "in.knob_center"
+            },
+            "knob_top_z": {
+              "$ref": "in.knob_top_z"
+            },
+            "lever_yaw_deg": {
+              "$ref": "in.lever_yaw_deg"
+            }
+          },
+          "script": "scripts/turn_on_stove/knob_poses.py"
+        },
+        "hover": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            }
+          },
+          "tool": "robot.go_to_pose"
+        },
+        "descend": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.grip_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 15
+          },
+          "tool": "robot.close_gripper"
+        },
+        "twist": {
+          "type": "script",
+          "inputs": {
+            "grip_pose": {
+              "$ref": "plan.grip_pose"
+            },
+            "turn_deg": 75.0,
+            "n_steps": 3
+          },
+          "script": "scripts/turn_on_stove/twist_knob.py"
+        },
+        "release": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.open_gripper"
+        },
+        "retreat": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "twist.retreat_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "verify": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "burner_center": {
+              "$ref": "in.burner_center"
+            },
+            "knob_center": {
+              "$ref": "in.knob_center"
+            }
+          },
+          "script": "scripts/turn_on_stove/check_stove_on.py"
+        },
+        "turned": {
+          "type": "noop"
+        },
+        "not_on": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "plan"
+        ],
+        [
+          "plan",
+          "hover"
+        ],
+        [
+          "hover",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "twist"
+        ],
+        [
+          "twist",
+          "release"
+        ],
+        [
+          "release",
+          "retreat"
+        ],
+        [
+          "retreat",
+          "observe"
+        ],
+        [
+          "observe",
+          "verify"
+        ],
+        [
+          "turned",
+          "END"
+        ],
+        [
+          "not_on",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "verify": {
+          "router_field": "route",
+          "mapping": {
+            "on": "turned",
+            "off": "not_on"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "turned",
+          "not_on"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "retry_stove": {
+      "skill": "generic",
+      "inputs": {
+        "knob_center": "Vec3",
+        "knob_top_z": "float",
+        "lever_yaw_deg": "float",
+        "burner_center": "Vec3"
+      },
+      "outputs": {
+        "turned_deg": {
+          "$ref": "twist.turned_deg"
+        },
+        "lever_yaw_deg": {
+          "$ref": "verify.lever_yaw_deg"
+        },
+        "red_fraction": {
+          "$ref": "verify.red_fraction"
+        }
+      },
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 5
+          },
+          "tool": "robot.open_gripper"
+        },
+        "park": {
+          "type": "script",
+          "inputs": {
+            "park_z": 0.3
+          },
+          "script": "scripts/retry_stove/park_pose.py"
+        },
+        "raise": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "park.pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "look": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "measure": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "look.cameras"
+            },
+            "burner_center": {
+              "$ref": "in.burner_center"
+            },
+            "knob_center": {
+              "$ref": "in.knob_center"
+            }
+          },
+          "script": "scripts/retry_stove/check_stove_on.py"
+        },
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "knob_center": {
+              "$ref": "in.knob_center"
+            },
+            "knob_top_z": {
+              "$ref": "in.knob_top_z"
+            },
+            "lever_yaw_deg": {
+              "$ref": "measure.lever_yaw_deg"
+            }
+          },
+          "script": "scripts/retry_stove/knob_poses.py"
+        },
+        "hover": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hover_pose"
+            }
+          },
+          "tool": "robot.go_to_pose"
+        },
+        "descend": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.grip_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 15
+          },
+          "tool": "robot.close_gripper"
+        },
+        "twist": {
+          "type": "script",
+          "inputs": {
+            "grip_pose": {
+              "$ref": "plan.grip_pose"
+            },
+            "turn_deg": 75.0,
+            "n_steps": 3
+          },
+          "script": "scripts/retry_stove/twist_knob.py"
+        },
+        "release": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 10
+          },
+          "tool": "robot.open_gripper"
+        },
+        "retreat": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "twist.retreat_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "verify": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "burner_center": {
+              "$ref": "in.burner_center"
+            },
+            "knob_center": {
+              "$ref": "in.knob_center"
+            }
+          },
+          "script": "scripts/retry_stove/check_stove_on.py"
+        },
+        "turned": {
+          "type": "noop"
+        },
+        "not_on": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "park"
+        ],
+        [
+          "park",
+          "raise"
+        ],
+        [
+          "raise",
+          "look"
+        ],
+        [
+          "look",
+          "measure"
+        ],
+        [
+          "measure",
+          "plan"
+        ],
+        [
+          "plan",
+          "hover"
+        ],
+        [
+          "hover",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "twist"
+        ],
+        [
+          "twist",
+          "release"
+        ],
+        [
+          "release",
+          "retreat"
+        ],
+        [
+          "retreat",
+          "observe"
+        ],
+        [
+          "observe",
+          "verify"
+        ],
+        [
+          "turned",
+          "END"
+        ],
+        [
+          "not_on",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "verify": {
+          "router_field": "route",
+          "mapping": {
+            "on": "turned",
+            "off": "not_on"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "turned",
+          "not_on"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "grasp_pot": {
+      "skill": "grasping-direct-ik",
+      "inputs": {
+        "pot_center": "Vec3",
+        "pot_top_z": "float",
+        "table_z": "float"
+      },
+      "outputs": {
+        "gripper_fraction": {
+          "$ref": "check_hold.gripper_fraction"
+        }
+      },
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 5
+          },
+          "tool": "robot.open_gripper"
+        },
+        "compute_grasp": {
+          "type": "script",
+          "inputs": {
+            "pot_center": {
+              "$ref": "in.pot_center"
+            },
+            "pot_top_z": {
+              "$ref": "in.pot_top_z"
+            }
+          },
+          "script": "scripts/grasp_pot/lid_grasp_pose.py"
+        },
+        "compute_align": {
+          "type": "script",
+          "inputs": {
+            "grasp_pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            },
+            "target_obb": {
+              "$ref": "compute_grasp.knob_obb"
+            },
+            "clearance": 0.08
+          },
+          "script": "scripts/grasp_pot/compute_align_pose.py"
+        },
+        "rotate_align": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.align_pose"
+            }
+          },
+          "tool": "robot.go_to_pose"
+        },
+        "descend": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 25
+          },
+          "tool": "robot.close_gripper"
+        },
+        "check_hold": {
+          "type": "script",
+          "script": "scripts/grasp_pot/check_hold.py"
+        },
+        "grasped": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "compute_grasp"
+        ],
+        [
+          "compute_grasp",
+          "compute_align"
+        ],
+        [
+          "compute_align",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "check_hold"
+        ],
+        [
+          "grasped",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "check_hold": {
+          "router_field": "route",
+          "mapping": {
+            "held": "grasped",
+            "empty": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped",
+          "missed"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "retry_grasp": {
+      "skill": "grasping-direct-ik",
+      "inputs": {
+        "pot_center": "Vec3",
+        "pot_top_z": "float",
+        "table_z": "float"
+      },
+      "outputs": {
+        "gripper_fraction": {
+          "$ref": "check_hold.gripper_fraction"
+        }
+      },
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 5
+          },
+          "tool": "robot.open_gripper"
+        },
+        "park": {
+          "type": "script",
+          "script": "scripts/retry_grasp/park_pose.py"
+        },
+        "raise": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "park.pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "locate_pot": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "table_z": {
+              "$ref": "in.table_z"
+            }
+          },
+          "script": "scripts/retry_grasp/locate_pot.py"
+        },
+        "compute_grasp": {
+          "type": "script",
+          "inputs": {
+            "pot_center": {
+              "$ref": "locate_pot.pot_center"
+            },
+            "pot_top_z": {
+              "$ref": "locate_pot.pot_top_z"
+            }
+          },
+          "script": "scripts/retry_grasp/lid_grasp_pose.py"
+        },
+        "compute_align": {
+          "type": "script",
+          "inputs": {
+            "grasp_pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            },
+            "target_obb": {
+              "$ref": "compute_grasp.knob_obb"
+            },
+            "clearance": 0.08
+          },
+          "script": "scripts/retry_grasp/compute_align_pose.py"
+        },
+        "rotate_align": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.align_pose"
+            }
+          },
+          "tool": "robot.go_to_pose"
+        },
+        "descend": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 25
+          },
+          "tool": "robot.close_gripper"
+        },
+        "check_hold": {
+          "type": "script",
+          "script": "scripts/retry_grasp/check_hold.py"
+        },
+        "grasped": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "park"
+        ],
+        [
+          "park",
+          "raise"
+        ],
+        [
+          "raise",
+          "observe"
+        ],
+        [
+          "observe",
+          "locate_pot"
+        ],
+        [
+          "locate_pot",
+          "compute_grasp"
+        ],
+        [
+          "compute_grasp",
+          "compute_align"
+        ],
+        [
+          "compute_align",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "check_hold"
+        ],
+        [
+          "grasped",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "check_hold": {
+          "router_field": "route",
+          "mapping": {
+            "held": "grasped",
+            "empty": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped",
+          "missed"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "carry_pot": {
+      "skill": "transporting-objects",
+      "inputs": {
+        "burner_center": "Vec3",
+        "pot_center": "Vec3",
+        "pot_top_z": "float"
+      },
+      "outputs": {
+        "drop_position": {
+          "$ref": "compute_drop.drop_position"
+        },
+        "drop_rotation": {
+          "$ref": "compute_drop.drop_rotation"
+        }
+      },
+      "nodes": {
+        "compute_drop": {
+          "type": "script",
+          "inputs": {
+            "burner_center": {
+              "$ref": "in.burner_center"
+            },
+            "pot_center": {
+              "$ref": "in.pot_center"
+            },
+            "pot_top_z": {
+              "$ref": "in.pot_top_z"
+            }
+          },
+          "script": "scripts/carry_pot/burner_drop_pose.py"
+        },
+        "move_above": {
+          "type": "script",
+          "inputs": {
+            "drop_x": {
+              "$ref": "compute_drop.drop_x"
+            },
+            "drop_y": {
+              "$ref": "compute_drop.drop_y"
+            },
+            "drop_rotation": {
+              "$ref": "compute_drop.drop_rotation"
+            },
+            "safe_height": {
+              "$ref": "compute_drop.safe_height"
+            }
+          },
+          "script": "scripts/carry_pot/waypoint_move.py"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "compute_drop"
+        ],
+        [
+          "compute_drop",
+          "move_above"
+        ],
+        [
+          "move_above",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "release_pot": {
+      "skill": "transporting-objects",
+      "inputs": {
+        "drop_position": "Vec3",
+        "drop_rotation": "Quaternion"
+      },
+      "outputs": {},
+      "nodes": {
+        "set_down": {
+          "type": "script",
+          "inputs": {
+            "drop_position": {
+              "$ref": "in.drop_position"
+            },
+            "drop_rotation": {
+              "$ref": "in.drop_rotation"
+            }
+          },
+          "script": "scripts/release_pot/set_down.py"
+        },
+        "let_go": {
+          "type": "script",
+          "inputs": {
+            "place_position": {
+              "$ref": "set_down.reached.position"
+            }
+          },
+          "script": "scripts/release_pot/place_release.py"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "set_down"
+        ],
+        [
+          "set_down",
+          "let_go"
+        ],
+        [
+          "let_go",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    }
+  }
+}

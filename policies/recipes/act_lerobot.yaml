@@ -1,0 +1,40 @@
+# ACT with the LeRobot v0.4.4 ACT model, trained by policies/act/train_image_act.py.
+# ImageNet-pretrained ResNet18 backbone (lr 1e-5), ImageNet image normalisation, per-key mean/std for proprio and
+# actions; LeRobot's ImageTransformsConfig augmentation (run batched on the GPU); bf16 autocast; AdamW
+# (weight decay 1e-4), kl_weight 10; chunk 40, 4 encoder / 1 decoder / 4 VAE-encoder layers, hidden 256, ff 1536;
+# lr 1e-4 with linear warm-up over 1000 steps then cosine to 0.1x; batch 128; 100k steps.
+# This trainer applies ACT's separate backbone learning rate together with the warm-up/cosine schedule below.
+# Data: robomimic-layout HDF5 with 224 px RGB observations. Defaults are the MimicGen keys (agentview + wrist camera,
+# eef pos/quat + gripper qpos); other benchmarks set image_keys / proprio_keys / student_env via --opt
+# (scripts/settings.py).
+# Shorter runs: the warm-up is compressed in proportion (round(1000 * S / 100000)); the cosine spans the run.
+# Fixed. A training may change only its length (--steps); actions per chunk is an evaluation setting.
+
+trainer: train_image_act.py
+image_size: 224
+steps: 100000
+n_action_steps: 20           # inference only (actions executed per chunk)
+args:                        # train_image_act.py arguments (--key value / --flag)
+  backend: lerobot
+  steps_per_epoch: 100
+  batch_size: 128
+  chunk: 40
+  enc_layers: 4
+  dec_layers: 1
+  vae_layers: 4
+  hidden_dim: 256
+  dim_feedforward: 1536
+  lr: 1.0e-4
+  lr_backbone: 1.0e-5
+  warmup_steps: 1000
+  cosine: true
+  max_grad_norm: 1.0
+  kl_weight: 10.0
+  weight_decay: 1.0e-4
+  augment: true
+  amp: true
+  pretrained_backbone: ResNet18_Weights.IMAGENET1K_V1
+  proprio_keys: robot0_eef_pos,robot0_eef_quat,robot0_gripper_qpos
+  image_keys: agentview_image,robot0_eye_in_hand_image
+# data loading only, not part of the recipe
+num_workers: 6

@@ -1,0 +1,97 @@
+{
+ "id": "place_bread_basket",
+ "language_description": "Put the bread (or both breads) into the bread basket.",
+ "primary_arm": "by_side",
+ "side_object": "bread_0",
+ "semantic_entities": {
+  "bread": {
+   "role": "manipulated_object",
+   "body": "bread_0"
+  },
+  "basket": {
+   "role": "placement_target",
+   "body": "breadbasket"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_grip_site"
+  },
+  "table": {
+   "role": "support_surface",
+   "body": "table"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "bread_in_gripper",
+      "relation": "relative_pose",
+      "subject": "bread",
+      "target": "gripper"
+     },
+     {
+      "name": "bread_in_basket",
+      "relation": "relative_pose",
+      "subject": "bread",
+      "target": "basket"
+     },
+     {
+      "name": "bread_grasped",
+      "relation": "boolean",
+      "source": "bread.held"
+     },
+     {
+      "name": "bread_in_basket_contact",
+      "relation": "boolean",
+      "source": "bread.supported.basket"
+     },
+     {
+      "name": "bread_on_table",
+      "relation": "boolean",
+      "source": "bread.supported.table"
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "bread": {
+    "up_axis": 1
+   },
+   "basket": {
+    "up_axis": 1
+   }
+  },
+  "surfaces": [
+   "basket",
+   "table"
+  ],
+  "joints": [],
+  "goal": "basket"
+ },
+ "data_conventions": [
+  "Robot: aloha-agilex, two 6-joint arms with parallel grippers; `gripper` is the primary arm's end effector; finger contacts count either hand. One step = one policy action (RoboTwin take_action).",
+  "Demos (`demo.hdf5` from collect.py) and recorded runs store `states` = RoboTwin's flat SAPIEN state (attribute `state_layout`), `step_index` per step and `step_names` (one step per privileged code move).",
+  "Ten-task row (robotwin10): this is one task's analysis. Demos = this task's demos of the data set (attribute `task_id`); recorded runs = this task's (`rollouts/<task>_shard<k>.hdf5` of the evaluation), each named by its scene seed (the merged eval.json calls it `scene_seed`; its `seed` there is (task id + 1) * 100,000,000 + scene seed).",
+  "`gripper` = the arm on the side `bread_0` starts on (left if x < 0, else right), per episode.",
+  "`bread` is the first bread (`bread_0`); a second bread (`bread_1`, only in some scenes) is not followed.",
+  "`basket` is the task's `breadbasket` actor."
+ ]
+}

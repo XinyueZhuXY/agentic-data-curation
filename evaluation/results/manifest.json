@@ -1,0 +1,1261 @@
+{
+ "paper": "Agentic Data Curation: Coding Agents Can Train Policies to Privileged-Code Success Rates",
+ "hf": "repositories are named in scripts/release/config.yaml; paths below are relative to them",
+ "columns": {
+  "benchmark_data": "policy trained on the benchmark demonstrations with the official recipe",
+  "initial_code_data": "policy trained on demonstrations from the initial privileged code (a GaP program), official recipe",
+  "final_code_data": "the agent's final privileged code, data and recipe"
+ },
+ "settings": [
+  {
+   "setting": "robomimic_square_bcrnn",
+   "benchmark": "robomimic",
+   "task_id": "square",
+   "task": "Square",
+   "policy": "BC-RNN (robomimic, state)",
+   "status": "final",
+   "results": {
+    "privileged_code": 100.0,
+    "benchmark_data": 69.0,
+    "initial_code_data": 0.0,
+    "final_code_data": 100.0,
+    "benchmark_data_source": "ours"
+   },
+   "table": "Table 2",
+   "programs": {
+    "initial": "privileged_code/robomimic_square_bcrnn/initial",
+    "final": "privileged_code/robomimic_square_bcrnn/final",
+    "changes": "privileged_code/robomimic_square_bcrnn/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "bcrnn",
+    "recipe": "policies/recipes/bcrnn_robomimic.yaml",
+    "official": "200k steps, 200 demos",
+    "demos": 200,
+    "train": "400k steps (2x)",
+    "checkpoint": "last",
+    "seed": 1,
+    "actions_per_chunk": null
+   },
+   "heldout": {
+    "scenes": 200,
+    "seeds": "2,000,000-2,000,199",
+    "note": "held-out scenes; never used during development"
+   },
+   "development": "development scenes from seed 1,000,000; free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "robomimic_square_bcrnn/initial_code/demos.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     }
+    ],
+    "final_code": [
+     {
+      "path": "robomimic_square_bcrnn/final_code/demos_noise0.10.hdf5",
+      "demos": 299,
+      "used_for_training": "first 200",
+      "collection": "noise 0.1",
+      "format": "hdf5",
+      "large_images": false
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": "robomimic_square_bcrnn/benchmark_data",
+    "initial_code": "robomimic_square_bcrnn/initial_code",
+    "final_code": "robomimic_square_bcrnn/final_code"
+   }
+  },
+  {
+   "setting": "mimicgen_three_piece_assembly_bctransformer",
+   "benchmark": "mimicgen",
+   "task_id": "three_piece_assembly_d1",
+   "task": "Three Piece Assembly",
+   "policy": "BC-Transformer (robomimic, state)",
+   "status": "final",
+   "results": {
+    "privileged_code": 97.0,
+    "benchmark_data": 11.5,
+    "initial_code_data": 15.5,
+    "final_code_data": 97.0,
+    "benchmark_data_source": "ours"
+   },
+   "table": "Table 2",
+   "programs": {
+    "initial": "privileged_code/mimicgen_three_piece_assembly_bctransformer/initial",
+    "final": "privileged_code/mimicgen_three_piece_assembly_bctransformer/final",
+    "changes": "privileged_code/mimicgen_three_piece_assembly_bctransformer/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "bctransformer",
+    "recipe": "policies/recipes/bctransformer_mimicgen.yaml",
+    "official": "200k steps, 1,000 demos",
+    "demos": 1000,
+    "train": "1M steps (5x)",
+    "checkpoint": "last",
+    "seed": 1,
+    "actions_per_chunk": null
+   },
+   "heldout": {
+    "scenes": 200,
+    "seeds": "2,000,000-2,000,199",
+    "note": "held-out scenes; never used during development",
+    "horizon": 500
+   },
+   "development": "development scenes from seed 1,000,000; free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "mimicgen_three_piece_assembly_bctransformer/initial_code/demos.hdf5",
+      "demos": 1000,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     }
+    ],
+    "final_code": [
+     {
+      "path": "mimicgen_three_piece_assembly_bctransformer/final_code/demos_noise0.05.hdf5",
+      "demos": 939,
+      "used_for_training": "first 334",
+      "collection": "noise 0.05",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "mimicgen_three_piece_assembly_bctransformer/final_code/demos_noise0.10.hdf5",
+      "demos": 791,
+      "used_for_training": "first 333",
+      "collection": "noise 0.1",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "mimicgen_three_piece_assembly_bctransformer/final_code/demos_noise0.15.hdf5",
+      "demos": 552,
+      "used_for_training": "first 333",
+      "collection": "noise 0.15",
+      "format": "hdf5",
+      "large_images": false
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": "mimicgen_three_piece_assembly_bctransformer/benchmark_data",
+    "initial_code": "mimicgen_three_piece_assembly_bctransformer/initial_code",
+    "final_code": "mimicgen_three_piece_assembly_bctransformer/final_code"
+   }
+  },
+  {
+   "setting": "robotwin_pick_dual_bottles_dp",
+   "benchmark": "robotwin",
+   "task_id": "pick_dual_bottles",
+   "task": "Pick Dual Bottles",
+   "policy": "Diffusion Policy (RoboTwin, image)",
+   "status": "final",
+   "results": {
+    "privileged_code": 99.2,
+    "benchmark_data": 41.5,
+    "initial_code_data": 85.5,
+    "final_code_data": 100.0,
+    "benchmark_data_source": "ours"
+   },
+   "table": "Table 2",
+   "programs": {
+    "initial": "privileged_code/robotwin_pick_dual_bottles_dp/initial",
+    "final": "privileged_code/robotwin_pick_dual_bottles_dp/final",
+    "changes": "privileged_code/robotwin_pick_dual_bottles_dp/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "dp_robotwin",
+    "recipe": "policies/recipes/dp_robotwin.yaml",
+    "official": "600 epochs, 50 demos",
+    "demos": 100,
+    "train": "600 epochs",
+    "checkpoint": "last",
+    "seed": 104,
+    "actions_per_chunk": 6
+   },
+   "heldout": {
+    "scenes": 200,
+    "seeds": "2,000,000-2,000,199",
+    "note": "held-out scenes; never used during development"
+   },
+   "development": "development scenes from seed 1,000,000; free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "robotwin_pick_dual_bottles_dp/initial_code/robotwin_episodes",
+      "demos": 50,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "robotwin",
+      "large_images": false
+     }
+    ],
+    "final_code": [
+     {
+      "path": "robotwin_pick_dual_bottles_dp/final_code/robotwin_episodes_part1",
+      "demos": 50,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "robotwin",
+      "large_images": false
+     },
+     {
+      "path": "robotwin_pick_dual_bottles_dp/final_code/robotwin_episodes_part2",
+      "demos": 50,
+      "used_for_training": "all",
+      "collection": "clean (first 50 of a 450-demo collection)",
+      "format": "robotwin",
+      "large_images": false
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": "robotwin_pick_dual_bottles_dp/benchmark_data",
+    "initial_code": "robotwin_pick_dual_bottles_dp/initial_code",
+    "final_code": "robotwin_pick_dual_bottles_dp/final_code"
+   }
+  },
+  {
+   "setting": "mimicgen_kitchen_dp",
+   "benchmark": "mimicgen",
+   "task_id": "kitchen_d1",
+   "task": "Kitchen",
+   "policy": "Diffusion Policy (LeRobot, image)",
+   "status": "final",
+   "results": {
+    "privileged_code": 98.2,
+    "benchmark_data": 61.0,
+    "initial_code_data": 33.5,
+    "final_code_data": 98.0,
+    "benchmark_data_source": "ours"
+   },
+   "table": "Table 2",
+   "programs": {
+    "initial": "privileged_code/mimicgen_kitchen_dp/initial",
+    "final": "privileged_code/mimicgen_kitchen_dp/final",
+    "changes": "privileged_code/mimicgen_kitchen_dp/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "dp",
+    "recipe": "policies/recipes/dp_lerobot.yaml",
+    "official": "100k steps, 1,000 demos",
+    "demos": 982,
+    "train": "500k steps (5x)",
+    "checkpoint": "last",
+    "seed": 104,
+    "actions_per_chunk": 8
+   },
+   "heldout": {
+    "scenes": 200,
+    "seeds": "2,000,000-2,000,199",
+    "note": "held-out scenes; never used during development",
+    "horizon": 800
+   },
+   "development": "development scenes from seed 1,000,000; free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "mimicgen_kitchen_dp/initial_code/demos.hdf5",
+      "demos": 1000,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "mimicgen_kitchen_dp/initial_code/lerobot",
+      "demos": 1000,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "lerobot",
+      "large_images": false
+     }
+    ],
+    "final_code": [
+     {
+      "path": "mimicgen_kitchen_dp/final_code/demos_noise0.05.hdf5",
+      "demos": 982,
+      "used_for_training": "all",
+      "collection": "noise 0.05",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "mimicgen_kitchen_dp/final_code/lerobot",
+      "demos": 982,
+      "used_for_training": "all",
+      "collection": "noise 0.05",
+      "format": "lerobot",
+      "large_images": false
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": "mimicgen_kitchen_dp/benchmark_data",
+    "initial_code": "mimicgen_kitchen_dp/initial_code",
+    "final_code": "mimicgen_kitchen_dp/final_code"
+   }
+  },
+  {
+   "setting": "yamlab_put_pot_on_cooktop_dp",
+   "benchmark": "simscale",
+   "task_id": "put_pot_on_cooktop",
+   "task": "Put Pot on Cooktop",
+   "policy": "Diffusion Policy (LeRobot, image)",
+   "status": "final",
+   "results": {
+    "privileged_code": 100.0,
+    "benchmark_data": 42.0,
+    "initial_code_data": 2.5,
+    "final_code_data": 97.5,
+    "benchmark_data_source": "ours"
+   },
+   "table": "Table 2",
+   "programs": {
+    "initial": "privileged_code/yamlab_put_pot_on_cooktop_dp/initial",
+    "final": "privileged_code/yamlab_put_pot_on_cooktop_dp/final",
+    "changes": "privileged_code/yamlab_put_pot_on_cooktop_dp/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "dp",
+    "recipe": "policies/recipes/dp_lerobot.yaml",
+    "official": "100k steps, 100 demos",
+    "demos": 100,
+    "train": "100k steps",
+    "checkpoint": "last",
+    "seed": 105,
+    "actions_per_chunk": 12
+   },
+   "heldout": {
+    "scenes": 200,
+    "seeds": "160,900,000-160,900,199",
+    "note": "held-out scenes; never used during development"
+   },
+   "development": "development scenes from seed 160,400,000; free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "yamlab_put_pot_on_cooktop_dp/initial_code/demos.hdf5",
+      "demos": 100,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "yamlab_put_pot_on_cooktop_dp/initial_code/lerobot",
+      "demos": 100,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "lerobot",
+      "large_images": false
+     }
+    ],
+    "final_code": [
+     {
+      "path": "yamlab_put_pot_on_cooktop_dp/final_code/demos_noise0.01.hdf5",
+      "demos": 300,
+      "used_for_training": "first 100",
+      "collection": "noise 0.01",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "yamlab_put_pot_on_cooktop_dp/final_code/lerobot",
+      "demos": 100,
+      "used_for_training": "all",
+      "collection": "noise 0.01",
+      "format": "lerobot",
+      "large_images": false
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": "yamlab_put_pot_on_cooktop_dp/benchmark_data",
+    "initial_code": "yamlab_put_pot_on_cooktop_dp/initial_code",
+    "final_code": "yamlab_put_pot_on_cooktop_dp/final_code"
+   }
+  },
+  {
+   "setting": "aloha_insertion_act",
+   "benchmark": "aloha",
+   "task_id": "insertion",
+   "task": "Insertion",
+   "policy": "ACT (official, image)",
+   "status": "final",
+   "results": {
+    "privileged_code": 100.0,
+    "benchmark_data": 22.5,
+    "initial_code_data": 37.0,
+    "final_code_data": 99.5,
+    "benchmark_data_source": "ours"
+   },
+   "table": "Table 2",
+   "programs": {
+    "initial": "privileged_code/aloha_insertion_act/initial",
+    "final": "privileged_code/aloha_insertion_act/final",
+    "changes": "privileged_code/aloha_insertion_act/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "act_official",
+    "recipe": "policies/recipes/act_official_aloha.json",
+    "official": "2,000 epochs, 50 demos",
+    "demos": 507,
+    "train": "600 epochs",
+    "checkpoint": "last",
+    "seed": 101,
+    "actions_per_chunk": "temporal ensembling (official)"
+   },
+   "heldout": {
+    "scenes": 200,
+    "seeds": "2,000,000-2,000,199",
+    "note": "held-out scenes; never used during development"
+   },
+   "development": "development scenes from seed 1,000,000; free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "aloha_insertion_act/initial_code/demos.hdf5",
+      "demos": 50,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "aloha_insertion_act/initial_code/act_episodes",
+      "demos": 50,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "act_episodes",
+      "large_images": true
+     }
+    ],
+    "final_code": [
+     {
+      "path": "aloha_insertion_act/final_code/demos_part1.hdf5",
+      "demos": 207,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "aloha_insertion_act/final_code/demos_part2.hdf5",
+      "demos": 300,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "aloha_insertion_act/final_code/act_episodes_part1",
+      "demos": 207,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "act_episodes",
+      "large_images": true
+     },
+     {
+      "path": "aloha_insertion_act/final_code/act_episodes_part2",
+      "demos": 300,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "act_episodes",
+      "large_images": true
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": "aloha_insertion_act/benchmark_data",
+    "initial_code": "aloha_insertion_act/initial_code",
+    "final_code": "aloha_insertion_act/final_code"
+   }
+  },
+  {
+   "setting": "mimicgen_coffee_act",
+   "benchmark": "mimicgen",
+   "task_id": "coffee_d1",
+   "task": "Coffee",
+   "policy": "ACT (LeRobot, image)",
+   "status": "final",
+   "results": {
+    "privileged_code": 98.6,
+    "benchmark_data": 45.0,
+    "initial_code_data": 42.5,
+    "final_code_data": 98.5,
+    "benchmark_data_source": "ours"
+   },
+   "table": "Table 2",
+   "programs": {
+    "initial": "privileged_code/mimicgen_coffee_act/initial",
+    "final": "privileged_code/mimicgen_coffee_act/final",
+    "changes": "privileged_code/mimicgen_coffee_act/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "act",
+    "recipe": "policies/recipes/act_lerobot.yaml",
+    "official": "100k steps, 1,000 demos",
+    "demos": 992,
+    "train": "100k steps",
+    "checkpoint": "50k",
+    "seed": 101,
+    "actions_per_chunk": 2
+   },
+   "heldout": {
+    "scenes": 200,
+    "seeds": "2,000,000-2,000,199",
+    "note": "held-out scenes; never used during development",
+    "horizon": 400
+   },
+   "development": "development scenes from seed 1,000,000; free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "mimicgen_coffee_act/initial_code/demos.hdf5",
+      "demos": 1000,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "mimicgen_coffee_act/initial_code/images.hdf5",
+      "demos": 1000,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": true
+     }
+    ],
+    "final_code": [
+     {
+      "path": "mimicgen_coffee_act/final_code/demos_noise0.05.hdf5",
+      "demos": 992,
+      "used_for_training": "all",
+      "collection": "noise 0.05",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "mimicgen_coffee_act/final_code/images_noise0.05.hdf5",
+      "demos": 992,
+      "used_for_training": "all",
+      "collection": "noise 0.05",
+      "format": "hdf5",
+      "large_images": true
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": "mimicgen_coffee_act/benchmark_data",
+    "initial_code": "mimicgen_coffee_act/initial_code",
+    "final_code": "mimicgen_coffee_act/final_code"
+   }
+  },
+  {
+   "setting": "vabar_scissor_hanging_act",
+   "benchmark": "vabar",
+   "task_id": "scissors_level1",
+   "task": "Scissor Hanging",
+   "policy": "ACT (LeRobot, image)",
+   "status": "final",
+   "results": {
+    "privileged_code": 100.0,
+    "benchmark_data": 13.5,
+    "initial_code_data": 8.5,
+    "final_code_data": 97.0,
+    "benchmark_data_source": "ours"
+   },
+   "table": "Table 2",
+   "programs": {
+    "initial": "privileged_code/vabar_scissor_hanging_act/initial",
+    "final": "privileged_code/vabar_scissor_hanging_act/final",
+    "changes": "privileged_code/vabar_scissor_hanging_act/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "act",
+    "recipe": "policies/recipes/act_lerobot.yaml",
+    "official": "100k steps, 200 demos",
+    "demos": 1000,
+    "train": "100k steps",
+    "checkpoint": "last",
+    "seed": 202,
+    "actions_per_chunk": 20
+   },
+   "heldout": {
+    "scenes": 200,
+    "seeds": "VABAR held-out scene set (200 scenes)",
+    "horizon": 3000,
+    "success": "goal reached and held for 120 control steps without robot contact on the scissors"
+   },
+   "development": "development scenes from seed 3,000,000; free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "vabar_scissor_hanging_act/initial_code/demos.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "vabar_scissor_hanging_act/initial_code/demos_with_images.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": true
+     }
+    ],
+    "final_code": [
+     {
+      "path": "vabar_scissor_hanging_act/final_code/demos_part1.hdf5",
+      "demos": 400,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "vabar_scissor_hanging_act/final_code/demos_part2.hdf5",
+      "demos": 600,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "vabar_scissor_hanging_act/final_code/demos_with_images_part1.hdf5",
+      "demos": 400,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": true
+     },
+     {
+      "path": "vabar_scissor_hanging_act/final_code/demos_with_images_part2.hdf5",
+      "demos": 600,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": true
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": "vabar_scissor_hanging_act/benchmark_data",
+    "initial_code": "vabar_scissor_hanging_act/initial_code",
+    "final_code": "vabar_scissor_hanging_act/final_code"
+   }
+  },
+  {
+   "setting": "maniskill_lift_peg_upright_act",
+   "benchmark": "maniskill",
+   "task_id": "lift_peg_upright",
+   "task": "LiftPegUpright",
+   "policy": "ACT (LeRobot, image)",
+   "status": "final",
+   "results": {
+    "privileged_code": 99.4,
+    "benchmark_data": 51.5,
+    "initial_code_data": 97.0,
+    "final_code_data": 98.0,
+    "benchmark_data_source": "ours"
+   },
+   "table": "Table 2",
+   "programs": {
+    "initial": "privileged_code/maniskill_lift_peg_upright_act/initial",
+    "final": "privileged_code/maniskill_lift_peg_upright_act/final",
+    "changes": "privileged_code/maniskill_lift_peg_upright_act/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "act",
+    "recipe": "policies/recipes/act_lerobot.yaml",
+    "official": "100k steps, 1,000 demos",
+    "demos": 1000,
+    "train": "100k steps",
+    "checkpoint": "80k",
+    "seed": 101,
+    "actions_per_chunk": 20
+   },
+   "heldout": {
+    "scenes": 200,
+    "seeds": "185,900,000-185,900,199",
+    "horizon": 100,
+    "note": "held-out scenes; never used during development"
+   },
+   "development": "development scenes from seed 1,000,000; free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "maniskill_lift_peg_upright_act/initial_code/demos.hdf5",
+      "demos": 1000,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     }
+    ],
+    "final_code": [
+     {
+      "path": "maniskill_lift_peg_upright_act/final_code/demos_push25mm.hdf5",
+      "demos": 1000,
+      "used_for_training": "all",
+      "collection": "push: object 25 mm sideways at rotate_align, 50% of episodes",
+      "format": "hdf5",
+      "large_images": false
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": "maniskill_lift_peg_upright_act/benchmark_data",
+    "initial_code": "maniskill_lift_peg_upright_act/initial_code",
+    "final_code": "maniskill_lift_peg_upright_act/final_code"
+   }
+  },
+  {
+   "setting": "robosimstudio_insert_plate_act",
+   "benchmark": "robosimstudio",
+   "task_id": "insert_plate",
+   "task": "Insert Plate",
+   "policy": "ACT (LeRobot, image)",
+   "status": "final",
+   "results": {
+    "privileged_code": 99.4,
+    "benchmark_data": null,
+    "initial_code_data": 16.0,
+    "final_code_data": 95.0,
+    "benchmark_data_source": "none (RoboSimStudio provides no demonstrations; delta and mean use initial code data)"
+   },
+   "table": "Table 2",
+   "programs": {
+    "initial": "privileged_code/robosimstudio_insert_plate_act/initial",
+    "final": "privileged_code/robosimstudio_insert_plate_act/final",
+    "changes": "privileged_code/robosimstudio_insert_plate_act/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "act",
+    "recipe": "policies/recipes/act_lerobot.yaml",
+    "official": "100k steps, 200 demos",
+    "demos": 1000,
+    "train": "100k steps",
+    "checkpoint": 50000,
+    "seed": 101,
+    "actions_per_chunk": 40
+   },
+   "heldout": {
+    "scenes": 200,
+    "seeds": "249,000,000-249,000,199",
+    "horizon": 3000,
+    "success": "cork plate standing in the dish rack, at rest for 0.5 s (the task's goal)"
+   },
+   "development": "development scenes from seed 249,100,000; free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "robosimstudio_insert_plate_act/initial_code/demos.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "robosimstudio_insert_plate_act/initial_code/demos_with_images.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": true,
+      "uploaded": false
+     }
+    ],
+    "final_code": [
+     {
+      "path": "robosimstudio_insert_plate_act/final_code/demos_part1.hdf5",
+      "demos": 1000,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "robosimstudio_insert_plate_act/final_code/demos_with_images_part1.hdf5",
+      "demos": 1000,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": true,
+      "uploaded": false
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": null,
+    "initial_code": "robosimstudio_insert_plate_act/initial_code",
+    "final_code": "robosimstudio_insert_plate_act/final_code"
+   },
+   "note": "simulation digital twin of a real task; camera-aspect policy images (320 px wide)"
+  },
+  {
+   "setting": "robosimstudio_tape_in_drawer_act",
+   "benchmark": "robosimstudio",
+   "task_id": "tape_in_drawer",
+   "task": "Tape in Drawer",
+   "policy": "ACT (LeRobot, image)",
+   "status": "final",
+   "results": {
+    "privileged_code": 98.2,
+    "benchmark_data": null,
+    "initial_code_data": 6.5,
+    "final_code_data": 97.5,
+    "benchmark_data_source": "none (RoboSimStudio provides no demonstrations; delta and mean use initial code data)"
+   },
+   "table": "Table 2",
+   "programs": {
+    "initial": "privileged_code/robosimstudio_tape_in_drawer_act/initial",
+    "final": "privileged_code/robosimstudio_tape_in_drawer_act/final",
+    "changes": "privileged_code/robosimstudio_tape_in_drawer_act/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "act",
+    "recipe": "policies/recipes/act_lerobot.yaml",
+    "official": "100k steps, 200 demos",
+    "demos": 1200,
+    "train": "100k steps",
+    "checkpoint": 20000,
+    "seed": 202,
+    "actions_per_chunk": 20
+   },
+   "heldout": {
+    "scenes": 200,
+    "seeds": "245,000,000-245,000,199",
+    "horizon": 3000,
+    "success": "tape flat inside the top drawer, drawer less than 4 mm open, both at rest for 0.5 s (the task's goal)"
+   },
+   "development": "development scenes from seed 245,100,000; free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "robosimstudio_tape_in_drawer_act/initial_code/demos.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "robosimstudio_tape_in_drawer_act/initial_code/demos_with_images.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": true,
+      "uploaded": false
+     }
+    ],
+    "final_code": [
+     {
+      "path": "robosimstudio_tape_in_drawer_act/final_code/demos_v19_part1.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean, code version v19",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "robosimstudio_tape_in_drawer_act/final_code/demos_v19_part2.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean, code version v19",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "robosimstudio_tape_in_drawer_act/final_code/demos_v19_part3.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean, code version v19",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "robosimstudio_tape_in_drawer_act/final_code/demos_v19_part4.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean, code version v19",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "robosimstudio_tape_in_drawer_act/final_code/demos_v19_part5.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean, code version v19",
+      "format": "hdf5",
+      "large_images": false
+     },
+     {
+      "path": "robosimstudio_tape_in_drawer_act/final_code/demos_v19_part6.hdf5",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean, code version v19",
+      "format": "hdf5",
+      "large_images": false
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": null,
+    "initial_code": "robosimstudio_tape_in_drawer_act/initial_code",
+    "final_code": "robosimstudio_tape_in_drawer_act/final_code"
+   },
+   "note": "simulation digital twin of a real task; camera-aspect policy images (320 px wide)"
+  },
+  {
+   "setting": "libero_long_smolvla",
+   "benchmark": "libero",
+   "task_id": "libero_10",
+   "task": "LIBERO-Long (10 tasks)",
+   "policy": "SmolVLA (LeRobot)",
+   "status": "final",
+   "table": "Table 3",
+   "results": {
+    "t0": {
+     "privileged_code": 100.0,
+     "benchmark_data": 62.0,
+     "initial_code_data": 14.0,
+     "final_code_data": 92.0
+    },
+    "t1": {
+     "privileged_code": 98.4,
+     "benchmark_data": 78.0,
+     "initial_code_data": 62.0,
+     "final_code_data": 84.0
+    },
+    "t2": {
+     "privileged_code": 100.0,
+     "benchmark_data": 80.0,
+     "initial_code_data": 52.0,
+     "final_code_data": 94.0
+    },
+    "t3": {
+     "privileged_code": 99.6,
+     "benchmark_data": 92.0,
+     "initial_code_data": 60.0,
+     "final_code_data": 96.0
+    },
+    "t4": {
+     "privileged_code": 100.0,
+     "benchmark_data": 72.0,
+     "initial_code_data": 42.0,
+     "final_code_data": 98.0
+    },
+    "t5": {
+     "privileged_code": 100.0,
+     "benchmark_data": 92.0,
+     "initial_code_data": 36.0,
+     "final_code_data": 100.0
+    },
+    "t6": {
+     "privileged_code": 98.4,
+     "benchmark_data": 42.0,
+     "initial_code_data": 28.0,
+     "final_code_data": 98.0
+    },
+    "t7": {
+     "privileged_code": 99.8,
+     "benchmark_data": 66.0,
+     "initial_code_data": 14.0,
+     "final_code_data": 90.0
+    },
+    "t8": {
+     "privileged_code": 100.0,
+     "benchmark_data": 54.0,
+     "initial_code_data": 0.0,
+     "final_code_data": 94.0
+    },
+    "t9": {
+     "privileged_code": 99.4,
+     "benchmark_data": 76.0,
+     "initial_code_data": 26.0,
+     "final_code_data": 90.0
+    },
+    "mean": {
+     "privileged_code": 99.6,
+     "benchmark_data": 71.4,
+     "initial_code_data": 33.4,
+     "final_code_data": 93.6
+    }
+   },
+   "programs": {
+    "initial": "privileged_code/libero_long_smolvla/initial",
+    "final": "privileged_code/libero_long_smolvla/final",
+    "changes": "privileged_code/libero_long_smolvla/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "smolvla",
+    "recipe": "policies/recipes/smolvla_libero.yaml",
+    "official": "25k steps, LIBERO-10 official demos",
+    "demos": 3099,
+    "train": "200k steps (8x)",
+    "checkpoint": "last",
+    "seed": 14,
+    "actions_per_chunk": 25
+   },
+   "heldout": {
+    "scenes": 500,
+    "per_task": 50,
+    "seeds": "7,300,000 + 50*task + j, j < 50 (scenes from the LIBERO placement sampler; invalid initial states replaced by the next valid seed)"
+   },
+   "development": "development scenes from seed 1,000,000; free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "libero_long_smolvla/initial_code/lerobot",
+      "demos": 379,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "lerobot",
+      "large_images": false
+     },
+     {
+      "path": "libero_long_smolvla/initial_code/demos_with_images.hdf5",
+      "demos": 379,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "hdf5",
+      "large_images": true
+     }
+    ],
+    "final_code": [
+     {
+      "path": "libero_long_smolvla/final_code/lerobot_v1_part1",
+      "demos": 287,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "lerobot",
+      "large_images": false
+     },
+     {
+      "path": "libero_long_smolvla/final_code/lerobot_v1_part2",
+      "demos": 869,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "lerobot",
+      "large_images": false
+     },
+     {
+      "path": "libero_long_smolvla/final_code/lerobot_v3",
+      "demos": 1494,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "lerobot",
+      "large_images": false
+     },
+     {
+      "path": "libero_long_smolvla/final_code/lerobot_v3_t0_t6_t9",
+      "demos": 449,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "lerobot",
+      "large_images": false
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": "libero_long_smolvla/benchmark_data",
+    "initial_code": "libero_long_smolvla/initial_code",
+    "final_code": "libero_long_smolvla/final_code"
+   }
+  },
+  {
+   "setting": "robotwin_5task_pi05",
+   "benchmark": "robotwin",
+   "task_id": "click_bell, turn_switch, move_can_pot, pick_dual_bottles, blocks_ranking_size",
+   "task": "RoboTwin 2.0, 5 tasks",
+   "policy": "pi0.5 (openpi, full fine-tune)",
+   "status": "final",
+   "table": "Table 3",
+   "results": {
+    "click_bell": {
+     "privileged_code": 100.0,
+     "benchmark_data": 48.0,
+     "initial_code_data": 100.0,
+     "final_code_data": 100.0
+    },
+    "turn_switch": {
+     "privileged_code": 98.6,
+     "benchmark_data": 50.0,
+     "initial_code_data": 22.0,
+     "final_code_data": 92.0
+    },
+    "move_can_pot": {
+     "privileged_code": 100.0,
+     "benchmark_data": 66.0,
+     "initial_code_data": 100.0,
+     "final_code_data": 100.0
+    },
+    "pick_dual_bottles": {
+     "privileged_code": 99.2,
+     "benchmark_data": 60.0,
+     "initial_code_data": 96.0,
+     "final_code_data": 100.0
+    },
+    "blocks_ranking_size": {
+     "privileged_code": 99.6,
+     "benchmark_data": 14.0,
+     "initial_code_data": 96.0,
+     "final_code_data": 92.0
+    },
+    "mean": {
+     "privileged_code": 99.5,
+     "benchmark_data": 47.6,
+     "initial_code_data": 82.8,
+     "final_code_data": 96.8
+    }
+   },
+   "programs": {
+    "initial": "privileged_code/robotwin_5task_pi05/initial",
+    "final": "privileged_code/robotwin_5task_pi05/final",
+    "changes": "privileged_code/robotwin_5task_pi05/CHANGES.md"
+   },
+   "recipe": {
+    "policy": "pi05",
+    "recipe": "policies/recipes/pi05_robotwin_full.yaml",
+    "config": "pi05_aloha_full_base (full fine-tune, all weights trained)",
+    "official": "40k steps, batch 64, 50 demos per task",
+    "demos": 950,
+    "train": "40k steps, batch 64, EMA 0.99, FSDP over 4 H200 GPUs (same for all three data sets)",
+    "checkpoint": "step 40000 (last, EMA params)",
+    "seed": 101,
+    "actions_per_chunk": 50
+   },
+   "heldout": {
+    "scenes": 250,
+    "per_task": 50,
+    "seeds": "first 50 valid RoboTwin seeds from 9,000,000 per task"
+   },
+   "development": "development scenes from seed 9,100,000 (50 valid seeds per task); free to evaluate",
+   "demos": {
+    "initial_code": [
+     {
+      "path": "robotwin_5task_pi05/initial_code/robotwin_episodes",
+      "demos": 250,
+      "used_for_training": "all",
+      "collection": "clean",
+      "format": "robotwin",
+      "large_images": false
+     }
+    ],
+    "final_code": [
+     {
+      "path": "robotwin_5task_pi05/final_code/robotwin_episodes_part1",
+      "demos": 100,
+      "used_for_training": "all",
+      "collection": "clean (initial code: the initial code data of click_bell and blocks_ranking_size)",
+      "format": "robotwin",
+      "large_images": false
+     },
+     {
+      "path": "robotwin_5task_pi05/final_code/robotwin_episodes_part2",
+      "demos": 50,
+      "used_for_training": "all",
+      "collection": "clean (initial code, click_bell)",
+      "format": "robotwin",
+      "large_images": false
+     },
+     {
+      "path": "robotwin_5task_pi05/final_code/robotwin_episodes_part3",
+      "demos": 40,
+      "used_for_training": "all",
+      "collection": "push: hand 12-15 mm at the pick / grasp / place steps, all episodes (initial code, blocks_ranking_size)",
+      "format": "robotwin",
+      "large_images": false
+     },
+     {
+      "path": "robotwin_5task_pi05/final_code/robotwin_episodes_part4",
+      "demos": 60,
+      "used_for_training": "all",
+      "collection": "push: hand 12 mm at the place steps, all episodes (initial code, blocks_ranking_size)",
+      "format": "robotwin",
+      "large_images": false
+     },
+     {
+      "path": "robotwin_5task_pi05/final_code/robotwin_episodes_part5",
+      "demos": 150,
+      "used_for_training": "all",
+      "collection": "clean (final code, pick_dual_bottles)",
+      "format": "robotwin",
+      "large_images": false
+     },
+     {
+      "path": "robotwin_5task_pi05/final_code/robotwin_episodes_part6",
+      "demos": 60,
+      "used_for_training": "all",
+      "collection": "push: hand 12-15 mm at approach / carry, all episodes (final code, pick_dual_bottles)",
+      "format": "robotwin",
+      "large_images": false
+     },
+     {
+      "path": "robotwin_5task_pi05/final_code/robotwin_episodes_part7",
+      "demos": 150,
+      "used_for_training": "all",
+      "collection": "clean (final code, move_can_pot)",
+      "format": "robotwin",
+      "large_images": false
+     },
+     {
+      "path": "robotwin_5task_pi05/final_code/robotwin_episodes_part8",
+      "demos": 60,
+      "used_for_training": "all",
+      "collection": "push: hand 15 mm at approach / carry, all episodes (final code, move_can_pot)",
+      "format": "robotwin",
+      "large_images": false
+     },
+     {
+      "path": "robotwin_5task_pi05/final_code/robotwin_episodes_part9",
+      "demos": 200,
+      "used_for_training": "all",
+      "collection": "clean (final code, turn_switch)",
+      "format": "robotwin",
+      "large_images": false
+     },
+     {
+      "path": "robotwin_5task_pi05/final_code/robotwin_episodes_part10",
+      "demos": 80,
+      "used_for_training": "all",
+      "collection": "push: hand 15 mm at the press, all episodes (final code, turn_switch)",
+      "format": "robotwin",
+      "large_images": false
+     }
+    ]
+   },
+   "checkpoints": {
+    "benchmark_data": "robotwin_5task_pi05/benchmark_data",
+    "initial_code": "robotwin_5task_pi05/initial_code",
+    "final_code": "robotwin_5task_pi05/final_code"
+   }
+  }
+ ],
+ "single_task_mean": {
+  "settings": 11,
+  "privileged_code": 99.1,
+  "benchmark_data": 34.5,
+  "initial_code_data": 31.4,
+  "final_code_data": 98.0,
+  "delta": 63.5,
+  "note": "over the eleven single tasks of Table 2; the two RoboSimStudio tasks have no benchmark data, so the benchmark-data mean and delta use their initial code data"
+ }
+}

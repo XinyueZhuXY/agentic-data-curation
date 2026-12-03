@@ -1,0 +1,40 @@
+description = "real_rgbd_v1 sized to RealSense D4xx specs: depth +-2% of distance, ~1% noise at 1 m."
+
+[[perturbation]]
+type = "extrinsic"
+cameras = "fixed"
+trans_m = 0.007
+rot_deg = 0.7
+
+[[perturbation]]
+type = "intrinsics"
+cameras = "fixed"
+focal_frac = 0.015
+pp_px = 4.0
+
+[[perturbation]]
+type = "extrinsic"
+cameras = "wrist"
+trans_m = 0.007
+rot_deg = 2.0
+
+[[perturbation]]
+type = "intrinsics"
+cameras = "wrist"
+focal_frac = 0.015
+pp_px = 4.0
+
+[[perturbation]]
+type = "depth_noise"
+scale_frac = 0.020
+noise_m_at_ref = 0.010
+ref_z = 1.0
+edge_px = 2
+edge_jump_m = 0.01
+edge_jump_frac = 0.03
+speckle = 0.04
+
+[[perturbation]]
+type = "tcp_offset"
+trans_m = 0.004
+rot_deg = 0.7

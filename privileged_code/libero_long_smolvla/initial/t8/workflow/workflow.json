@@ -1,0 +1,650 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "moka_pots_on_stove",
+    "description": "Put both moka pots on the stove: survey by depth, grasp each by its lid knob, stand them side by side on the burner."
+  },
+  "nodes": {
+    "survey": {
+      "type": "subgraph",
+      "ref": "survey"
+    },
+    "grasp_first": {
+      "type": "subgraph",
+      "ref": "grasp_first"
+    },
+    "place_first": {
+      "type": "subgraph",
+      "ref": "place_first"
+    },
+    "grasp_second": {
+      "type": "subgraph",
+      "ref": "grasp_second"
+    },
+    "place_second": {
+      "type": "subgraph",
+      "ref": "place_second"
+    },
+    "success": {
+      "type": "end",
+      "status": "success"
+    },
+    "failure": {
+      "type": "end",
+      "status": "failure"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "survey"
+    ]
+  ],
+  "conditional_edges": {
+    "survey": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "grasp_first",
+        "not_found": "failure"
+      }
+    },
+    "grasp_first": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "place_first",
+        "failed": "failure"
+      }
+    },
+    "place_first": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "grasp_second",
+        "blocked": "failure"
+      }
+    },
+    "grasp_second": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "place_second",
+        "failed": "failure"
+      }
+    },
+    "place_second": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "success",
+        "blocked": "failure"
+      }
+    }
+  },
+  "subgraphs": {
+    "survey": {
+      "skill": "perceiving-objects-by-height",
+      "inputs": {},
+      "outputs": {
+        "first_knob": {
+          "$ref": "locate.first_knob"
+        },
+        "second_knob": {
+          "$ref": "locate.second_knob"
+        },
+        "first_slot": {
+          "$ref": "locate.first_slot"
+        },
+        "second_slot": {
+          "$ref": "locate.second_slot"
+        },
+        "table_z": {
+          "$ref": "locate.table_z"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "support": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "agentview",
+            "roi_center": [
+              0.66,
+              0.0,
+              -0.012
+            ],
+            "roi_radius_m": 0.45
+          },
+          "script": "scripts/survey/perceive_support.py"
+        },
+        "pots": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "agentview",
+            "plane_point": {
+              "$ref": "support.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "support.plane_normal"
+            },
+            "min_height_m": 0.07,
+            "max_height_m": 0.2,
+            "roi_center": [
+              0.66,
+              0.0,
+              -0.012
+            ],
+            "roi_radius_m": 0.45,
+            "min_points": 300,
+            "max_footprint_m": 0.25,
+            "open_px": 1
+          },
+          "script": "scripts/survey/perceive_by_height.py"
+        },
+        "locate": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "agentview",
+            "plane_point": {
+              "$ref": "support.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "support.plane_normal"
+            },
+            "candidates": {
+              "$ref": "pots.candidates"
+            }
+          },
+          "script": "scripts/survey/locate_targets.py"
+        },
+        "found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "support"
+        ],
+        [
+          "support",
+          "pots"
+        ],
+        [
+          "pots",
+          "locate"
+        ],
+        [
+          "locate",
+          "found"
+        ],
+        [
+          "found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "found"
+        ]
+      },
+      "on_error": "not_found"
+    },
+    "grasp_first": {
+      "skill": "grasping-direct-ik",
+      "inputs": {
+        "first_knob": "Vec3"
+      },
+      "outputs": {
+        "first_grasp_ee": {
+          "$ref": "descend.ee_pose_at_grasp"
+        }
+      },
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 15
+          },
+          "tool": "robot.open_gripper"
+        },
+        "compute_grasp": {
+          "type": "script",
+          "inputs": {
+            "knob": {
+              "$ref": "in.first_knob"
+            },
+            "close_heading_deg": 0.0
+          },
+          "script": "scripts/grasp/knob_grasp_pose.py"
+        },
+        "compute_align": {
+          "type": "script",
+          "inputs": {
+            "grasp_pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            },
+            "target_obb": {
+              "$ref": "compute_grasp.knob_obb"
+            },
+            "clearance": 0.08
+          },
+          "script": "scripts/grasp/compute_align_pose.py"
+        },
+        "rotate_align": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.align_pose"
+            }
+          },
+          "script": "scripts/grasp/execute_grasp_align.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "grasp_pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            }
+          },
+          "script": "scripts/grasp/descend.py"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 25
+          },
+          "tool": "robot.close_gripper"
+        },
+        "grasped": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "compute_grasp"
+        ],
+        [
+          "compute_grasp",
+          "compute_align"
+        ],
+        [
+          "compute_align",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "grasped"
+        ],
+        [
+          "grasped",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "place_first": {
+      "skill": "transporting-objects",
+      "inputs": {
+        "first_knob": "Vec3",
+        "first_slot": "Vec3",
+        "first_grasp_ee": "Se3Pose",
+        "table_z": "float"
+      },
+      "outputs": {},
+      "nodes": {
+        "compute_drop": {
+          "type": "script",
+          "inputs": {
+            "slot": {
+              "$ref": "in.first_slot"
+            },
+            "ee_pose_at_grasp": {
+              "$ref": "in.first_grasp_ee"
+            },
+            "knob": {
+              "$ref": "in.first_knob"
+            },
+            "lift_m": 0.1
+          },
+          "script": "scripts/place/drop_xy.py"
+        },
+        "move_above": {
+          "type": "script",
+          "inputs": {
+            "drop_x": {
+              "$ref": "compute_drop.drop_x"
+            },
+            "drop_y": {
+              "$ref": "compute_drop.drop_y"
+            },
+            "drop_rotation": {
+              "$ref": "in.first_grasp_ee.rotation"
+            },
+            "safe_height": {
+              "$ref": "compute_drop.safe_height"
+            }
+          },
+          "script": "scripts/place/waypoint_move.py"
+        },
+        "lower": {
+          "type": "script",
+          "inputs": {
+            "slot": {
+              "$ref": "in.first_slot"
+            },
+            "ee_pose_at_grasp": {
+              "$ref": "in.first_grasp_ee"
+            },
+            "table_z": {
+              "$ref": "in.table_z"
+            }
+          },
+          "script": "scripts/place/lower.py"
+        },
+        "release": {
+          "type": "script",
+          "inputs": {
+            "place_position": {
+              "$ref": "lower.place_position"
+            },
+            "settle_steps": 12
+          },
+          "script": "scripts/place/release.py"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "compute_drop"
+        ],
+        [
+          "compute_drop",
+          "move_above"
+        ],
+        [
+          "move_above",
+          "lower"
+        ],
+        [
+          "lower",
+          "release"
+        ],
+        [
+          "release",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "grasp_second": {
+      "skill": "grasping-direct-ik",
+      "inputs": {
+        "second_knob": "Vec3"
+      },
+      "outputs": {
+        "second_grasp_ee": {
+          "$ref": "descend.ee_pose_at_grasp"
+        }
+      },
+      "nodes": {
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 15
+          },
+          "tool": "robot.open_gripper"
+        },
+        "compute_grasp": {
+          "type": "script",
+          "inputs": {
+            "knob": {
+              "$ref": "in.second_knob"
+            },
+            "close_heading_deg": 0.0
+          },
+          "script": "scripts/grasp/knob_grasp_pose.py"
+        },
+        "compute_align": {
+          "type": "script",
+          "inputs": {
+            "grasp_pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            },
+            "target_obb": {
+              "$ref": "compute_grasp.knob_obb"
+            },
+            "clearance": 0.08
+          },
+          "script": "scripts/grasp/compute_align_pose.py"
+        },
+        "rotate_align": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.align_pose"
+            }
+          },
+          "script": "scripts/grasp/execute_grasp_align.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "grasp_pose": {
+              "$ref": "compute_grasp.grasp_pose"
+            }
+          },
+          "script": "scripts/grasp/descend.py"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 25
+          },
+          "tool": "robot.close_gripper"
+        },
+        "grasped": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "open"
+        ],
+        [
+          "open",
+          "compute_grasp"
+        ],
+        [
+          "compute_grasp",
+          "compute_align"
+        ],
+        [
+          "compute_align",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "grasped"
+        ],
+        [
+          "grasped",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "place_second": {
+      "skill": "transporting-objects",
+      "inputs": {
+        "second_knob": "Vec3",
+        "second_slot": "Vec3",
+        "second_grasp_ee": "Se3Pose",
+        "table_z": "float"
+      },
+      "outputs": {},
+      "nodes": {
+        "compute_drop": {
+          "type": "script",
+          "inputs": {
+            "slot": {
+              "$ref": "in.second_slot"
+            },
+            "ee_pose_at_grasp": {
+              "$ref": "in.second_grasp_ee"
+            },
+            "knob": {
+              "$ref": "in.second_knob"
+            },
+            "lift_m": 0.23
+          },
+          "script": "scripts/place/drop_xy.py"
+        },
+        "move_above": {
+          "type": "script",
+          "inputs": {
+            "drop_x": {
+              "$ref": "compute_drop.drop_x"
+            },
+            "drop_y": {
+              "$ref": "compute_drop.drop_y"
+            },
+            "drop_rotation": {
+              "$ref": "in.second_grasp_ee.rotation"
+            },
+            "safe_height": {
+              "$ref": "compute_drop.safe_height"
+            }
+          },
+          "script": "scripts/place/waypoint_move.py"
+        },
+        "lower": {
+          "type": "script",
+          "inputs": {
+            "slot": {
+              "$ref": "in.second_slot"
+            },
+            "ee_pose_at_grasp": {
+              "$ref": "in.second_grasp_ee"
+            },
+            "table_z": {
+              "$ref": "in.table_z"
+            }
+          },
+          "script": "scripts/place/lower.py"
+        },
+        "release": {
+          "type": "script",
+          "inputs": {
+            "place_position": {
+              "$ref": "lower.place_position"
+            },
+            "settle_steps": 12
+          },
+          "script": "scripts/place/release.py"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "compute_drop"
+        ],
+        [
+          "compute_drop",
+          "move_above"
+        ],
+        [
+          "move_above",
+          "lower"
+        ],
+        [
+          "lower",
+          "release"
+        ],
+        [
+          "release",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    }
+  }
+}

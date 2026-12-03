@@ -1,0 +1,8 @@
+# Diffusion Policy, LeRobot 0.4.4 (DiffusionConfig + TrainPipelineConfig defaults) with batch 64.
+# n_obs_steps 2, horizon 16, n_action_steps 8, DDPM 100 steps, ResNet18 + spatial softmax + GroupNorm,
+# AdamW lr 1e-4, cosine schedule with 500 warm-up steps, 100k steps. Full image to the encoder (no resize, no crop).
+# Fixed. A training may change only its length (--steps); actions per chunk is an evaluation setting.
+policy.type: diffusion
+batch_size: 64
+# data loading only, not part of the recipe
+num_workers: 12

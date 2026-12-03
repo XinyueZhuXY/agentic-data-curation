@@ -1,0 +1,41 @@
+# RoboTwin 2.0 pi0.5 full fine-tune (policy/pi05 of RoboTwin stable_2.0 @ 13c3c47, openpi fork), config
+# pi05_aloha_full_base, unchanged except the data (one LeRobot set built per training), the training seed, the length
+# (rule below) and FSDP sharding over the GPUs. All three data sets of the row (benchmark data, initial code data, final code data)
+# are trained with exactly this recipe at 40,000 steps.
+# Trainer: policies/openpi/train.py (one multi-task policy over all tasks of the data).
+policy: openpi
+config_name: pi05_aloha_full_base
+model:
+  type: pi05
+  init: pi05_base
+  paligemma_variant: gemma_2b         # full model, every weight trained
+  action_expert_variant: gemma_300m
+  frozen: nothing                     # no freeze filter
+  action_horizon: 50
+  cameras: [cam_high, cam_left_wrist, cam_right_wrist]   # 640x480 after process_data.py, resized to 224x224
+  state_dim: 14
+  prompt: one of the episode's generated "seen" instructions
+data:
+  conversion:
+    - policies/openpi/process_data.py   # = policy/pi05 scripts/process_data.py; commanded target on pushed/noised steps
+    - examples/aloha_real/convert_aloha_data_to_lerobot_robotwin.py
+  transforms: AlohaInputs (adapt_to_pi false), delta actions on joints (absolute grippers), quantile normalization
+  normalization: openpi compute_norm_stats on each training set
+training:
+  num_train_steps: 40000              # the default length of the row, for every data set
+  batch_size: 64                      # global
+  fsdp_devices: 4                     # parameters + optimizer state sharded over 4 H200 GPUs
+  optimizer: adamw                    # with gradient clipping (openpi defaults)
+  lr_schedule:
+    warmup_steps: 1333                # round(1000 * 40000 / 30000)
+    peak_lr: 2.5e-5
+    decay_lr: 2.5e-6
+    decay_steps: 40000                # cosine
+  ema_decay: 0.99                     # the EMA weights are the saved params
+  seed: 101
+  save_interval: 10000                # the final step is always saved and is the evaluated checkpoint
+inference:
+  pi0_step: 50                        # actions executed per prediction (policy/pi05/deploy_policy.yml)
+length_rule: >-
+  S steps: num_train_steps = S, warmup_steps = round(1000 * S / 30000), decay_steps = S; peak and final learning rate
+  unchanged.

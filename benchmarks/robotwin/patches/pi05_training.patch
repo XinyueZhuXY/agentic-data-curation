@@ -1,0 +1,29 @@
+Two compatibility fixes to RoboTwin's policy/pi05 (openpi fork) for its pinned packages; the recipe is unchanged.
+Apply in $ROBOTWIN_ROOT: git apply /path/to/benchmarks/robotwin/patches/pi05_training.patch
+(equivalent: python policies/openpi/patch_openpi.py in $OPENPI_ROOT).
+
+diff --git a/policy/pi05/scripts/train.py b/policy/pi05/scripts/train.py
+--- a/policy/pi05/scripts/train.py
++++ b/policy/pi05/scripts/train.py
+@@ -245,8 +245,7 @@ def main(config: _config.TrainConfig):
+     data_loader = _data_loader.create_data_loader(
+         config,
+         sharding=data_sharding,
+-        num_workers=config.num_workers,
+         shuffle=True,
+     )
+     data_iter = iter(data_loader)
+     batch = next(data_iter)
+diff --git a/policy/pi05/src/openpi/training/checkpoints.py b/policy/pi05/src/openpi/training/checkpoints.py
+--- a/policy/pi05/src/openpi/training/checkpoints.py
++++ b/policy/pi05/src/openpi/training/checkpoints.py
+@@ -126,7 +126,8 @@ class CallbackHandler(ocp.AsyncCheckpointHandler):
+             args.callback(directory)
+ 
+     async def async_save(self, directory: epath.Path, args: CallbackSave) -> list[futures.Future]:
+-        return [future.CommitFutureAwaitingContractedSignals(asyncio.to_thread(self.save, directory, args))]
++        await asyncio.to_thread(self.save, directory, args)
++        return []
+ 
+     def restore(self, *args, **kwargs):
+         raise NotImplementedError("CallbackHandler does not support restore")

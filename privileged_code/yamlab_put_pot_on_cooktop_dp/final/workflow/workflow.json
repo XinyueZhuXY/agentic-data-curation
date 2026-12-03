@@ -1,0 +1,443 @@
+{
+ "version": 3,
+ "meta": {
+  "name": "put_pot_on_cooktop",
+  "description": "Vision-only bimanual pot pick (pinch both wire handles) and place on the cooktop."
+ },
+ "nodes": {
+  "perceive": {
+   "type": "subgraph",
+   "ref": "perceive"
+  },
+  "grasp": {
+   "type": "subgraph",
+   "ref": "grasp",
+   "inputs": {
+    "left": {
+     "$ref": "perceive.left"
+    },
+    "right": {
+     "$ref": "perceive.right"
+    }
+   }
+  },
+  "transport": {
+   "type": "subgraph",
+   "ref": "transport",
+   "inputs": {
+    "left": {
+     "$ref": "perceive.left"
+    },
+    "right": {
+     "$ref": "perceive.right"
+    }
+   }
+  },
+  "release": {
+   "type": "subgraph",
+   "ref": "release",
+   "inputs": {
+    "left": {
+     "$ref": "perceive.left"
+    },
+    "right": {
+     "$ref": "perceive.right"
+    }
+   }
+  },
+  "done": {
+   "type": "end",
+   "status": "success"
+  },
+  "fail": {
+   "type": "end",
+   "status": "failure",
+   "recovery": [
+    {
+     "tool": "robot.set_grips",
+     "inputs": {
+      "left": 1.0,
+      "right": 1.0
+     }
+    }
+   ]
+  },
+  "recover": {
+   "type": "subgraph",
+   "ref": "recover"
+  },
+  "perceive_retry": {
+   "type": "subgraph",
+   "ref": "perceive"
+  },
+  "grasp_retry": {
+   "type": "subgraph",
+   "ref": "grasp",
+   "inputs": {
+    "left": {
+     "$ref": "perceive_retry.left"
+    },
+    "right": {
+     "$ref": "perceive_retry.right"
+    }
+   }
+  },
+  "transport_retry": {
+   "type": "subgraph",
+   "ref": "transport",
+   "inputs": {
+    "left": {
+     "$ref": "perceive_retry.left"
+    },
+    "right": {
+     "$ref": "perceive_retry.right"
+    }
+   }
+  },
+  "release_retry": {
+   "type": "subgraph",
+   "ref": "release",
+   "inputs": {
+    "left": {
+     "$ref": "perceive_retry.left"
+    },
+    "right": {
+     "$ref": "perceive_retry.right"
+    }
+   }
+  }
+ },
+ "edges": [
+  [
+   "START",
+   "perceive"
+  ]
+ ],
+ "conditional_edges": {
+  "perceive": {
+   "router_field": "exit",
+   "mapping": {
+    "planned": "grasp",
+    "failed": "fail"
+   }
+  },
+  "grasp": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "transport",
+    "missed": "recover",
+    "failed": "recover"
+   }
+  },
+  "transport": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "release",
+    "failed": "recover"
+   }
+  },
+  "release": {
+   "router_field": "exit",
+   "mapping": {
+    "released": "done",
+    "failed": "fail"
+   }
+  },
+  "recover": {
+   "router_field": "exit",
+   "mapping": {
+    "recovered": "perceive_retry",
+    "failed": "fail"
+   }
+  },
+  "perceive_retry": {
+   "router_field": "exit",
+   "mapping": {
+    "planned": "grasp_retry",
+    "failed": "fail"
+   }
+  },
+  "grasp_retry": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "transport_retry",
+    "missed": "fail",
+    "failed": "fail"
+   }
+  },
+  "transport_retry": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "release_retry",
+    "failed": "fail"
+   }
+  },
+  "release_retry": {
+   "router_field": "exit",
+   "mapping": {
+    "released": "done",
+    "failed": "fail"
+   }
+  }
+ },
+ "subgraphs": {
+  "perceive": {
+   "skill": "generic",
+   "inputs": {},
+   "outputs": {
+    "left": {
+     "$ref": "plan.left"
+    },
+    "right": {
+     "$ref": "plan.right"
+    }
+   },
+   "nodes": {
+    "scene": {
+     "type": "script",
+     "script": "scripts/pot/perceive_scene.py",
+     "inputs": {}
+    },
+    "plan": {
+     "type": "script",
+     "script": "scripts/pot/plan_handles.py",
+     "inputs": {
+      "pot_center": {
+       "$ref": "scene.pot_center"
+      },
+      "pot_radius": {
+       "$ref": "scene.pot_radius"
+      },
+      "handle_axis_deg": {
+       "$ref": "scene.handle_axis_deg"
+      },
+      "rim_z": {
+       "$ref": "scene.rim_z"
+      },
+      "cooktop_center": {
+       "$ref": "scene.cooktop_center"
+      },
+      "cooktop_top_z": {
+       "$ref": "scene.cooktop_top_z"
+      }
+     }
+    },
+    "planned": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "scene"
+    ],
+    [
+     "scene",
+     "plan"
+    ],
+    [
+     "plan",
+     "planned"
+    ],
+    [
+     "planned",
+     "END"
+    ]
+   ],
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "planned"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "grasp": {
+   "skill": "generic",
+   "inputs": {
+    "left": "PoseSequence",
+    "right": "PoseSequence"
+   },
+   "outputs": {},
+   "nodes": {
+    "pinch": {
+     "type": "script",
+     "script": "scripts/pot/grasp_handles.py",
+     "inputs": {
+      "left": {
+       "$ref": "in.left"
+      },
+      "right": {
+       "$ref": "in.right"
+      }
+     }
+    },
+    "grasped": {
+     "type": "noop"
+    },
+    "missed": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "pinch"
+    ],
+    [
+     "grasped",
+     "END"
+    ],
+    [
+     "missed",
+     "END"
+    ]
+   ],
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "grasped",
+     "missed"
+    ]
+   },
+   "on_error": "failed",
+   "conditional_edges": {
+    "pinch": {
+     "router_field": "route",
+     "mapping": {
+      "grasped": "grasped",
+      "missed": "missed"
+     }
+    }
+   }
+  },
+  "transport": {
+   "skill": "generic",
+   "inputs": {
+    "left": "PoseSequence",
+    "right": "PoseSequence"
+   },
+   "outputs": {},
+   "nodes": {
+    "carry": {
+     "type": "script",
+     "script": "scripts/pot/carry_place.py",
+     "inputs": {
+      "left": {
+       "$ref": "in.left"
+      },
+      "right": {
+       "$ref": "in.right"
+      }
+     }
+    },
+    "placed": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "carry"
+    ],
+    [
+     "carry",
+     "placed"
+    ],
+    [
+     "placed",
+     "END"
+    ]
+   ],
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "placed"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "release": {
+   "skill": "generic",
+   "inputs": {
+    "left": "PoseSequence",
+    "right": "PoseSequence"
+   },
+   "outputs": {},
+   "nodes": {
+    "open": {
+     "type": "script",
+     "script": "scripts/pot/release.py",
+     "inputs": {
+      "left": {
+       "$ref": "in.left"
+      },
+      "right": {
+       "$ref": "in.right"
+      }
+     }
+    },
+    "released": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "open"
+    ],
+    [
+     "open",
+     "released"
+    ],
+    [
+     "released",
+     "END"
+    ]
+   ],
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "released"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "recover": {
+   "skill": "generic",
+   "inputs": {},
+   "outputs": {},
+   "nodes": {
+    "back_off": {
+     "type": "script",
+     "script": "scripts/pot/recover.py",
+     "inputs": {}
+    },
+    "recovered": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "back_off"
+    ],
+    [
+     "back_off",
+     "recovered"
+    ],
+    [
+     "recovered",
+     "END"
+    ]
+   ],
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "recovered"
+    ]
+   },
+   "on_error": "failed"
+  }
+ }
+}

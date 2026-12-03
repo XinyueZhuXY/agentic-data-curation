@@ -1,0 +1,788 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "lift_peg_upright_vision",
+    "description": "Find the lying peg by height in depth, grasp it at its middle across its width, turn it a quarter turn about the jaw axis and stand it on one end on the table."
+  },
+  "nodes": {
+    "locate_peg": {
+      "type": "subgraph",
+      "ref": "locate_peg"
+    },
+    "grasp_peg": {
+      "type": "subgraph",
+      "ref": "grasp_peg"
+    },
+    "stand_peg": {
+      "type": "subgraph",
+      "ref": "stand_peg"
+    },
+    "verify_standing": {
+      "type": "subgraph",
+      "ref": "verify_standing"
+    },
+    "success": {
+      "type": "end",
+      "status": "success"
+    },
+    "failure": {
+      "type": "end",
+      "status": "failure"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "locate_peg"
+    ]
+  ],
+  "conditional_edges": {
+    "locate_peg": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "grasp_peg",
+        "not_found": "failure"
+      }
+    },
+    "grasp_peg": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "stand_peg",
+        "failed": "failure"
+      }
+    },
+    "stand_peg": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "verify_standing",
+        "failed": "failure"
+      }
+    },
+    "verify_standing": {
+      "router_field": "exit",
+      "mapping": {
+        "standing": "success",
+        "failed": "failure"
+      }
+    }
+  },
+  "subgraphs": {
+    "locate_peg": {
+      "skill": "perceiving-objects-by-height",
+      "inputs": {},
+      "outputs": {
+        "far_end": {
+          "$ref": "measure.far_end"
+        },
+        "peg_axis": {
+          "$ref": "measure.peg_axis"
+        },
+        "peg_center": {
+          "$ref": "measure.peg_center"
+        },
+        "peg_width_m": {
+          "$ref": "measure.width_m"
+        },
+        "tip_drop_m": {
+          "$ref": "hand.tip_drop_m"
+        },
+        "close_axis": {
+          "$ref": "hand.close_axis"
+        },
+        "plane_point": {
+          "$ref": "surface.plane_point"
+        },
+        "plane_normal": {
+          "$ref": "surface.plane_normal"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "surface": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "base_camera",
+            "roi_center": {
+              "x": 0.615,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "roi_radius_m": 0.4
+          },
+          "script": "scripts/perceive_support.py"
+        },
+        "blob": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "base_camera",
+            "plane_point": {
+              "$ref": "surface.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "surface.plane_normal"
+            },
+            "min_height_m": 0.012,
+            "max_height_m": 0.075,
+            "roi_center": {
+              "x": 0.615,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "roi_radius_m": 0.26,
+            "select": "largest",
+            "min_points": 200
+          },
+          "script": "scripts/perceive_by_height.py"
+        },
+        "measure": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "base_camera",
+            "plane_point": {
+              "$ref": "surface.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "surface.plane_normal"
+            },
+            "roi_center": {
+              "x": 0.615,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "length_m": 0.24
+          },
+          "script": "scripts/measure_peg.py"
+        },
+        "hand": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "camera_name": "base_camera"
+          },
+          "script": "scripts/measure_hand.py"
+        },
+        "lost": {
+          "type": "script",
+          "inputs": {
+            "reason": "peg not found by height",
+            "evidence": {
+              "$ref": "measure.evidence"
+            }
+          },
+          "script": "scripts/fail.py"
+        },
+        "no_table": {
+          "type": "script",
+          "inputs": {
+            "reason": "no table plane",
+            "evidence": {
+              "$ref": "surface.evidence"
+            }
+          },
+          "script": "scripts/fail.py"
+        },
+        "found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "surface"
+        ],
+        [
+          "blob",
+          "measure"
+        ],
+        [
+          "hand",
+          "found"
+        ],
+        [
+          "found",
+          "END"
+        ],
+        [
+          "lost",
+          "END"
+        ],
+        [
+          "no_table",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "surface": {
+          "router_field": "route",
+          "mapping": {
+            "found": "blob",
+            "not_found": "no_table"
+          }
+        },
+        "measure": {
+          "router_field": "route",
+          "mapping": {
+            "found": "hand",
+            "not_found": "lost"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "found"
+        ]
+      },
+      "on_error": "not_found"
+    },
+    "grasp_peg": {
+      "skill": "grasping-direct-ik",
+      "inputs": {
+        "far_end": "Vec3",
+        "peg_axis": "Vec3",
+        "peg_width_m": "float",
+        "tip_drop_m": "float",
+        "close_axis": "Vec3"
+      },
+      "outputs": {
+        "grasp_pose": {
+          "$ref": "plan.grasp_pose"
+        },
+        "grip_in_m": {
+          "$ref": "regrip.grip_in_m"
+        },
+        "grip_far_end": {
+          "$ref": "regrip.far_end"
+        }
+      },
+      "nodes": {
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "far_end": {
+              "$ref": "in.far_end"
+            },
+            "peg_axis": {
+              "$ref": "in.peg_axis"
+            },
+            "width_m": {
+              "$ref": "in.peg_width_m"
+            },
+            "close_axis": {
+              "$ref": "in.close_axis"
+            },
+            "tip_drop_m": {
+              "$ref": "in.tip_drop_m"
+            },
+            "grip_in_m": 0.03,
+            "tip_z_m": 0.006,
+            "hover_m": 0.05,
+            "max_reach_m": 0.76
+          },
+          "script": "scripts/refine_top_down_grasp.py"
+        },
+        "rotate_align": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.align_pose"
+            },
+            "mode": "ik",
+            "max_steps": 0,
+            "tolerance": 0.0,
+            "tolerate_miss": true,
+            "pos_tol_m": 0.02,
+            "rot_tol_deg": 8.0
+          },
+          "script": "scripts/move_leg.py"
+        },
+        "descend": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.grasp_pose"
+            },
+            "mode": "ik",
+            "max_steps": 8,
+            "tolerate_miss": true,
+            "pos_tol_m": 0.012,
+            "rot_tol_deg": 6.0
+          },
+          "script": "scripts/move_leg.py"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "fraction": 0.63,
+            "settle_steps": 5
+          },
+          "tool": "robot.set_grip"
+        },
+        "regrip": {
+          "type": "script",
+          "inputs": {
+            "far_end": {
+              "$ref": "in.far_end"
+            },
+            "peg_axis": {
+              "$ref": "in.peg_axis"
+            },
+            "grip_in_m": {
+              "$ref": "plan.grip_in_m"
+            },
+            "target_grip_in_m": 0.03,
+            "close_fraction": 0.63,
+            "loose_fraction": 0.7
+          },
+          "script": "scripts/regrip.py"
+        },
+        "grasped": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "plan"
+        ],
+        [
+          "plan",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "regrip"
+        ],
+        [
+          "regrip",
+          "grasped"
+        ],
+        [
+          "grasped",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "stand_peg": {
+      "skill": "pivoting-peg-upright",
+      "inputs": {
+        "grip_far_end": "Vec3",
+        "peg_axis": "Vec3",
+        "tip_drop_m": "float",
+        "plane_point": "Vec3",
+        "plane_normal": "Vec3",
+        "grip_in_m": "float"
+      },
+      "outputs": {
+        "pivot_point": {
+          "$ref": "plan.pivot"
+        }
+      },
+      "nodes": {
+        "plan": {
+          "type": "script",
+          "inputs": {
+            "far_end": {
+              "$ref": "in.grip_far_end"
+            },
+            "peg_axis": {
+              "$ref": "in.peg_axis"
+            },
+            "grip_in_m": {
+              "$ref": "in.grip_in_m"
+            },
+            "tip_z_m": 0.006,
+            "tip_drop_m": {
+              "$ref": "in.tip_drop_m"
+            },
+            "angles_deg": [
+              30.0,
+              60.0,
+              90.0
+            ],
+            "overshoot_deg": 0.0,
+            "final_drop_m": 0.0,
+            "radius_scale": 1.0,
+            "hang_m": 0.03
+          },
+          "script": "scripts/plan_pivot.py"
+        },
+        "pivot": {
+          "type": "script",
+          "inputs": {
+            "waypoints": {
+              "$ref": "plan.waypoints"
+            },
+            "leg_max_steps": 8,
+            "leg_tolerance": 0.015,
+            "final_max_steps": 12
+          },
+          "script": "scripts/follow_waypoints.py"
+        },
+        "hang": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "plan.hang_pose"
+            },
+            "mode": "ik",
+            "max_steps": 8,
+            "tolerate_miss": true
+          },
+          "script": "scripts/move_leg.py"
+        },
+        "swing": {
+          "type": "tool",
+          "inputs": {
+            "steps": 8
+          },
+          "tool": "robot.wait_steps"
+        },
+        "look1": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "tilt1": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "look1"
+            },
+            "plane_point": {
+              "$ref": "in.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "in.plane_normal"
+            },
+            "tip_drop_m": {
+              "$ref": "in.tip_drop_m"
+            },
+            "camera_name": "base_camera",
+            "peg_length_m": 0.24,
+            "grip_in_m": {
+              "$ref": "in.grip_in_m"
+            },
+            "gain": 1.0,
+            "tol_deg": 3.0,
+            "press_m": 0.01,
+            "pitch_hand": false,
+            "max_turn_deg": 35.0
+          },
+          "script": "scripts/measure_tilt.py"
+        },
+        "correct1": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "tilt1.correct_pose"
+            },
+            "mode": "ik",
+            "max_steps": 8,
+            "tolerance": 0.0,
+            "tolerate_miss": true
+          },
+          "script": "scripts/move_leg.py"
+        },
+        "look2": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "tilt2": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "look2"
+            },
+            "plane_point": {
+              "$ref": "in.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "in.plane_normal"
+            },
+            "tip_drop_m": {
+              "$ref": "in.tip_drop_m"
+            },
+            "camera_name": "base_camera",
+            "peg_length_m": 0.24,
+            "grip_in_m": {
+              "$ref": "in.grip_in_m"
+            },
+            "gain": 1.0,
+            "tol_deg": 3.0,
+            "press_m": 0.01,
+            "pitch_hand": false,
+            "max_turn_deg": 35.0
+          },
+          "script": "scripts/measure_tilt.py"
+        },
+        "correct2": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "tilt2.correct_pose"
+            },
+            "mode": "ik",
+            "max_steps": 8,
+            "tolerance": 0.0,
+            "tolerate_miss": true
+          },
+          "script": "scripts/move_leg.py"
+        },
+        "look3": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "tilt3": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "look3"
+            },
+            "plane_point": {
+              "$ref": "in.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "in.plane_normal"
+            },
+            "tip_drop_m": {
+              "$ref": "in.tip_drop_m"
+            },
+            "camera_name": "base_camera",
+            "peg_length_m": 0.24,
+            "grip_in_m": {
+              "$ref": "in.grip_in_m"
+            },
+            "gain": 1.0,
+            "tol_deg": 3.0,
+            "press_m": 0.01,
+            "pitch_hand": false,
+            "max_turn_deg": 35.0
+          },
+          "script": "scripts/measure_tilt.py"
+        },
+        "correct3": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "tilt3.correct_pose"
+            },
+            "mode": "ik",
+            "max_steps": 8,
+            "tolerance": 0.0,
+            "tolerate_miss": true
+          },
+          "script": "scripts/move_leg.py"
+        },
+        "release": {
+          "type": "tool",
+          "inputs": {
+            "fraction": 1.0,
+            "settle_steps": 4
+          },
+          "tool": "robot.set_grip"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "plan"
+        ],
+        [
+          "plan",
+          "pivot"
+        ],
+        [
+          "pivot",
+          "hang"
+        ],
+        [
+          "hang",
+          "swing"
+        ],
+        [
+          "swing",
+          "look1"
+        ],
+        [
+          "look1",
+          "tilt1"
+        ],
+        [
+          "correct1",
+          "look2"
+        ],
+        [
+          "look2",
+          "tilt2"
+        ],
+        [
+          "correct2",
+          "look3"
+        ],
+        [
+          "look3",
+          "tilt3"
+        ],
+        [
+          "correct3",
+          "release"
+        ],
+        [
+          "release",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "tilt1": {
+          "router_field": "route",
+          "mapping": {
+            "tilted": "correct1",
+            "upright": "release",
+            "unseen": "release"
+          }
+        },
+        "tilt2": {
+          "router_field": "route",
+          "mapping": {
+            "tilted": "correct2",
+            "upright": "release",
+            "unseen": "release"
+          }
+        },
+        "tilt3": {
+          "router_field": "route",
+          "mapping": {
+            "tilted": "correct3",
+            "upright": "release",
+            "unseen": "release"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "verify_standing": {
+      "skill": "verifying-peg-standing",
+      "inputs": {
+        "plane_point": "Vec3",
+        "plane_normal": "Vec3"
+      },
+      "outputs": {},
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "check": {
+          "type": "script",
+          "inputs": {
+            "observation": {
+              "$ref": "observe"
+            },
+            "plane_point": {
+              "$ref": "in.plane_point"
+            },
+            "plane_normal": {
+              "$ref": "in.plane_normal"
+            },
+            "camera_name": "base_camera"
+          },
+          "script": "scripts/verify_standing.py"
+        },
+        "fallen": {
+          "type": "script",
+          "inputs": {
+            "reason": "peg not standing",
+            "evidence": {
+              "$ref": "check.evidence"
+            }
+          },
+          "script": "scripts/fail.py"
+        },
+        "standing": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "check"
+        ],
+        [
+          "standing",
+          "END"
+        ],
+        [
+          "fallen",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "check": {
+          "router_field": "route",
+          "mapping": {
+            "standing": "standing",
+            "not_standing": "fallen"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "standing"
+        ]
+      },
+      "on_error": "failed"
+    }
+  }
+}

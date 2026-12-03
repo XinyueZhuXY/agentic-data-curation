@@ -1,0 +1,268 @@
+{
+ "version": 3,
+ "nodes": {
+  "perceive": {
+   "type": "subgraph",
+   "ref": "perceive"
+  },
+  "grasp": {
+   "type": "subgraph",
+   "ref": "grasp"
+  },
+  "place": {
+   "type": "subgraph",
+   "ref": "place"
+  },
+  "done": {
+   "type": "end",
+   "status": "success"
+  },
+  "abort": {
+   "type": "end",
+   "status": "failure"
+  }
+ },
+ "edges": [
+  [
+   "START",
+   "perceive"
+  ]
+ ],
+ "conditional_edges": {
+  "perceive": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "grasp",
+    "not_found": "abort"
+   }
+  },
+  "grasp": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "place",
+    "failed": "abort"
+   }
+  },
+  "place": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "done",
+    "failed": "abort"
+   }
+  }
+ },
+ "subgraphs": {
+  "perceive": {
+   "inputs": {},
+   "nodes": {
+    "locate": {
+     "type": "script",
+     "script": "scripts/perceive/locate_can_pot.py",
+     "inputs": {}
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "locate"
+    ],
+    [
+     "locate",
+     "END"
+    ]
+   ],
+   "outputs": {
+    "can_center": {
+     "$ref": "locate.can_center"
+    },
+    "can_height_m": {
+     "$ref": "locate.can_height_m"
+    },
+    "pot_center": {
+     "$ref": "locate.pot_center"
+    },
+    "pot_half_x_m": {
+     "$ref": "locate.pot_half_x_m"
+    },
+    "arm_id": {
+     "$ref": "locate.arm_id"
+    },
+    "exit": {
+     "$ref": "locate.exit"
+    }
+   },
+   "exit": {
+    "router_field": "exit",
+    "success_values": [
+     "found"
+    ]
+   },
+   "on_error": "not_found"
+  },
+  "grasp": {
+   "inputs": {
+    "can_center": "Vec3",
+    "can_height_m": "float",
+    "arm_id": "int"
+   },
+   "nodes": {
+    "plan": {
+     "type": "script",
+     "script": "scripts/grasp/plan_side_grasp.py",
+     "inputs": {
+      "can_center": {
+       "$ref": "in.can_center"
+      },
+      "can_height_m": {
+       "$ref": "in.can_height_m"
+      },
+      "pitches_deg": [
+       20,
+       10,
+       30,
+       0,
+       40
+      ]
+     }
+    },
+    "approach": {
+     "type": "script",
+     "script": "scripts/grasp/approach_grasp.py",
+     "inputs": {
+      "arm_id": {
+       "$ref": "in.arm_id"
+      },
+      "candidates": {
+       "$ref": "plan.candidates"
+      }
+     }
+    },
+    "close": {
+     "type": "tool",
+     "tool": "robot.close_gripper",
+     "inputs": {
+      "arm_id": {
+       "$ref": "in.arm_id"
+      }
+     }
+    },
+    "lift": {
+     "type": "script",
+     "script": "scripts/grasp/lift.py",
+     "inputs": {
+      "arm_id": {
+       "$ref": "in.arm_id"
+      },
+      "lift": {
+       "$ref": "approach.lift"
+      }
+     }
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "plan"
+    ],
+    [
+     "plan",
+     "approach"
+    ],
+    [
+     "approach",
+     "close"
+    ],
+    [
+     "close",
+     "lift"
+    ],
+    [
+     "lift",
+     "END"
+    ]
+   ],
+   "outputs": {
+    "grasp": {
+     "$ref": "approach.grasp"
+    },
+    "exit": {
+     "$ref": "lift.exit"
+    }
+   },
+   "exit": {
+    "router_field": "exit",
+    "success_values": [
+     "grasped"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "place": {
+   "inputs": {
+    "can_center": "Vec3",
+    "pot_center": "Vec3",
+    "pot_half_x_m": "float",
+    "arm_id": "int",
+    "grasp": "Se3Pose"
+   },
+   "nodes": {
+    "carry": {
+     "type": "script",
+     "script": "scripts/place/carry_place.py",
+     "inputs": {
+      "arm_id": {
+       "$ref": "in.arm_id"
+      },
+      "can_center": {
+       "$ref": "in.can_center"
+      },
+      "pot_center": {
+       "$ref": "in.pot_center"
+      },
+      "pot_half_x_m": {
+       "$ref": "in.pot_half_x_m"
+      },
+      "grasp": {
+       "$ref": "in.grasp"
+      }
+     }
+    },
+    "release": {
+     "type": "script",
+     "script": "scripts/place/release.py",
+     "inputs": {
+      "arm_id": {
+       "$ref": "in.arm_id"
+      }
+     }
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "carry"
+    ],
+    [
+     "carry",
+     "release"
+    ],
+    [
+     "release",
+     "END"
+    ]
+   ],
+   "outputs": {
+    "exit": {
+     "$ref": "release.exit"
+    }
+   },
+   "exit": {
+    "router_field": "exit",
+    "success_values": [
+     "placed"
+    ]
+   },
+   "on_error": "failed"
+  }
+ }
+}

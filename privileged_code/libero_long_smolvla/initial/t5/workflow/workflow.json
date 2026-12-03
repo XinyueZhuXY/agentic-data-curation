@@ -1,0 +1,612 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "libero10_t5_book_to_back_compartment",
+    "description": "Pick up the book and place it in the back compartment of the caddy (vision only)."
+  },
+  "nodes": {
+    "locate_book": {
+      "type": "subgraph",
+      "ref": "locate_book"
+    },
+    "locate_caddy": {
+      "type": "subgraph",
+      "ref": "locate_caddy"
+    },
+    "grasp_book": {
+      "type": "subgraph",
+      "inputs": {
+        "book_obb": {
+          "$ref": "locate_book.book_obb"
+        }
+      },
+      "ref": "grasp_book"
+    },
+    "place_book": {
+      "type": "subgraph",
+      "inputs": {
+        "compartment": {
+          "$ref": "locate_caddy.compartment"
+        },
+        "face_normal": {
+          "$ref": "locate_caddy.face_normal"
+        },
+        "table_z": {
+          "$ref": "locate_caddy.table_z"
+        },
+        "hang_m": {
+          "$ref": "grasp_book.hang_m"
+        }
+      },
+      "ref": "place_book"
+    },
+    "done": {
+      "type": "end",
+      "status": "success"
+    },
+    "failed": {
+      "type": "end",
+      "status": "failure"
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "locate_book"
+    ]
+  ],
+  "conditional_edges": {
+    "locate_book": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "locate_caddy",
+        "not_found": "failed",
+        "perception_failed": "failed"
+      }
+    },
+    "locate_caddy": {
+      "router_field": "exit",
+      "mapping": {
+        "found": "grasp_book",
+        "not_found": "failed",
+        "perception_failed": "failed"
+      }
+    },
+    "grasp_book": {
+      "router_field": "exit",
+      "mapping": {
+        "grasped": "place_book",
+        "missed": "failed",
+        "lost": "failed",
+        "failed": "failed"
+      }
+    },
+    "place_book": {
+      "router_field": "exit",
+      "mapping": {
+        "placed": "done",
+        "blocked": "failed"
+      }
+    }
+  },
+  "subgraphs": {
+    "locate_book": {
+      "skill": "perceiving-objects-by-height",
+      "inputs": {},
+      "outputs": {
+        "book_obb": {
+          "$ref": "perceive.obb"
+        },
+        "book_height_m": {
+          "$ref": "perceive.height_m"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "perceive": {
+          "type": "script",
+          "inputs": {
+            "frame": {
+              "$ref": "observe.cameras.1"
+            },
+            "min_height_m": 0.112,
+            "max_height_m": 0.16,
+            "max_footprint_m": 0.16,
+            "select": "largest"
+          },
+          "script": "scripts/locate_book/perceive_by_height.py"
+        },
+        "found": {
+          "type": "noop"
+        },
+        "not_found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "perceive"
+        ],
+        [
+          "found",
+          "END"
+        ],
+        [
+          "not_found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "perceive": {
+          "router_field": "route",
+          "mapping": {
+            "found": "found",
+            "not_found": "not_found"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "found",
+          "not_found"
+        ]
+      },
+      "on_error": "perception_failed"
+    },
+    "locate_caddy": {
+      "skill": "locating-fixture-faces",
+      "inputs": {},
+      "outputs": {
+        "compartment": {
+          "$ref": "face.features.back_compartment"
+        },
+        "face_normal": {
+          "$ref": "face.face_normal"
+        },
+        "table_z": {
+          "$ref": "segment.table_z"
+        }
+      },
+      "nodes": {
+        "observe": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "segment": {
+          "type": "script",
+          "inputs": {
+            "cameras": {
+              "$ref": "observe.cameras"
+            },
+            "camera_name": "agentview"
+          },
+          "script": "scripts/locate_caddy/segment_caddy.py"
+        },
+        "face": {
+          "type": "script",
+          "inputs": {
+            "frame": {
+              "$ref": "segment.frame"
+            },
+            "work_volume": {
+              "$ref": "segment.work_volume"
+            },
+            "facing": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "width_range_m": [
+              0.36,
+              0.46
+            ],
+            "features": {
+              "back_compartment": {
+                "right": -0.0026,
+                "out": -0.1032,
+                "up": 0.0
+              }
+            }
+          },
+          "script": "scripts/locate_caddy/locate_fixture_face.py"
+        },
+        "found": {
+          "type": "noop"
+        },
+        "not_found": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "observe"
+        ],
+        [
+          "observe",
+          "segment"
+        ],
+        [
+          "found",
+          "END"
+        ],
+        [
+          "not_found",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "segment": {
+          "router_field": "route",
+          "mapping": {
+            "found": "face",
+            "not_found": "not_found"
+          }
+        },
+        "face": {
+          "router_field": "route",
+          "mapping": {
+            "found": "found",
+            "not_found": "not_found"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "found",
+          "not_found"
+        ]
+      },
+      "on_error": "perception_failed"
+    },
+    "grasp_book": {
+      "skill": "grasping-direct-ik",
+      "inputs": {
+        "book_obb": "OrientedBoundingBox"
+      },
+      "outputs": {
+        "hang_m": {
+          "$ref": "refine_grasp.hang_m"
+        },
+        "grasp_pose": {
+          "$ref": "refine_grasp.grasp_pose"
+        }
+      },
+      "nodes": {
+        "plan_look": {
+          "type": "script",
+          "inputs": {
+            "target_obb": {
+              "$ref": "in.book_obb"
+            },
+            "offset_m": [
+              -0.1,
+              -0.1
+            ]
+          },
+          "script": "scripts/grasp_book/plan_survey_view.py"
+        },
+        "open": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 5
+          },
+          "tool": "robot.open_gripper"
+        },
+        "look": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "plan_look.look_pose"
+            }
+          },
+          "tool": "robot.go_to_pose"
+        },
+        "settle": {
+          "type": "tool",
+          "inputs": {
+            "steps": 4
+          },
+          "tool": "robot.wait_steps"
+        },
+        "observe_close": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "perceive_close": {
+          "type": "script",
+          "inputs": {
+            "frame": {
+              "$ref": "observe_close.cameras.1"
+            },
+            "min_height_m": 0.112,
+            "max_height_m": 0.16,
+            "max_footprint_m": 0.16,
+            "select": "largest"
+          },
+          "script": "scripts/grasp_book/perceive_by_height.py"
+        },
+        "refine_grasp": {
+          "type": "script",
+          "inputs": {
+            "target_obb": {
+              "$ref": "perceive_close.obb"
+            },
+            "grip_depth_m": 0.025,
+            "pad_drop_m": 0.107,
+            "reference": {
+              "$ref": "plan_look.coarse_center"
+            },
+            "close_axis_offset_deg": 90.0
+          },
+          "script": "scripts/grasp_book/plan_book_grasp.py"
+        },
+        "compute_align": {
+          "type": "script",
+          "inputs": {
+            "grasp_pose": {
+              "$ref": "refine_grasp.grasp_pose"
+            },
+            "target_obb": {
+              "$ref": "perceive_close.obb"
+            },
+            "clearance": 0.07
+          },
+          "script": "scripts/grasp_book/compute_align_pose.py"
+        },
+        "rotate_align": {
+          "type": "script",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_align.align_pose"
+            }
+          },
+          "script": "scripts/grasp_book/execute_grasp_align.py"
+        },
+        "descend": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "refine_grasp.grasp_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "close": {
+          "type": "tool",
+          "inputs": {
+            "settle_steps": 25
+          },
+          "tool": "robot.close_gripper"
+        },
+        "observe_grip": {
+          "type": "tool",
+          "tool": "robot.get_observation"
+        },
+        "verify": {
+          "type": "script",
+          "inputs": {
+            "arms": {
+              "$ref": "observe_grip.arms"
+            }
+          },
+          "script": "scripts/grasp_book/verify_grip.py"
+        },
+        "grasped": {
+          "type": "noop"
+        },
+        "missed": {
+          "type": "noop"
+        },
+        "lost": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "plan_look"
+        ],
+        [
+          "plan_look",
+          "open"
+        ],
+        [
+          "open",
+          "look"
+        ],
+        [
+          "look",
+          "settle"
+        ],
+        [
+          "settle",
+          "observe_close"
+        ],
+        [
+          "observe_close",
+          "perceive_close"
+        ],
+        [
+          "compute_align",
+          "rotate_align"
+        ],
+        [
+          "rotate_align",
+          "descend"
+        ],
+        [
+          "descend",
+          "close"
+        ],
+        [
+          "close",
+          "observe_grip"
+        ],
+        [
+          "observe_grip",
+          "verify"
+        ],
+        [
+          "grasped",
+          "END"
+        ],
+        [
+          "missed",
+          "END"
+        ],
+        [
+          "lost",
+          "END"
+        ]
+      ],
+      "conditional_edges": {
+        "perceive_close": {
+          "router_field": "route",
+          "mapping": {
+            "found": "refine_grasp",
+            "not_found": "lost"
+          }
+        },
+        "refine_grasp": {
+          "router_field": "route",
+          "mapping": {
+            "found": "compute_align",
+            "disagree": "lost"
+          }
+        },
+        "verify": {
+          "router_field": "route",
+          "mapping": {
+            "held": "grasped",
+            "missed": "missed"
+          }
+        }
+      },
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "grasped",
+          "missed",
+          "lost"
+        ]
+      },
+      "on_error": "failed"
+    },
+    "place_book": {
+      "skill": "transporting-objects",
+      "inputs": {
+        "compartment": "Vec3",
+        "face_normal": "Vec3",
+        "table_z": "float",
+        "hang_m": "float"
+      },
+      "outputs": {},
+      "nodes": {
+        "compute_drop": {
+          "type": "script",
+          "inputs": {
+            "compartment": {
+              "$ref": "in.compartment"
+            },
+            "face_normal": {
+              "$ref": "in.face_normal"
+            },
+            "table_z": {
+              "$ref": "in.table_z"
+            },
+            "hang_m": {
+              "$ref": "in.hang_m"
+            },
+            "pad_drop_m": 0.107,
+            "carry_bottom_m": 0.21,
+            "place_bottom_m": 0.1,
+            "close_axis_offset_deg": 90.0
+          },
+          "script": "scripts/place_book/plan_book_place.py"
+        },
+        "move_above": {
+          "type": "script",
+          "inputs": {
+            "drop_x": {
+              "$ref": "compute_drop.drop_x"
+            },
+            "drop_y": {
+              "$ref": "compute_drop.drop_y"
+            },
+            "drop_rotation": {
+              "$ref": "compute_drop.drop_rotation"
+            },
+            "safe_height": {
+              "$ref": "compute_drop.safe_height"
+            }
+          },
+          "script": "scripts/place_book/waypoint_move.py"
+        },
+        "descend": {
+          "type": "tool",
+          "inputs": {
+            "pose": {
+              "$ref": "compute_drop.drop_pose"
+            }
+          },
+          "tool": "robot.go_to_pose_cartesian"
+        },
+        "settle": {
+          "type": "tool",
+          "inputs": {
+            "steps": 6
+          },
+          "tool": "robot.wait_steps"
+        },
+        "placed": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "compute_drop"
+        ],
+        [
+          "compute_drop",
+          "move_above"
+        ],
+        [
+          "move_above",
+          "descend"
+        ],
+        [
+          "descend",
+          "settle"
+        ],
+        [
+          "settle",
+          "placed"
+        ],
+        [
+          "placed",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "placed"
+        ]
+      },
+      "on_error": "blocked"
+    }
+  }
+}

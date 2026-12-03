@@ -1,0 +1,25 @@
+{
+ "attempts": 3,
+ "kept": 3,
+ "demos": [
+  {
+   "seed": 3000000,
+   "length": 183,
+   "actions_sha256": "2fac1460c5ff011b"
+  },
+  {
+   "seed": 3000001,
+   "length": 190,
+   "actions_sha256": "f2e620508fa47e6c"
+  },
+  {
+   "seed": 3000002,
+   "length": 209,
+   "actions_sha256": "17f23cb70a8c160d"
+  }
+ ],
+ "setting": "mimicgen_coffee_act",
+ "program": "final",
+ "n": 3,
+ "seed_start": 3000000
+}

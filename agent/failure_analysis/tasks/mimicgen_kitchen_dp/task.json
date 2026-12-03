@@ -1,0 +1,135 @@
+{
+ "id": "kitchen_d1",
+ "language_description": "Turn on the stove, put the pot on it, put the bread in the pot, move the pot to the serving region, turn the stove off.",
+ "semantic_entities": {
+  "bread": {
+   "role": "manipulated_object",
+   "body": "cube_bread_main",
+   "geom_prefix": "cube_bread_"
+  },
+  "pot": {
+   "role": "manipulated_object",
+   "body": "PotObject_root",
+   "geom_prefix": "PotObject_"
+  },
+  "stove": {
+   "role": "support_surface",
+   "body": "Stove1_main",
+   "geom_prefix": "Stove1_"
+  },
+  "button": {
+   "role": "articulated_control",
+   "body": "Button1_main",
+   "geom_prefix": "Button1_",
+   "joint": "Button1_hinge"
+  },
+  "serving": {
+   "role": "placement_target",
+   "body": "ServingRegionRed_main",
+   "geom_prefix": "ServingRegionRed_"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_grip_site",
+   "geom_prefix": "gripper0_"
+  },
+  "table": {
+   "role": "support_surface",
+   "frame": "table_top",
+   "geom": "table_collision"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "bread_in_pot",
+      "relation": "relative_pose",
+      "subject": "bread",
+      "target": "pot",
+      "components": [
+       "position"
+      ]
+     },
+     {
+      "name": "pot_on_stove",
+      "relation": "relative_pose",
+      "subject": "pot",
+      "target": "stove",
+      "components": [
+       "position"
+      ]
+     },
+     {
+      "name": "pot_in_serving",
+      "relation": "relative_pose",
+      "subject": "pot",
+      "target": "serving",
+      "components": [
+       "position"
+      ]
+     },
+     {
+      "name": "bread_grasped",
+      "relation": "boolean",
+      "source": "bread.held"
+     },
+     {
+      "name": "pot_grasped",
+      "relation": "boolean",
+      "source": "pot.held"
+     },
+     {
+      "name": "pot_on_stove_contact",
+      "relation": "boolean",
+      "source": "pot.supported.stove"
+     },
+     {
+      "name": "button_joint",
+      "relation": "scalar",
+      "source": "button.joint",
+      "scale_floor": 0.01
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "bread": {
+    "up_axis": 2
+   },
+   "pot": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "stove",
+   "serving",
+   "table"
+  ],
+  "joints": [
+   "button"
+  ],
+  "goal": "serving"
+ },
+ "data_conventions": [
+  "Robot: one Panda arm (7 joints) with a parallel gripper; `gripper` is its grip site. 20 control steps per second.",
+  "Demos (`demo.hdf5`) store `states` = [time, qpos, qvel] of the episode's own MuJoCo model (`model_file` attribute); generator demos also `step_index` + `step_names` (its subtasks); official demos have no steps (one step, `task`)."
+ ]
+}

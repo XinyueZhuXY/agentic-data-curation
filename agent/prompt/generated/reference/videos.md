@@ -1,0 +1,3 @@
+# Videos and stills
+
+`fx video` turns one recorded episode (a demo, a recorded policy run or a recorded code-check episode) into images for your file-reading tool. After `fx fetch video NAME`: `results/videos/NAME/sheet.png`, a 4×4 contact sheet (tiles labelled with the step and, for demos, the privileged code step); `frames/t<step>_<camera>.png`, key frames (the last step, every `--every K` steps, the `--frames T1,T2` steps) from the benchmark's cameras (`agentview`, `robot0_eye_in_hand`; the policy itself sees no images) plus a third-person view (`frontview`); `video.mp4`, for people (you cannot play it).

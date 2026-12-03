@@ -1,0 +1,446 @@
+{
+ "version": 3,
+ "meta": {
+  "task": "robosimstudio_insert_plate",
+  "profile": "hybrid"
+ },
+ "subgraphs": {
+  "survey": {
+   "skill": "custom",
+   "inputs": {},
+   "nodes": {
+    "perceive_plate": {
+     "type": "script",
+     "script": "scripts/survey/perceive_plate.py",
+     "inputs": {
+      "arm_id": 1
+     }
+    },
+    "found": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "perceive_plate"
+    ],
+    [
+     "perceive_plate",
+     "found"
+    ],
+    [
+     "found",
+     "END"
+    ]
+   ],
+   "outputs": {
+    "plate_center": {
+     "$ref": "perceive_plate.plate_center"
+    },
+    "plate_radius": {
+     "$ref": "perceive_plate.plate_radius"
+    },
+    "plate_top_z": {
+     "$ref": "perceive_plate.plate_top_z"
+    },
+    "mat_z": {
+     "$ref": "perceive_plate.mat_z"
+    },
+    "rack_coarse": {
+     "$ref": "perceive_plate.rack_coarse"
+    },
+    "box_points": {
+     "$ref": "perceive_plate.box_points"
+    }
+   },
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "found"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "rack": {
+   "skill": "custom",
+   "inputs": {
+    "rack_coarse": "Vec3",
+    "mat_z": "float"
+   },
+   "nodes": {
+    "look_rack": {
+     "type": "script",
+     "script": "scripts/rack/look_rack.py",
+     "inputs": {
+      "rack_coarse": {
+       "$ref": "in.rack_coarse"
+      },
+      "mat_z": {
+       "$ref": "in.mat_z"
+      },
+      "arm_id": 1
+     }
+    },
+    "found": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "look_rack"
+    ],
+    [
+     "look_rack",
+     "found"
+    ],
+    [
+     "found",
+     "END"
+    ]
+   ],
+   "outputs": {
+    "slot_center": {
+     "$ref": "look_rack.slot_center"
+    },
+    "rail_dir": {
+     "$ref": "look_rack.rail_dir"
+    },
+    "rail_top_z": {
+     "$ref": "look_rack.rail_top_z"
+    },
+    "row_sep_m": {
+     "$ref": "look_rack.row_sep_m"
+    },
+    "peg_lean": {
+     "$ref": "look_rack.peg_lean"
+    },
+    "pitch_m": {
+     "$ref": "look_rack.pitch_m"
+    }
+   },
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "found"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "pick": {
+   "skill": "custom",
+   "inputs": {
+    "plate_center": "Vec3",
+    "plate_radius": "float",
+    "plate_top_z": "float",
+    "box_points": "PointCloud"
+   },
+   "nodes": {
+    "pinch_plate": {
+     "type": "script",
+     "script": "scripts/pick/pinch_plate.py",
+     "inputs": {
+      "plate_center": {
+       "$ref": "in.plate_center"
+      },
+      "plate_radius": {
+       "$ref": "in.plate_radius"
+      },
+      "plate_top_z": {
+       "$ref": "in.plate_top_z"
+      },
+      "box_points": {
+       "$ref": "in.box_points"
+      },
+      "arm_id": 1
+     }
+    },
+    "grasped": {
+     "type": "noop"
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "pinch_plate"
+    ],
+    [
+     "pinch_plate",
+     "grasped"
+    ],
+    [
+     "grasped",
+     "END"
+    ]
+   ],
+   "outputs": {
+    "grip_depth_m": {
+     "$ref": "pinch_plate.grip_depth_m"
+    }
+   },
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "grasped"
+    ]
+   },
+   "on_error": "failed"
+  },
+  "place": {
+   "skill": "custom",
+   "inputs": {
+    "slot_center": "Vec3",
+    "rail_dir": "Vec3",
+    "rail_top_z": "float",
+    "plate_radius": "float",
+    "grip_depth_m": "float",
+    "row_sep_m": "float",
+    "peg_lean": "float",
+    "pitch_m": "float"
+   },
+   "nodes": {
+    "carry_align": {
+     "type": "script",
+     "script": "scripts/place/carry_align.py",
+     "inputs": {
+      "slot_center": {
+       "$ref": "in.slot_center"
+      },
+      "rail_dir": {
+       "$ref": "in.rail_dir"
+      },
+      "rail_top_z": {
+       "$ref": "in.rail_top_z"
+      },
+      "plate_radius": {
+       "$ref": "in.plate_radius"
+      },
+      "grip_depth_m": {
+       "$ref": "in.grip_depth_m"
+      },
+      "row_sep_m": {
+       "$ref": "in.row_sep_m"
+      },
+      "peg_lean": {
+       "$ref": "in.peg_lean"
+      },
+      "pitch_m": {
+       "$ref": "in.pitch_m"
+      },
+      "arm_id": 1
+     }
+    },
+    "insert_release": {
+     "type": "script",
+     "script": "scripts/place/insert_release.py",
+     "inputs": {
+      "release_pose": {
+       "$ref": "carry_align.release_pose"
+      },
+      "above_pose": {
+       "$ref": "carry_align.above_pose"
+      },
+      "plate_target": {
+       "$ref": "carry_align.plate_target"
+      },
+      "plate_normal": {
+       "$ref": "carry_align.plate_normal"
+      },
+      "peg_axis": {
+       "$ref": "carry_align.peg_axis"
+      },
+      "rail_dir": {
+       "$ref": "in.rail_dir"
+      },
+      "slot_center": {
+       "$ref": "in.slot_center"
+      },
+      "rail_top_z": {
+       "$ref": "in.rail_top_z"
+      },
+      "row_sep_m": {
+       "$ref": "in.row_sep_m"
+      },
+      "pitch_m": {
+       "$ref": "in.pitch_m"
+      },
+      "peg_lean": {
+       "$ref": "in.peg_lean"
+      },
+      "plate_radius": {
+       "$ref": "in.plate_radius"
+      },
+      "grip_depth_m": {
+       "$ref": "in.grip_depth_m"
+      },
+      "arm_id": 1
+     }
+    },
+    "placed": {
+     "type": "noop"
+    },
+    "side_view": {
+     "type": "script",
+     "script": "scripts/place/side_view.py",
+     "inputs": {
+      "slot_center": {
+       "$ref": "in.slot_center"
+      },
+      "rail_dir": {
+       "$ref": "in.rail_dir"
+      },
+      "rail_top_z": {
+       "$ref": "in.rail_top_z"
+      },
+      "arm_id": 0
+     }
+    }
+   },
+   "edges": [
+    [
+     "START",
+     "side_view"
+    ],
+    [
+     "side_view",
+     "carry_align"
+    ],
+    [
+     "carry_align",
+     "insert_release"
+    ],
+    [
+     "insert_release",
+     "placed"
+    ],
+    [
+     "placed",
+     "END"
+    ]
+   ],
+   "outputs": {
+    "release_pose": {
+     "$ref": "insert_release.release_pose"
+    }
+   },
+   "exit": {
+    "router_field": null,
+    "success_values": [
+     "placed"
+    ]
+   },
+   "on_error": "failed"
+  }
+ },
+ "nodes": {
+  "survey": {
+   "type": "subgraph",
+   "ref": "survey"
+  },
+  "rack": {
+   "type": "subgraph",
+   "ref": "rack",
+   "inputs": {
+    "rack_coarse": {
+     "$ref": "survey.rack_coarse"
+    },
+    "mat_z": {
+     "$ref": "survey.mat_z"
+    }
+   }
+  },
+  "pick": {
+   "type": "subgraph",
+   "ref": "pick",
+   "inputs": {
+    "plate_center": {
+     "$ref": "survey.plate_center"
+    },
+    "plate_radius": {
+     "$ref": "survey.plate_radius"
+    },
+    "plate_top_z": {
+     "$ref": "survey.plate_top_z"
+    },
+    "box_points": {
+     "$ref": "survey.box_points"
+    }
+   }
+  },
+  "place": {
+   "type": "subgraph",
+   "ref": "place",
+   "inputs": {
+    "slot_center": {
+     "$ref": "rack.slot_center"
+    },
+    "rail_dir": {
+     "$ref": "rack.rail_dir"
+    },
+    "rail_top_z": {
+     "$ref": "rack.rail_top_z"
+    },
+    "row_sep_m": {
+     "$ref": "rack.row_sep_m"
+    },
+    "peg_lean": {
+     "$ref": "rack.peg_lean"
+    },
+    "pitch_m": {
+     "$ref": "rack.pitch_m"
+    },
+    "plate_radius": {
+     "$ref": "survey.plate_radius"
+    },
+    "grip_depth_m": {
+     "$ref": "pick.grip_depth_m"
+    }
+   }
+  },
+  "done": {
+   "type": "end",
+   "status": "success"
+  },
+  "failed": {
+   "type": "end",
+   "status": "failure"
+  }
+ },
+ "edges": [
+  [
+   "START",
+   "survey"
+  ]
+ ],
+ "conditional_edges": {
+  "survey": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "rack",
+    "failed": "failed"
+   }
+  },
+  "rack": {
+   "router_field": "exit",
+   "mapping": {
+    "found": "pick",
+    "failed": "failed"
+   }
+  },
+  "pick": {
+   "router_field": "exit",
+   "mapping": {
+    "grasped": "place",
+    "failed": "failed"
+   }
+  },
+  "place": {
+   "router_field": "exit",
+   "mapping": {
+    "placed": "done",
+    "failed": "failed"
+   }
+  }
+ }
+}
