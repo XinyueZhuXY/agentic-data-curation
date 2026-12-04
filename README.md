@@ -18,7 +18,7 @@
 <br>
 
 <a href="https://xinyuezhu.com/agentic-data-curation/"><img src="docs/assets/buttons/project.svg" alt="Project page" height="40"></a>
-<a href="https://xinyuezhu.com/agentic-data-curation/paper.pdf"><img src="docs/assets/buttons/paper.svg" alt="Paper (PDF)" height="40"></a>
+<a href="https://arxiv.org/pdf/2612.06252"><img src="docs/assets/buttons/paper.svg" alt="Paper (PDF)" height="40"></a>
 <a href="https://huggingface.co/xinyue-zhu/agentic-data-curation"><img src="docs/assets/buttons/checkpoints.svg" alt="Checkpoints on Hugging Face" height="40"></a>
 <a href="https://huggingface.co/datasets/xinyue-zhu/agentic-data-curation-demos"><img src="docs/assets/buttons/demonstrations.svg" alt="Demonstrations on Hugging Face" height="40"></a>
 <a href="LICENSE"><img src="docs/assets/buttons/license.svg" alt="MIT License" height="40"></a>
@@ -114,7 +114,7 @@ Thanks to their authors.
   title  = {Agentic Data Curation: Coding Agents Can Train Policies to Privileged-Code Success Rates},
   author = {Zhu, Xinyue and Xie, Shuangyu and Chen, Kaiyuan and Yoo, Uksang and
             Zhu, Yuke and Fan, Linxi and Huang, Spencer and Goldberg, Ken},
-  url    = {https://xinyuezhu.com/agentic-data-curation/paper.pdf},
+  url    = {https://arxiv.org/pdf/2612.06252},
   year   = {2026}
 }
 ```

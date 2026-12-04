@@ -24,7 +24,7 @@ repository-code: "https://github.com/XinyueZhuXY/agentic-data-curation"
 url: "https://xinyuezhu.com/agentic-data-curation/"
 identifiers:
   - type: url
-    value: "https://xinyuezhu.com/agentic-data-curation/paper.pdf"
+    value: "https://arxiv.org/pdf/2612.06252"
     description: "Paper (PDF)"
   - type: url
     value: "https://huggingface.co/xinyue-zhu/agentic-data-curation"
