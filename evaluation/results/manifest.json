@@ -736,7 +736,7 @@
     "benchmark_data": null,
     "initial_code_data": 16.0,
     "final_code_data": 95.0,
-    "benchmark_data_source": "none (RoboSimStudio provides no demonstrations; delta and mean use initial code data)"
+    "benchmark_data_source": "none (RoboSimStudio provides no demonstrations, so delta is N/A)"
    },
    "table": "Table 2",
    "programs": {
@@ -820,7 +820,7 @@
     "benchmark_data": null,
     "initial_code_data": 6.5,
     "final_code_data": 97.5,
-    "benchmark_data_source": "none (RoboSimStudio provides no demonstrations; delta and mean use initial code data)"
+    "benchmark_data_source": "none (RoboSimStudio provides no demonstrations, so delta is N/A)"
    },
    "table": "Table 2",
    "programs": {
@@ -1252,10 +1252,10 @@
  "single_task_mean": {
   "settings": 11,
   "privileged_code": 99.1,
-  "benchmark_data": 34.5,
-  "initial_code_data": 31.4,
+  "benchmark_data": 39.7,
+  "initial_code_data": 31.3,
   "final_code_data": 98.0,
-  "delta": 63.5,
-  "note": "over the eleven single tasks of Table 2; the two RoboSimStudio tasks have no benchmark data, so the benchmark-data mean and delta use their initial code data"
+  "delta": 58.7,
+  "note": "privileged code, initial code data and final code data over the eleven single tasks of Table 2; the two RoboSimStudio tasks have no benchmark data, so the benchmark-data mean and delta are over the other nine tasks"
  }
 }

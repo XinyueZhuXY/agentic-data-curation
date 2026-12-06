@@ -19,13 +19,18 @@ MULTI = ("libero_long_smolvla", "robotwin_5task_pi05")
 def test_single_task_table_is_table_2():
     tasks, mean = ROWS[:-1], ROWS[-1]
     assert len(tasks) == 11 and mean["setting"] == "single_task_mean"
-    assert (mean["benchmark_data"], mean["final_code_data"]) == ("34.5", "98.0")
-    # a task without benchmark data counts with its initial code data, in the mean and in its delta
-    base = [float(r["benchmark_data"] if r["benchmark_data"] != "N/A" else r["initial_code_data"]) for r in tasks]
+    assert (mean["benchmark_data"], mean["final_code_data"]) == ("39.7", "98.0")
+    # tasks without benchmark data have delta N/A; the benchmark-data and delta means are over the other tasks
     final = [float(r["final_code_data"]) for r in tasks]
-    assert round(sum(base) / 11 + 1e-9, 1) == 34.5 and round(sum(final) / 11 + 1e-9, 1) == 98.0
-    for r, b, f in zip(tasks, base, final):
-        assert abs(float(r["delta"]) - (f - b)) < 1e-6, r["setting"]
+    initial = [float(r["initial_code_data"]) for r in tasks]
+    assert round(sum(final) / 11 + 1e-9, 1) == 98.0 and round(sum(initial) / 11 + 1e-9, 1) == float(mean["initial_code_data"])
+    with_bm = [r for r in tasks if r["benchmark_data"] != "N/A"]
+    assert len(with_bm) == 9 and all(r["delta"] == "N/A" for r in tasks if r["benchmark_data"] == "N/A")
+    bm = [float(r["benchmark_data"]) for r in with_bm]
+    assert round(sum(bm) / 9 + 1e-9, 1) == 39.7
+    for r in with_bm:
+        assert abs(float(r["delta"]) - (float(r["final_code_data"]) - float(r["benchmark_data"]))) < 1e-6, r["setting"]
+    assert round(sum(float(r["delta"]) for r in with_bm) / 9 + 1e-9, 1) == float(mean["delta"])
 
 
 def test_manifest_matches_table_and_settings():

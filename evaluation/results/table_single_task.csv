@@ -8,6 +8,6 @@ aloha_insertion_act,ALOHA sim,MuJoCo,Insertion,bimanual,"ACT (official, image)",
 mimicgen_coffee_act,MimicGen,MuJoCo,Coffee,single arm,"ACT (LeRobot, image)",98.6,45.0,42.5,98.5,53.5,ours
 vabar_scissor_hanging_act,VABAR,Newton,Scissor Hanging,bimanual,"ACT (LeRobot, image)",100.0,13.5,8.5,97.0,83.5,ours
 maniskill_lift_peg_upright_act,ManiSkill3,SAPIEN,LiftPegUpright,single arm,"ACT (LeRobot, image)",99.4,51.5,97.0,98.0,46.5,ours
-robosimstudio_insert_plate_act,RoboSimStudio,MuJoCo,Insert Plate,bimanual,"ACT (LeRobot, image)",99.4,N/A,16.0,95.0,79.0,none (delta and mean use initial code data)
-robosimstudio_tape_in_drawer_act,RoboSimStudio,MuJoCo,Tape in Drawer,bimanual,"ACT (LeRobot, image)",98.2,N/A,6.5,97.5,91.0,none (delta and mean use initial code data)
-single_task_mean,,,,,,99.1,34.5,31.4,98.0,63.5,
+robosimstudio_insert_plate_act,RoboSimStudio,MuJoCo,Insert Plate,bimanual,"ACT (LeRobot, image)",99.4,N/A,16.0,95.0,N/A,none (no benchmark data; delta N/A)
+robosimstudio_tape_in_drawer_act,RoboSimStudio,MuJoCo,Tape in Drawer,bimanual,"ACT (LeRobot, image)",98.2,N/A,6.5,97.5,N/A,none (no benchmark data; delta N/A)
+single_task_mean,,,,,,99.1,39.7,31.3,98.0,58.7,benchmark data and delta over the nine tasks with benchmark data
