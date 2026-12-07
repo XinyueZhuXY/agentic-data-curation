@@ -348,15 +348,19 @@ def build_collect(cfg, tm, seeds, a, L):
     if n > left:
         raise Refused(f"demo budget: {n} requested, {left} left")
     pf = perturb_flags(a)
-    block = L["collect_blocks"]
-    if (block + 1) * seeds["demo_block"] > seeds.get("demo_span", 10 ** 9):
-        raise Refused("this run has used all its demo-seed blocks (too many collects)")
+    # demo seeds: each collection takes the next free range of the run's seed span, sized to the request
+    # (3 seeds per demonstration plus 1,000, rounded up to 1,000), so collections never share scenes
+    start = L.get("demo_seed_next", L["collect_blocks"] * seeds["demo_block"])
+    need = -(-(3 * n + 1000) // 1000) * 1000
+    if start + need > seeds.get("demo_span", 10 ** 9):
+        raise Refused("this run has used all its demo seeds")
     L["collect_blocks"] += 1
+    L["demo_seed_next"] = start + need
     workers = max(1, min(n, int(tm.get("collect_workers", 16))))
     out = ROOT / "data" / name
     prep = prepare_cmds(cfg, out)
     body = (f"rm -rf {out} && mkdir -p {out} && set -o pipefail && {adapter(cfg, 'collect.py')} {cfg['task']} {g} {n} {out}/demo.hdf5 "
-            f"--seed-start {seeds['demo0'] + block * seeds['demo_block']} --workers {workers} "
+            f"--seed-start {seeds['demo0'] + start} --workers {workers} "
             f"--action-noise {float(a.get('action_noise', 0.0))}{pf}"
             + (f" --obs {tm['collect_obs']}" if tm.get("collect_obs") else "")
             + f" 2>&1 | tee {out}/collect.log && "
