@@ -34,6 +34,14 @@
 - **[2026/12/14]** Code, prompts and harness for five new tasks on humanoids, dexterous hands and mobile manipulators are now available! See the [**new tasks**](docs/new_tasks.md).
 - **[2026/12/02]** 🔥 Initial release of code, checkpoints and demonstrations! Get started [**here**](#-try-it).
 
+## 🧩 Tasks
+
+<p align="center"><img src="docs/assets/buttons/growing.svg" alt="Still growing, updated December 14, 2026" height="32"></p>
+
+Agentic Data Curation has been tested on **30 tasks** from **12 benchmarks**.
+
+<p align="center"><img src="docs/assets/media/task-wall.webp" alt="Policies trained with Agentic Data Curation on 30 tasks from 12 benchmarks" width="100%"></p>
+
 ## 🚀 Try it
 
 **1. Evaluate a policy trained with Agentic Data Curation**
@@ -91,12 +99,6 @@ Needs Linux, an NVIDIA GPU and [uv](https://docs.astral.sh/uv/).
 We welcome new tasks, benchmarks and better policies. Fork this repository, add your task, benchmark or policy, evaluate it on the held-out scenes and open a pull request. Demonstrations and checkpoints stay on your own
 Hugging Face repository, linked from the pull request. See [CONTRIBUTING.md](.github/CONTRIBUTING.md), or open a
 **Task request** issue to suggest what to cover next.
-
-## 🧩 Tasks
-
-Agentic Data Curation has been tested on **30 tasks** from **12 benchmarks**.
-
-<p align="center"><img src="docs/assets/media/task-wall.webp" alt="Policies trained with Agentic Data Curation on 30 tasks from 12 benchmarks" width="100%"></p>
 
 ## 🙏 Acknowledgements
 

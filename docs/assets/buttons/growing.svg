@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="36" viewBox="0 0 352 36" role="img" aria-label="Still growing, updated December 14, 2026">
+  <rect x=".75" y=".75" width="350.5" height="34.5" rx="17.25" fill="#fff" stroke="#d3cec2" stroke-width="1.2"/>
+  <circle cx="22" cy="18" r="4.5" fill="#1f8a5b" opacity=".45"><animate attributeName="r" values="4.5;11;11" keyTimes="0;.7;1" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0;0" keyTimes="0;.7;1" dur="2s" repeatCount="indefinite"/></circle>
+  <circle cx="22" cy="18" r="4.5" fill="#1f8a5b"/>
+  <g font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15">
+    <text x="38" y="23.2" font-weight="600" fill="#1f8a5b" textLength="92">Still growing</text>
+    <path d="M143 10v16" stroke="#d3cec2" stroke-width="1.2"/>
+    <text x="156" y="23.2" font-weight="500" fill="#75757f" textLength="180">Updated December 14, 2026</text>
+  </g>
+</svg>
