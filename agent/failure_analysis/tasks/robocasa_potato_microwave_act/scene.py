@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from .recorded_scene import DexterousHandScene
+from .scene_base import BODY
 
 HAND = "gripper0_right_R_"
 FINGERS = ("index", "middle", "ring", "pinky")
@@ -14,3 +15,8 @@ class Scene(DexterousHandScene):
     FINGER_JOINTS = [f"{HAND}{f}_proximal_joint" for f in FINGERS]
     THUMB = HAND + "thumb"
     FINGERS = [HAND + f for f in FINGERS]
+
+    def robot_parts(self):
+        """Without the feet: the lower body is fixed, and they rest against the counter's cabinets in every frame."""
+        return {g: part for g, part in super().robot_parts().items()
+                if "foot" not in self.name(BODY, self.model.geom_bodyid[g])}
