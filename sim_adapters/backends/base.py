@@ -178,6 +178,9 @@ exec {python.parent / "gap"} check
         return {"errors": [row for row in rows if row["severity"] == "error"],
                 "warnings": [row for row in rows if row["severity"] != "error"]}
 
+    #: The benchmark leaves out some start scenes: their trial is {"seed", "excluded"} and the next scene is run instead.
+    replaces_scenes = False
+
     #: Robot-side or frame capabilities a perception preset may need (see sim_adapters.perturb).
     perception_support: frozenset[str] = frozenset()
 

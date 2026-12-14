@@ -43,7 +43,8 @@ Every training, and so every submitted policy, uses at most 1,000 demonstrations
 - **Success check:** the simulator's own check, on the same step: the potato's centre is inside the microwave's
   interior and the door is closed (door state at most 0.005 of fully open).
 - **Evaluation scenes:** a start scene in which the potato leaves the counter while the robot holds still is left out for
-  every policy, and the next valid scene takes its place.
+  every policy. Submissions and code checks run the next valid scene in its place, development evaluations run
+  without it.
 - **Episode length:** at most 720 control steps (36 s at 20 Hz).
 
 ## POLICY_IO
@@ -126,12 +127,12 @@ default 20 (1 s), at most 40.
 
 ## COST_COLLECT
 
-about 4-5 hours per 1,000 demonstrations, including rendering the images (longer when the privileged code fails often: every attempt is simulated; only successful demonstrations are kept and charged)
+about 2-4 hours per 1,000 demonstrations, including rendering the images (longer when the privileged code fails often: every attempt is simulated; only successful demonstrations are kept and charged)
 
 ## COST_TRAIN
 
-about 8 hours on one GPU
+about 2-4 hours on one GPU
 
 ## COST_EVAL
 
-about 20-30 minutes (the policy runs on CPU; the head camera renders every step)
+about 12-24 minutes (the policy runs on CPU; the head camera renders every step)

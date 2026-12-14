@@ -128,10 +128,10 @@ You receive:
 scenes, videos, failure analysis and visibility reports.
 
 **Measured costs** (approximate; the machines are shared):
-- Collecting: about 1-1.5 hours per 1,000 demonstrations, including rendering the images (longer when the privileged
+- Collecting: about 1-2 hours per 1,000 demonstrations, including rendering the images (longer when the privileged
   code fails often: every attempt is simulated; only successful demonstrations are kept and charged).
-- Training: a full training (100,000 steps) takes about 8 hours on one GPU.
-- Evaluation: 100 development scenes take about 7-10 minutes (the policy runs on CPU; the cameras render every step).
+- Training: a full training (100,000 steps) takes about 5-7 hours on one GPU.
+- Evaluation: 100 development scenes take about 4-11 minutes (the policy runs on CPU; the cameras render every step).
 
 ## Tools
 

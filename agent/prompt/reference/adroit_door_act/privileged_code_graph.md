@@ -108,7 +108,7 @@ second. Gravity on.
 0.29 m to +x of the frame body; its hinge line is vertical at the frame's +x post (`hinge_point`), damping 1,
 friction loss 2; the latch joint (friction loss 5) is a horizontal axis through the latch hub, 0.15 m to -x of the door
 centre; the lever handle sticks out 0.15 m in front of the door. The door only swings once the latch is turned to
-about 1.4 rad or more.
+about 1.25 rad.
 
 **Bodies** at this reset (`sim.get_object_pose` takes their names; world frame, quaternions w, x, y, z):
 | key (body) | pos (m, world) | quat_wxyz |

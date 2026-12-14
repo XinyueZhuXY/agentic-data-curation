@@ -29,9 +29,9 @@ mkdir -p privileged_code/$S/initial && cp -r work/initial/workflow privileged_co
 $PY scripts/improve.py --setting $S --gpus 0 --make-initial
 ```
 
-Step 2 starts from `privileged_code/<setting>/initial`. Describe the code and its success in a `README.md` in that folder,
-which the agent gets as the code's report, and put the success of your code and of its initial policy into
-`agent/prompt/tasks/<setting>.md`. `--initial-program DIR` names another folder.
+Step 2 starts from `privileged_code/<setting>/initial`. `--initial-program DIR` names another folder. A `README.md` in it, with
+what the code does and how often it succeeds, goes to the agent as the code's report. The agent's prompt then points to this
+report and to the initial policy's development evaluation in place of the success numbers in `agent/prompt/generated/`.
 
 The prompts are in [`agent/prompt/generated/`](../agent/prompt/generated), one file per setting.
 [`agent/README.md`](../agent/README.md) describes the agent and its tools.
@@ -43,7 +43,8 @@ The initial code's success in the prompts is measured on 500 scenes from 2,000,0
 the two RoboCasa tasks.
 
 - **Start scenes in RoboCasa.** A start scene in which the object leaves the counter while the robot holds still is left out
-  for every policy, and the next valid scene takes its place (`scene_valid` in `benchmarks/robocasa_common/env.py`).
+  for every policy (`scene_valid` in `benchmarks/robocasa_common/env.py`). Held-out evaluations, code checks and the rollouts
+  in step 1 run the next valid scene in its place, development evaluations run without it.
 - **Driving in *RoboCasa Pick Counter to Sink*.** The robot drives its mobile base to the apple and back to the sink with the
   apple held. An episode counts as driven when the base gets at least 0.25 m away from its start and covers at least 0.50 m.
   Code checks, collections and evaluations report how many episodes succeeded and drove, beside the simulator's own success

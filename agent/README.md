@@ -79,7 +79,7 @@ Backends (`visibility/backends/`, all with the same interface, `backends/base.py
 
 | backend | settings | how the scene is rebuilt and segmented |
 |---|---|---|
-| `robosuite` | robomimic Square, MimicGen Three Piece Assembly / Kitchen / Coffee, LIBERO-Long, DexMimicGen Pouring / Drawer Cleanup, Adroit Door, RoboCasa Pick Counter to Sink, RoboCasa GR-1 Potato to Microwave | the episode's own MuJoCo model (`model_file`) and states, as the failure analysis's scene sets them; MuJoCo segmentation; collision geoms hidden and images flipped as robosuite renders them for the policy |
+| `robosuite` | robomimic Square, MimicGen Three Piece Assembly / Kitchen / Coffee, LIBERO-Long, *DexMimicGen Pouring* / *Drawer Cleanup*, *Adroit Door*, *RoboCasa Pick Counter to Sink*, *RoboCasa GR-1 Potato to Microwave* | the episode's own MuJoCo model (`model_file`) and states, as the failure analysis's scene sets them; MuJoCo segmentation; collision geoms hidden and images flipped as robosuite renders them for the policy |
 | `aloha` | ALOHA Insertion | the gym-aloha model named by `model_file`; MuJoCo segmentation of the `top` camera |
 | `maniskill` | ManiSkill3 LiftPegUpright | the episode's env (`reset(seed)`, `set_state_dict`); the policy camera's SAPIEN segmentation |
 | `robotwin` | RoboTwin 2.0 Pick Dual Bottles, five tasks | the episode's RoboTwin scene, as the failure analysis rebuilds it; SAPIEN segmentation |

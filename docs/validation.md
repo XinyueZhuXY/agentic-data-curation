@@ -80,9 +80,9 @@ scripts above (`setup/{mimicgen,robomimic,libero,aloha,maniskill,robotwin}.sh`).
 
 | Check | Command | Result |
 |---|---|---|
-| unit tests (profiles, registry views, the shared privileged tools on a mock scene and a mocked SimScale episode, the visibility report's accounting and a mock backend) | `python -m pytest tests` | 37 passed |
+| unit tests (profiles, registry views, the shared privileged tools on a mock scene and a mocked SimScale episode, the visibility report's accounting and a mock backend) | `python -m pytest tests` | 38 passed |
 | every released program loads and validates | `python tests/check_programs.py` | pass, 0 errors |
-| prompt templates fill for all settings | `python agent/prompt/check_prompts.py` | 11/11 pass |
+| prompt templates fill for all settings | `python agent/prompt/check_prompts.py` | 16/16 pass |
 | released code (final and initial) on 3 fixed scenes, under their recorded profile and with `GAP_GRAPH_PROFILE=hybrid` | the `scripts/check_env.py` collection call | robomimic, MimicGen (3), LIBERO-Long, ALOHA, ManiSkill3: same scenes solved, same episode lengths, same actions under both profiles; RoboTwin 2.0: same scenes solved under both profiles |
 | the shared privileged tools on a live scene of each backend: result fields, boxes containing the collision geometry, joint positions equal to the simulator's, start conditions, and `evaluate_condition({"success": {}})` = `get_success` = the native check when a released program ends | - | *MimicGen Three Piece Assembly*, *MimicGen Kitchen*, *MimicGen Coffee*, *robomimic Square*, *LIBERO-Long* task 3, *ALOHA sim Insertion*, *ManiSkill3 LiftPegUpright*, *RoboTwin 2.0 Move Can to Pot*: pass |
 | each core privileged skill's canonical script on a live hybrid connector | | LIBERO-Long task 3: all eleven run; ALOHA, ManiSkill3: the skills the scene supports run; RoboTwin 2.0: the perception and verification skills run |

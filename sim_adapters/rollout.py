@@ -135,9 +135,10 @@ def _acceptance_counts(trials: list[dict[str, Any]], successes: int, task: Mappi
     return successes, len(trials)
 
 
-def split_pool(task: Mapping[str, Any], split: str) -> range:
+def split_pool(task: Mapping[str, Any], split: str, spare: bool = False) -> range:
+    """The split's seeds; `spare`: and as many after them, which replace the start scenes the benchmark leaves out."""
     declared = task["evaluation"]["splits"][split]
-    return range(declared["seed_start"], declared["seed_start"] + declared["num_trials"])
+    return range(declared["seed_start"], declared["seed_start"] + declared["num_trials"] * (2 if spare else 1))
 
 
 def budget_ledger(task: Mapping[str, Any], override: Path | None = None) -> Path:
@@ -306,7 +307,7 @@ def main() -> None:
     num_trials = args.num_trials if args.num_trials is not None else split["num_trials"]
     horizon = args.horizon if args.horizon is not None else split["horizon"]
     seeds = select_seeds(args, split["seed_start"], num_trials)
-    pool = split_pool(task, args.split)
+    pool = split_pool(task, args.split, backend.replaces_scenes and bool(args.seeds or args.seeds_from))
     stray = sorted({seed for seed in seeds if seed not in pool})
     if stray:
         raise SystemExit(f"seeds {stray[:5]}{' ...' if len(stray) > 5 else ''} are outside the "
@@ -354,9 +355,23 @@ def main() -> None:
     if args.stop_after_node:
         runnable = stopping_copy(checked, args.stop_after_node,
                                  Path(config["trace_dir"]) / "_stop_after" / "workflow")
-    new_trials = backend.run_episodes(mode, runnable, pending, config,
-                                      lambda trial: record_partial(partial, run_key, trial)) if pending else []
-    trials = sorted(list(recovered.values()) + new_trials, key=lambda trial: trial["seed"])
+
+    def run(wanted: list[int]) -> list[dict[str, Any]]:
+        return backend.run_episodes(mode, runnable, wanted, config,
+                                    lambda trial: record_partial(partial, run_key, trial)) if wanted else []
+
+    new_trials = run(pending)
+    trials = [recovered[seed] for seed in seeds if seed in recovered] + new_trials
+    if backend.replaces_scenes and not (args.seeds or args.seeds_from):   # the next scenes replace the ones left out
+        while missing := len(seeds) - sum(not trial.get("excluded") for trial in trials):
+            spare = range(seeds[0] + len(trials), seeds[0] + len(trials) + missing)
+            more = run([seed for seed in spare if seed not in recovered])
+            new_trials += more
+            trials += [recovered[seed] for seed in spare if seed in recovered] + more
+    excluded = sorted(trial["seed"] for trial in trials if trial.get("excluded"))
+    trials = sorted((trial for trial in trials if not trial.get("excluded")), key=lambda trial: trial["seed"])
+    if excluded:
+        seeds = [trial["seed"] for trial in trials]
 
     for trial in trials:
         if args.stop_after_node and stopped(trial):
@@ -403,6 +418,8 @@ def main() -> None:
         "speed": speed_report(trials, task),
         "elapsed_seconds": time.time() - started, "trials": trials,
     }
+    if backend.replaces_scenes:
+        report["excluded_seeds"] = excluded
     if mode == "code":
         report.update(policy=str(artifact), policy_sha256=artifact_hash)
     else:
@@ -425,6 +442,8 @@ def main() -> None:
     digest = {key: report[key] for key in ("num_trials", "num_success", "num_failure", "success_rate",
                                            "acceptance", "speed") if report[key] is not None}
     digest["failure_summary"] = {k: v for k, v in report["failure_summary"].items() if k != "failed_seeds"}
+    if backend.replaces_scenes:
+        digest["start_scenes_left_out"] = len(excluded)
     digest["elapsed_seconds"] = report["elapsed_seconds"]
     print(json.dumps(digest, indent=2))
 

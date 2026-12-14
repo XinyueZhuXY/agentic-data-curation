@@ -10,6 +10,7 @@
     "benchmark_package": "robocasa",
     "benchmark_task": "potato_microwave",
     "setting": "robocasa_potato_microwave_act",
+    "start_scene_check": true,
     "cameras": [
       "egoview"
     ],

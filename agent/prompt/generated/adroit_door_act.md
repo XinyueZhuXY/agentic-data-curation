@@ -39,7 +39,7 @@ its policy (below):
 - **Robot and scene:** the ADROIT hand, a 24-joint Shadow hand on a floating arm (a forearm that slides along its own
   axis and rotates about three axes at its base, then two wrist joints), in front of a wooden door in a red frame on a
   table (Gymnasium-Robotics `AdroitHandDoor-v1`, the D4RL / DAPG door task; MuJoCo 3.17). The door is held shut by a
-  latch that only a lever handle on its front can undo: the handle must be turned down by about 1.5 rad (its range is
+  latch that only a lever handle on its front can undo: the handle must be turned down by about 1.25 rad (its range is
   0 to 1.8 rad) before the door can swing. The door opens towards the hand, about a hinge on the frame's right post.
 - **Task goal:** undo the latch and swing the door open.
 - **Randomization:** the position of the door's frame (x in [-0.30, -0.20] m, y in [0.25, 0.35] m, z in [0.252, 0.35]
@@ -129,10 +129,10 @@ You receive:
 scenes, videos, failure analysis and visibility reports.
 
 **Measured costs** (approximate; the machines are shared):
-- Collecting: about 0.5 hours per 1,000 demonstrations, including rendering the images (longer when the privileged
+- Collecting: about 0.2-0.5 hours per 1,000 demonstrations, including rendering the images (longer when the privileged
   code fails often: every attempt is simulated; only successful demonstrations are kept and charged).
-- Training: a full training (100,000 steps) takes about 6-8 hours on one GPU.
-- Evaluation: 100 development scenes take about 3-5 minutes (the policy runs on CPU; the cameras render every step).
+- Training: a full training (100,000 steps) takes about 4-5 hours on one GPU.
+- Evaluation: 100 development scenes take about 1 minute (the policy runs on CPU; the cameras render every step).
 
 ## Tools
 

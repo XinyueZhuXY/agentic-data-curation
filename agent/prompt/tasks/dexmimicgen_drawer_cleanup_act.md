@@ -123,12 +123,12 @@ default 20 (1 s), at most 40.
 
 ## COST_COLLECT
 
-about 1-1.5 hours per 1,000 demonstrations, including rendering the images (longer when the privileged code fails often: every attempt is simulated; only successful demonstrations are kept and charged)
+about 1-2 hours per 1,000 demonstrations, including rendering the images (longer when the privileged code fails often: every attempt is simulated; only successful demonstrations are kept and charged)
 
 ## COST_TRAIN
 
-about 8 hours on one GPU
+about 5-7 hours on one GPU
 
 ## COST_EVAL
 
-about 7-10 minutes (the policy runs on CPU; the cameras render every step)
+about 4-11 minutes (the policy runs on CPU; the cameras render every step)

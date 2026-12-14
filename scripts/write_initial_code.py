@@ -31,7 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-# setting -> (task file under sim_adapters/tasks/, the profile its released initial code was written under);
+# setting -> (task file under sim_adapters/tasks/, the profile its initial code is written under);
 # "{k}" = --task-index for multi-task settings
 TASKS = {
     "robomimic_square_bcrnn": ("robomimic/square.json", "vision"),

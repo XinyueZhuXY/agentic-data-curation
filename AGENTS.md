@@ -24,8 +24,8 @@ Run everything from the repository root. `PY` below is the benchmark's interpret
 | | quick run: `--initial-n 200 --initial-steps 3000` (weaker initial policy) |
 | Evaluate a released policy | `PY scripts/download.py --setting S --column final_code`, then `PY scripts/eval.py --setting S --run downloads/S/final_code --out S.json` |
 | Reproduce a policy | `PY scripts/collect.py --setting S --out data/S`, `PY scripts/train.py --setting S --data data/S --out runs/S`, `PY scripts/eval.py --setting S --run runs/S --out S_repro.json` |
-| Another benchmark | its block in [`docs/install.md`](docs/install.md), then `PY scripts/check_env.py --setting S` |
-| A new task | `PY scripts/write_initial_code.py --setting S --out WORKSPACE`, then `PY scripts/improve.py --setting S --gpus <id> --make-initial`; for DexMimicGen, Adroit and RoboCasa see [`docs/new_tasks.md`](docs/new_tasks.md) |
+| Another benchmark | its block in [`docs/install.md`](docs/install.md), then `PY scripts/check_env.py --setting S` (settings with released privileged code) |
+| A new task | `PY scripts/write_initial_code.py --setting S --out WORKSPACE`, then copy `WORKSPACE/workflow` into `privileged_code/S/initial/`, then `PY scripts/improve.py --setting S --gpus <id> --make-initial`; for DexMimicGen, Adroit and RoboCasa see [`docs/new_tasks.md`](docs/new_tasks.md) |
 | List the settings | `PY scripts/eval.py --help` (ids defined in `scripts/settings.py`) |
 
 More: [`docs/reproduction.md`](docs/reproduction.md), [`scripts/README.md`](scripts/README.md),

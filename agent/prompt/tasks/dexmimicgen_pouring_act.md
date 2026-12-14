@@ -128,8 +128,8 @@ about 1-1.5 hours per 1,000 demonstrations, including rendering the images (long
 
 ## COST_TRAIN
 
-about 8 hours on one GPU
+about 5-8 hours on one GPU
 
 ## COST_EVAL
 
-about 7-10 minutes (the policy runs on CPU; the cameras render every step)
+about 4-7 minutes (the policy runs on CPU; the cameras render every step)

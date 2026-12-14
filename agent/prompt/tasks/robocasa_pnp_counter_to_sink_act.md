@@ -42,8 +42,8 @@ Every training, and so every submitted policy, uses at most 1,000 demonstrations
 - **Randomization:** the apple model (one of RoboCasa's 22 Objaverse apples, with its own size and shape), its position
   on the counter to the left or right of the sink (about 0.3 to 0.58 m to the robot's side and 0.2 to 0.53 m in front
   of the base) and its rotation about the vertical (any); two distractor objects of any RoboCasa category, one on the
-  counter beside the sink and one in the sink (a different category and model in every scene); small noise on the
-  arm's initial joints. The kitchen (layout, style, textures, fixtures), the lighting and the robot base's starting
+  counter beside the sink and one, always washable, in the sink (a different category and model in every scene); small
+  noise on the arm's initial joints. The kitchen (layout, style, textures, fixtures), the lighting and the robot base's starting
   pose are the same in every scene.
 - **Requirement:** the robot drives its mobile base to the apple and drives it back to the sink with the apple held,
   instead of reaching from one place. An episode counts as driven when the base gets at least 0.25 m away from its
@@ -52,7 +52,8 @@ Every training, and so every submitted policy, uses at most 1,000 demonstrations
 - **Success check:** the simulator's own check, on the same step: the apple's centre is inside the sink basin's
   interior box and the gripper is more than 25 cm from the apple.
 - **Evaluation scenes:** a start scene in which the apple leaves the counter while the robot holds still is left out for
-  every policy, and the next valid scene takes its place.
+  every policy. Submissions and code checks run the next valid scene in its place, development evaluations run
+  without it.
 - **Episode length:** at most 700 control steps (35 s at 20 Hz).
 
 ## POLICY_IO
@@ -134,12 +135,12 @@ default 20 (1 s), at most 40.
 
 ## COST_COLLECT
 
-about 3 hours per 1,000 demonstrations, including rendering the images (longer when the privileged code fails often: every attempt is simulated; only successful demonstrations are kept and charged)
+about 1.5-2 hours per 1,000 demonstrations, including rendering the images (longer when the privileged code fails often: every attempt is simulated; only successful demonstrations are kept and charged)
 
 ## COST_TRAIN
 
-about 15 hours on one GPU (about 0.5 s per step)
+about 4 hours on one GPU
 
 ## COST_EVAL
 
-about 20-50 minutes (the policy runs on CPU; the cameras render every step; a failed episode runs all 700 steps)
+about 7-9 minutes (the policy runs on CPU; the cameras render every step; a failed episode runs all 700 steps)

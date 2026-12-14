@@ -8,9 +8,10 @@ with 720 steps. The environment is built from the released dataset's `env_args` 
 calibrated RGB-D cameras and the read-only `sim.*` tools. The tool table is in
 `agent/prompt/reference/robocasa_potato_microwave_act/privileged_code_graph.md`.
 
-A start scene in which the object leaves the counter while the robot holds still is left out for every policy, and the next
-valid scene takes its place. The evaluation checks this itself (`scene_valid` in `benchmarks/robocasa_common/env.py`) and
-lists the scenes left out as `excluded_seeds`.
+A start scene in which the object leaves the counter while the robot holds still is left out for every policy
+(`scene_valid` in `benchmarks/robocasa_common/env.py`). Held-out evaluations, code checks and the rollouts of
+`scripts/write_initial_code.py` run the next valid scene in its place; development evaluations, and runs on named seeds, go
+without it. Evaluations and rollouts list the scenes left out as `excluded_seeds`, code checks in their summary line.
 
 Pinned versions: robocasa-gr1-tabletop-tasks 4840e67, robosuite a071383, mujoco 3.2.6, mink 0.0.5, Python 3.10, torch 2.10.0,
 numpy 1.26.4, LeRobot 0.4.4 in the same environment. Install with `setup/robocasa.sh`, which downloads RoboCasa's assets. Run

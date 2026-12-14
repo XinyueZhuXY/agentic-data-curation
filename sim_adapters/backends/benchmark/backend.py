@@ -52,6 +52,10 @@ class Stepper:
 
 
 class BenchmarkBackend(InProcessBackend):
+    @property
+    def replaces_scenes(self) -> bool:
+        return bool(self.task["environment"].get("start_scene_check"))
+
     def make_env(self, *, render: bool, camera: str, width: int, height: int, render_gpu: int) -> Any:
         spec = self.task["environment"]
         module = importlib.import_module(f"benchmarks.{spec['benchmark_package']}.env")
@@ -110,6 +114,10 @@ class BenchmarkBackend(InProcessBackend):
             raise RuntimeError("the benchmark backend runs graphs only")
         import gap
 
+        if self.replaces_scenes:
+            env.reset(seed)
+            if not env.scene_valid():
+                return {"seed": seed, "excluded": True}
         graph = Path(artifact)
         video_path = Path(config["video_dir"]) / f"seed_{seed}.mp4" if config["video_dir"] else None
         connector: Any = None

@@ -10,6 +10,7 @@
     "benchmark_package": "robocasa_kitchen",
     "benchmark_task": "pnp_counter_to_sink",
     "setting": "robocasa_pnp_counter_to_sink_act",
+    "start_scene_check": true,
     "cameras": [
       "robot0_agentview_left",
       "robot0_agentview_right",

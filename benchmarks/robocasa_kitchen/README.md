@@ -12,9 +12,10 @@ The robot drives its mobile base to the apple and back to the sink with the appl
 drives (`episode_info`), and code checks, collections and evaluations print how many episodes succeeded and drove. RoboCasa's
 own success check is unchanged.
 
-A start scene in which the object leaves the counter while the robot holds still is left out for every policy, and the next
-valid scene takes its place. The evaluation checks this itself (`scene_valid` in `benchmarks/robocasa_common/env.py`) and
-lists the scenes left out as `excluded_seeds`.
+A start scene in which the object leaves the counter while the robot holds still is left out for every policy
+(`scene_valid` in `benchmarks/robocasa_common/env.py`). Held-out evaluations, code checks and the rollouts of
+`scripts/write_initial_code.py` run the next valid scene in its place; development evaluations, and runs on named seeds, go
+without it. Evaluations and rollouts list the scenes left out as `excluded_seeds`, code checks in their summary line.
 
 Pinned versions: robocasa 0.2 (756598a), robosuite 1.5.1, mujoco 3.2.6, Python 3.10, torch 2.10.0, numpy 1.23.5, LeRobot
 0.4.4 in the same environment. Install with `setup/robocasa_kitchen.sh`, which downloads RoboCasa's assets. Run Python with

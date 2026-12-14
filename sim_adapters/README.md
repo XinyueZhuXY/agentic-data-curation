@@ -53,7 +53,7 @@ with the cameras and the read-only simulator tools. `python -m sim_adapters.roll
 
 ## Privileged tools
 
-Every backend implements the same small set of read-only tools, with the same arguments, results and
+Every backend except `benchmark` (below) implements the same small set of read-only tools, with the same arguments, results and
 semantics (`privileged_spec.py`; implementation `privileged.py`). It is the surface the core privileged skills read
 the scene through.
 

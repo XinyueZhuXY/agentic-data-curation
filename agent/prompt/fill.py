@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Fill prompt/template.md with the values of one setting and write the agent's prompt.md.
 
-    python3 agent/prompt/fill.py SETTING [--out WORKSPACE/prompt.md] [--set KEY=VALUE ...]
+    python3 agent/prompt/fill.py SETTING [--out WORKSPACE/prompt.md] [--set KEY=VALUE ...] [--own-code]
 
 The values come from prompt/tasks/SETTING.md, one `## KEY` section per placeholder `{{KEY}}`; `--set` adds or
-overrides a value. The template holds every shared sentence; a values file holds only the setting's facts.
+overrides a value. The template holds every shared sentence; a values file holds only the setting's facts. `--own-code`
+(improve.py, for initial code that is not the released one) leaves out the success of the released code and policy; the
+prompt then points to the code's report and to the development evaluation `initial_dev`.
 
 `{{[[CAP|text]]}}` in the template keeps `text` when the setting has capability CAP and `{{[[!CAP|text]]}}` when it does
 not. Capabilities: `chunks` (the policy predicts action chunks: `--n-action-steps`), `record` (code checks take
@@ -111,7 +113,18 @@ def reflow(text: str, width: int = 118) -> str:
     return "\n".join(out)
 
 
-def values_for(setting: str, sets: list[str] = ()) -> dict[str, str]:
+def without_results(values: dict[str, str]) -> None:
+    """START_CODE and START_POLICY for initial code of the reader's own: no success numbers of the released ones."""
+    report = "reference/privileged_code_README.md"
+    code = re.sub(r"; (?:on this environment )?(?:it|each) succeeded on .*?\. (?=(?:Its|Their) steps)", ". ",
+                  values["START_CODE"], flags=re.S)
+    values["START_CODE"] = code if report in code else f"{code} Its report is `{report}`."
+    policy = re.sub(r"\s+(?:Its [^.]*checkpoint[^.]*|It) succeeds on \*\*[\d.]+%\*\* of the \d+ held-out evaluation scenes\.", "",
+                    values["START_POLICY"])
+    values["START_POLICY"] = policy + " Its success on development scenes is in `results/evals/initial_dev/eval.json`."
+
+
+def values_for(setting: str, sets: list[str] = (), own_code: bool = False) -> dict[str, str]:
     values = {"AGENT_HOURS": "10", "GUIDANCE_EXTRA": "", "DATA_EXTRA": "", "TRAIN_DATA_EXTRA": "", "FA_EXTRA": "",
               "CODE_EXTRA": "", "RULES_EXTRA": "", "COST_EXTRA": "",
               "INFERENCE": "", "WITHOUT": "", "START_ANALYSIS": START_ANALYSIS, "READ_FIRST": READ_FIRST,
@@ -119,6 +132,8 @@ def values_for(setting: str, sets: list[str] = ()) -> dict[str, str]:
               "ANALYSIS_PYTHON": os.environ.get("ANALYSIS_PYTHON", "python3"),
               "LOCAL_PYTHON": os.environ.get("LOCAL_PYTHON", "python3")}
     values.update(read_values(HERE / "tasks" / f"{setting}.md"))
+    if own_code:
+        without_results(values)
     for kv in sets:
         k, _, v = kv.partition("=")
         values[k] = v
@@ -130,15 +145,16 @@ def main() -> None:
     p.add_argument("setting")
     p.add_argument("--out", default="-")
     p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+    p.add_argument("--own-code", action="store_true", help="the initial code is not the released one")
     a = p.parse_args()
-    text = fill((HERE / "template.md").read_text(), values_for(a.setting, a.set))
+    text = fill((HERE / "template.md").read_text(), values_for(a.setting, a.set, a.own_code))
     if a.out == "-":
         sys.stdout.write(text)
         return
     Path(a.out).write_text(text)
     dst = Path(a.out).parent / "reference"
     dst.mkdir(parents=True, exist_ok=True)
-    values = values_for(a.setting, a.set)
+    values = values_for(a.setting, a.set, a.own_code)
     ref = HERE / "reference" / a.setting   # data_format.md, videos.md, privileged_code_graph.md (+ scripted_privileged_code.md)
     if ref.is_dir():
         for f in ref.iterdir():

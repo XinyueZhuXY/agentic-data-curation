@@ -45,7 +45,8 @@ its policy (below):
 - **Success check:** the simulator's own check, on the same step: the potato's centre is inside the microwave's
   interior and the door is closed (door state at most 0.005 of fully open).
 - **Evaluation scenes:** a start scene in which the potato leaves the counter while the robot holds still is left out
-  for every policy, and the next valid scene takes its place.
+  for every policy. Submissions and code checks run the next valid scene in its place, development evaluations run
+  without it.
 - **Episode length:** at most 720 control steps (36 s at 20 Hz).
 
 ### What the policy sees and does
@@ -131,10 +132,10 @@ You receive:
 scenes, videos, failure analysis and visibility reports.
 
 **Measured costs** (approximate; the machines are shared):
-- Collecting: about 4-5 hours per 1,000 demonstrations, including rendering the images (longer when the privileged
+- Collecting: about 2-4 hours per 1,000 demonstrations, including rendering the images (longer when the privileged
   code fails often: every attempt is simulated; only successful demonstrations are kept and charged).
-- Training: a full training (100,000 steps) takes about 8 hours on one GPU.
-- Evaluation: 100 development scenes take about 20-30 minutes (the policy runs on CPU; the head camera renders every
+- Training: a full training (100,000 steps) takes about 2-4 hours on one GPU.
+- Evaluation: 100 development scenes take about 12-24 minutes (the policy runs on CPU; the head camera renders every
   step).
 
 ## Tools

@@ -217,6 +217,9 @@ Optional checks, with the interpreter of your benchmark as `python` and your set
 | `python tests/check_programs.py` | loads and validates all released privileged code, no simulator needed |
 | `python scripts/improve.py --setting S --gpus 0 --make-initial --initial-n 2 --initial-steps 200 --agent stub` | one collect, train, evaluate and analyze cycle without a model |
 
+`check_env.py` runs the settings with released privileged code. For the settings of DexMimicGen, Adroit and RoboCasa, start
+with [new_tasks.md](new_tasks.md).
+
 [validation.md](validation.md) lists what was run on this release.
 
 ## 5. Use your own environment
@@ -256,7 +259,7 @@ Every version is pinned in its setup script. Policies run under LeRobot 0.4.4 un
 | SimScale | SimScale ec0455d, Isaac Sim 5.1.0, Isaac Lab f4aa17f8, Python 3.11, torch 2.7.0+cu128 |
 | DexMimicGen | dexmimicgen 940e8a1, robosuite 1.5.1 (51cc017), robomimic 9ce0651, mujoco 3.2.6, mink 0.0.5, Python 3.10, torch 2.10.0. The policy runs in the same environment. |
 | Adroit | gymnasium-robotics 1.4.2, gymnasium 1.4.0, mujoco 3.17.0, robomimic 9ce0651 (training), Python 3.10, torch 2.10.0. The policy runs in the same environment. |
-| RoboCasa | Pick Counter to Sink: robocasa 0.2 (756598a), robosuite 1.5.1 (51cc017), numpy 1.23.5. Potato to Microwave: robocasa-gr1-tabletop-tasks 4840e67, robosuite a071383, mink 0.0.5. Both: mujoco 3.2.6, robomimic 9ce0651 (training), Python 3.10, torch 2.10.0. The policy runs in the same environment. |
+| RoboCasa | *Pick Counter to Sink*: robocasa 0.2 (756598a), robosuite 1.5.1 (51cc017), numpy 1.23.5. *Potato to Microwave*: robocasa-gr1-tabletop-tasks 4840e67, robosuite a071383, mink 0.0.5. Both: mujoco 3.2.6, robomimic 9ce0651 (training), Python 3.10, torch 2.10.0. The policy runs in the same environment. |
 
 ### Changes to the benchmarks
 
@@ -278,5 +281,5 @@ script applies. Each benchmark's `benchmarks/<name>/README.md` has the details.
 | SimScale | evaluation environment wrapper (success latch, cameras with depth) and a GaP connector with YAM kinematics | `benchmarks/yamlab/yam_env.py`, `sim_adapters/backends/yamlab/` |
 | DexMimicGen, Adroit, RoboCasa | GaP connectors for dexterous hands, whole-body inverse kinematics and the mobile base | `benchmarks/gap_common/`, each `benchmarks/<b>/gap_connector.py` |
 | DexMimicGen, RoboCasa GR-1 Tabletop | environments built from the released datasets' `env_args` | `benchmarks/*/tasks/*.env.json` |
-| RoboCasa | one fixed kitchen and one object category for Pick Counter to Sink; start scenes in which the object leaves the counter while the robot holds still are replaced by the next valid scene | `benchmarks/robocasa_kitchen/tasks/`, `benchmarks/robocasa_common/env.py` |
+| RoboCasa | one fixed kitchen and one object category for *Pick Counter to Sink*; start scenes in which the object leaves the counter while the robot holds still are left out, and held-out evaluations run the next valid scene instead | `benchmarks/robocasa_kitchen/tasks/`, `benchmarks/robocasa_common/env.py` |
 | camera programs (vision, hybrid) | perception-error presets (camera calibration and depth noise) | `sim_adapters/perturb/` |

@@ -88,7 +88,7 @@
   "goal": "drawer"
  },
  "data_conventions": [
-  "Robot: two Panda arms (7 joints each) with six-actuator Inspire dexterous hands; robot0 = right, robot1 = left. This analysis tracks the LEFT hand (robot1, the mug hand) as `gripper`: its opening is 100 x (1 - mean finger curl / 1.5) (0 = fully curled, 100 = open), and 'held' means the index or middle finger and the ring or little finger both touch the object (the mug hangs on the curled fingers). The right hand (drawer handle) counts as robot geometry. 20 control steps per second.",
+  "Robot: two Panda arms (7 joints each) with six-actuator Inspire dexterous hands; robot0 = right, robot1 = left. This analysis tracks the LEFT hand (robot1, the mug hand) as `gripper`: its opening is 100 x (1 - mean finger curl / 1.5) (0 = fully curled, 100 = open), and 'held' means the index or middle finger and the thumb, ring or little finger both touch the object (the mug hangs on the curled fingers). The right hand (drawer handle) counts as robot geometry. 20 control steps per second.",
   "Demos (`demo.hdf5`) store `states` = [time, qpos, qvel] of the episode's own MuJoCo model (`model_file` attribute), `step_index` per step and `step_names`; recorded policy runs store `states` the same way."
  ]
 }

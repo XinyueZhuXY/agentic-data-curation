@@ -123,7 +123,7 @@ def reference_paths(setting: str, text: str) -> set[str]:
 def has_source(setting: str, path: str) -> bool:
     root = HERE.parents[1]
     if path == "privileged_code_README.md":
-        if not (root / "privileged_code" / setting).is_dir():   # the initial code is still to be written
+        if not (root / "privileged_code" / setting / "final").is_dir():   # the reader writes the initial code
             return True
         return any((root / "privileged_code" / setting / sub / "README.md").exists() for sub in ("initial", "."))
     if path == "program_utils.py":

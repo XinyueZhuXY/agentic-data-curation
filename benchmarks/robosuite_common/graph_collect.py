@@ -331,7 +331,7 @@ def _worker(job):
 def _worker_body(job):
     global _TRACKER
     bench_mod, task, code_dir, seeds, specs_txt, share, noise, obs_mode, out, trace_root = job[:10]
-    rec_first = job[10] if len(job) > 10 else None   # check --record: the first-K seeds (failed ones are kept anyway)
+    rec_first, check = job[10:12]   # check --record: the first-K seeds (failed ones are kept anyway)
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     sys.path.insert(0, str(REPO))
     cfg_file = Path(code_dir) / "gap_program.json"
@@ -368,6 +368,11 @@ def _worker_body(job):
                 if not sl_cfg:
                     env.close()
                     env = mod.make_env(task, obs=obs_mode)
+            if check and hasattr(obs_env, "scene_valid"):   # a start scene no program can be judged on
+                obs_env.reset(int(seed))
+                if not obs_env.scene_valid():
+                    rows.append({"seed": int(seed), "excluded": True})
+                    continue
             ok, rec, names, pattrs, active, info = _episode(env, obs_env, Path(code_dir), seed, specs, share, noise,
                                                             Path(trace_root))
             rows.append(info)
@@ -421,13 +426,16 @@ def _rm_traces(trace_root: Path) -> None:
 def collect(bench_mod, env_args, task, code_dir, n, out, seed_start, specs, share, noise, workers,
             obs_mode="lowdim", check=False, seeds=None, extra_attrs=None, record=0, record_out=None):
     """Run the graph on N scenes (seeds SEED_START + i, or `seeds`) in `workers` processes; write the successes
-    (code checks: write nothing, or with record_out the failed and the first `record` episodes as data/ep_<seed>)."""
+    (code checks: write nothing, or with record_out the failed and the first `record` episodes as data/ep_<seed>).
+    A code check leaves out the start scenes that the Env's `scene_valid()` refuses, as the evaluation does, and runs the
+    scenes after its last one instead (none for `seeds`)."""
     from benchmarks.robosuite_common.scripted_collect import merge_parts
     import importlib
     sys.path.insert(0, str(REPO))
     if obs_mode != "lowdim" and obs_mode != getattr(importlib.import_module(bench_mod), "GRAPH_OBS", "lowdim"):
         raise SystemExit("graph privileged code collect low-dim data (render images from the stored states afterwards)")
     code_dir = Path(code_dir).resolve()
+    listed = bool(seeds)
     seeds = list(seeds) if seeds else list(range(seed_start, seed_start + n))
     W = max(1, min(workers, len(seeds)))
     tmp = Path(str(out) + ".parts")
@@ -436,11 +444,25 @@ def collect(bench_mod, env_args, task, code_dir, n, out, seed_start, specs, shar
     from benchmarks.robosuite_common.scripted_collect import merge_records, record_choice
     recording = bool(check and record_out)
     first = record_choice(seeds, record) if recording else None
-    jobs = [(bench_mod, task, str(code_dir), seeds[i::W], specs, share, noise, obs_mode,
-             str(tmp / f"p{i}.hdf5"), str(trace_root)) + ((first,) if recording else ()) for i in range(W)]
+
+    def run(seeds, part="p"):
+        jobs = [(bench_mod, task, str(code_dir), c, specs, share, noise, obs_mode, str(tmp / f"{part}{i}.hdf5"),
+                 str(trace_root), first, check) for i in range(W) if (c := seeds[i::W])]
+        with mp.get_context("spawn").Pool(len(jobs)) as pool:
+            return pool.map(_worker, jobs)
     t0 = time.time()
-    with mp.get_context("spawn").Pool(W) as pool:
-        res = pool.map(_worker, jobs)
+    res = run(seeds)
+    excluded = [e["seed"] for r in res for e in r["episodes"] if e.get("excluded")]
+    missing = 0 if listed else len(excluded)
+    while missing:   # the next scenes take the places of the ones left out
+        spare = list(range(seeds[-1] + 1, seeds[-1] + 1 + missing))
+        seeds += spare
+        if recording:
+            first -= set(excluded)
+            first |= set(spare[:max(0, record - len(first))])
+        more = run(spare, f"r{spare[0]}_")
+        new = [e["seed"] for r in more for e in r["episodes"] if e.get("excluded")]
+        res, excluded, missing = res + more, excluded + new, len(new)
     import shutil
     _rm_traces(trace_root)
     attempts = sum(r["attempts"] for r in res)
@@ -449,15 +471,19 @@ def collect(bench_mod, env_args, task, code_dir, n, out, seed_start, specs, shar
     pmiss = sum(r.get("perturb_missed", 0) for r in res)
     from benchmarks.robosuite_common.perturb import episodes_line
     pline = episodes_line(pok, pn, pmiss)
-    episodes = sorted((e for r in res for e in r["episodes"]), key=lambda e: e["seed"])
+    episodes = sorted((e for r in res for e in r["episodes"] if not e.get("excluded")), key=lambda e: e["seed"])
     with open(str(out) + ".episodes.json", "w") as f:
         json.dump(episodes, f, indent=0)
     summary = getattr(importlib.import_module(bench_mod), "episodes_summary", None)
-    if summary:   # what the benchmark reports beside the success, e.g. how many episodes drove the mobile base
-        print(f"summary: {summary(episodes)}")
+    notes = [summary(episodes)] if summary else []   # beside the success, e.g. how many episodes drove the mobile base
+    if excluded:
+        notes.append(f"start scenes left out: {len(excluded)} (seeds {', '.join(map(str, sorted(excluded)))})")
+    if notes:
+        print(f"summary: {'; '.join(notes)}")
     if check:
         if recording:
-            nrec = merge_records([r["file"] for r in res], record_out, seeds, record)
+            order = sorted(first) + [s for s in seeds if s not in first] if excluded else seeds
+            nrec = merge_records([r["file"] for r in res], record_out, order, record)
             print(f"recorded {nrec} episodes (failed, up to 50, and the first {record}) -> {record_out}")
         for r in res:
             os.remove(r["file"])

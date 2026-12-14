@@ -32,7 +32,7 @@ a node's output field. `privileged_code/base/` is a complete example.
 ## This robot's connector tools
 
 Poses are world-frame GaP `Se3Pose` dicts (`{"position": {x, y, z}, "rotation": {w, x, y, z}}`) of the gripper's
-grip site (between the finger pads). There is one arm (`arm_id` is accepted and must be 0). Every robot tool that
+grip site (between the finger pads). There is one arm (`arm_id` is accepted and has no effect). Every robot tool that
 moves steps the simulator (the camera tools only read it); every `sim.*` tool only reads it.
 
 | tool | arguments | returns / does |
@@ -98,8 +98,9 @@ velocities [facing direction, its left, yaw counter-clockwise] in [-1, 1], in th
 command. Mode: +1 base mode, -1 arm mode. At the start of every scene the base faces world -y (yaw -1.571) at
 x 2.75, y -1.798, in front of the sink; the arm-base frame's axes are then x = world -y, y = world +x, z = up.
 
-**Driving.** The base at full speed (1) moves 3.7 cm or 0.066 rad per step, at 0.5 it moves 1.25 cm or 0.029 rad, and
-below about 0.2 the friction of its joints holds it still. Its footprint is 0.70 m (front to back) by 0.50 m. At the
+**Driving.** The base at full speed (1) moves 3.7 cm or 0.066 rad per step, at 0.5 it moves 1.25 cm (0.4 cm sideways)
+or 0.029 rad. The friction of its joints holds it still forward and backward up to about 0.25 and sideways up to about 0.3;
+it still turns at 0.1 (0.003 rad per step). Its footprint is 0.70 m (front to back) by 0.50 m. At the
 start its front is at the island cabinets; the handles of the drawers to the robot's left stick out further and stop a
 base that drives along the cabinets at about x = 3.26. `--action-noise` goes to the arm numbers only. In base mode it
 adds up on the arm's goal from step to step, and the next arm motion corrects it.

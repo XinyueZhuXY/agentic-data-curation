@@ -122,15 +122,22 @@ def fx_config(a, s: dict, run_cfg: dict, run_root: Path, ctrl: Path) -> dict:
             "local_collect": "" if a.host else str(run_root / "code" / "benchmarks" / s["bench"] / "collect.py")}
 
 
-def write_stats(data: Path) -> None:
+def write_stats(data: Path, python: str) -> None:
     """demo_stats.json of a demonstration folder, from which the tools read its size."""
     demos, stats = data / "demo.hdf5", data / "demo_stats.json"
     if not demos.exists() or stats.exists():
         return
-    import h5py
-    with h5py.File(demos, "r") as f:
-        frames = [len(f["data"][k]["actions"]) for k in f["data"]]
+    count = "import h5py, sys; d = h5py.File(sys.argv[1], 'r')['data']; print(*(len(d[k]['actions']) for k in d))"
+    frames = [int(n) for n in subprocess.check_output([python, "-c", count, str(demos)], text=True).split()]
     write_json(stats, {"num_demos": len(frames), "num_frames": sum(frames)}, False)
+
+
+def write_report(initial: Path, out: Path) -> None:
+    """The report of initial code of the reader's own: its README.md, or a note that it has none."""
+    readme = initial / "README.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(readme.read_text() if readme.exists() else
+                   "# Initial privileged code\n\nThis code came without a report. `fx code-check base` measures its success.\n")
 
 
 def build(a) -> dict:
@@ -170,13 +177,18 @@ def build(a) -> dict:
     else:
         raise SystemExit("give --initial-data and --initial-run, or --make-initial")
     if not a.dry_run:
-        write_stats(data0)
+        write_stats(data0, a.sim_python)
     # workspace
     say(f"== workspace {ws}")
     run(["mkdir", "-p", str(ws / "privileged_code"), str(ws / "tools"), str(ws / "results"), str(ctrl)], a.dry_run)
     heldout_n = int(run_cfg.get("heldout_n", 200))
     target = a.target or setting_target(a.setting, heldout_n)
+    released = ROOT / "privileged_code" / a.setting
+    own_code = initial != released / "initial" or not (released / "final").is_dir()   # not the released initial code
+    if own_code and not a.dry_run:
+        write_report(initial, ws / "reference" / "privileged_code_README.md")
     run([sys.executable, str(AGENT / "prompt" / "fill.py"), a.setting, "--out", str(ws / "prompt.md"),
+         *(["--own-code"] if own_code else []),
          "--set", f"AGENT_HOURS={a.agent_hours}", "--set", f"TARGET={target}"], a.dry_run,
         env=dict(os.environ, ANALYSIS_PYTHON=a.analysis_python, LOCAL_PYTHON=a.sim_python))
     run(["cp", "-r", str(initial), str(ws / "privileged_code" / "base")], a.dry_run)
