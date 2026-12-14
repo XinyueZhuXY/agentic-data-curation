@@ -72,7 +72,8 @@ def compare(got: dict, ref: dict) -> tuple[bool, list[str]]:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--setting", required=True, choices=sorted(SETTINGS))
+    p.add_argument("--setting", required=True,   # the settings with released final code
+                   choices=sorted(s for s in SETTINGS if (ROOT / "privileged_code" / s / "final").is_dir()))
     p.add_argument("--program", choices=("initial", "final"), default="final")
     p.add_argument("--n", type=int, default=3, help="successful episodes to collect")
     p.add_argument("--workers", type=int, default=1)

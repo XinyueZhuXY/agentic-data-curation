@@ -158,7 +158,7 @@ def sync() -> None:
     subprocess.run(["rsync", "-a", *rules, at(f"{ROOT}/"), f"{RESULTS}/"], check=False)
 
 
-HELDOUT_KEYS = ("n", "successes", "success_rate", "per_task", "per_episode")
+HELDOUT_KEYS = ("n", "successes", "success_rate", "summary", "per_task", "per_episode")
 
 
 def write_heldout_results(jobs: list) -> None:
@@ -183,16 +183,17 @@ def fmt(job: dict) -> str:
                      if r.get("failed_steps") else "")
     stages = lambda: ("; failures by last stage reached: " + ", ".join(f"{k} {v}" for k, v in (r.get("by_furthest_stage") or {}).items())
                       if r.get("by_furthest_stage") else "")
+    summary = lambda: (f"; {r['summary']}" if r.get("summary") else "")
     qa = lambda: (f"; qa {json.dumps(r['qa'])}" if r.get("qa") else "")
-    brief = {"code_check": lambda: f"{r.get('successes')}/{r.get('attempts')}" + pert() + nodes(),
-             "collect": lambda: f"{r.get('num_demos')} demos, {r.get('num_frames')} frames, privileged code {r.get('successes')}/{r.get('attempts')}" + pert() + qa(),
+    brief = {"code_check": lambda: f"{r.get('successes')}/{r.get('attempts')}" + pert() + nodes() + summary(),
+             "collect": lambda: f"{r.get('num_demos')} demos, {r.get('num_frames')} frames, privileged code {r.get('successes')}/{r.get('attempts')}" + pert() + summary() + qa(),
              "select": lambda: job.get("output", ""),
              "train": lambda: (f"{r.get('episodes')} demos, {r.get('frames')} frames; " if r.get("episodes") else "")
                               + ("checkpoints at steps " + ",".join(map(str, r.get("checkpoints") or []))
                                + ("; auto evals " + ", ".join(f"step {k}: {v}" for k, v in
                                   sorted(r["auto_evals"].items(), key=lambda kv: int(kv[0]))) if r.get("auto_evals") else "")),
-             "eval": lambda: f"{r.get('num_success')}/{r.get('num_trials')}" + (f" (benchmark's own check: {r['official_num_success']})" if r.get("official_num_success") is not None else "") + stages(),
-             "submit": lambda: f"{r.get('successes', r.get('num_success'))}/{r.get('n', r.get('num_trials'))}",
+             "eval": lambda: f"{r.get('num_success')}/{r.get('num_trials')}" + (f" (benchmark's own check: {r['official_num_success']})" if r.get("official_num_success") is not None else "") + summary() + stages(),
+             "submit": lambda: f"{r.get('successes', r.get('num_success'))}/{r.get('n', r.get('num_trials'))}" + summary(),
              "video": lambda: job.get("output", ""),
              "visibility": lambda: f"{job.get('output', '')}: {r.get('episodes')} episodes, {r.get('flags')} flags"}.get(job["type"], lambda: "")()
     prog = f" [{job['progress']}]" if job.get("progress") else ""

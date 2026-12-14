@@ -103,7 +103,7 @@ class StateSupportModel:
         if f is None or len(f) == 0:
             return None, False
         z = (f - self.mu) / self.sd
-        d, _ = self.tree.query(z, k=K)
+        d, _ = self.tree.query(z, k=min(K, len(self.Z)))
         return d.mean(1), self.stage in e.done_at
 
     def explain(self, e, task, t_abs):
@@ -111,7 +111,7 @@ class StateSupportModel:
         f, fr = self.frames(e, task)
         i = int(np.clip(t_abs - fr[0], 0, len(fr) - 1))
         z = (f[i] - self.mu) / self.sd
-        d, idx = self.tree.query(z, k=K)
+        d, idx = self.tree.query(z, k=min(K, len(self.Z)))
         delta = (self.Z[idx] - z) ** 2
         per = defaultdict(float)
         for n, v in zip(self._names, delta.mean(0)):

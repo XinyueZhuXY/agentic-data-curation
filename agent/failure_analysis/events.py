@@ -20,7 +20,7 @@ HELD_LAG = 5         # a touch counts as "while held" if the object was held wit
 MIN_N = 10           # at least this many failed and successful policy runs at a moment to compare them
 MAX_Q = 2            # quantities reported per moment
 MIN_AUC = 0.65       # a quantity is reported only if it separates failed from successful runs at least this well
-FLOOR = {"mm": 2.0, "deg": 2.0}   # smallest bin width per unit (a near-constant privileged code value must not make bins tiny)
+FLOOR = {"mm": 2.0, "deg": 2.0, "%": 2.0}   # smallest bin width per unit (a near-constant privileged code value must not make bins tiny)
 
 
 def auc(f, s):
@@ -69,7 +69,7 @@ def quantities(ep, t, o, desc):
         e = x - ep[f"pos/{goal}"][t].astype(float)
         q[f"{o}–{goal} offset, sideways (mm)"] = 1000 * float(np.hypot(e[0], e[1]))
         q[f"{o}–{goal} offset, vertical (mm)"] = 1000 * float(e[2])
-    q["gripper opening (mm)"] = float(ep["scalars/gripper.opening"][t])
+    q[f"gripper opening ({desc.get('opening_unit', 'mm')})"] = float(ep["scalars/gripper.opening"][t])
     for j in desc.get("joints", []):
         if f"scalars/{j}.joint" in ep:
             q[f"{j} joint"] = float(ep[f"scalars/{j}.joint"][t])

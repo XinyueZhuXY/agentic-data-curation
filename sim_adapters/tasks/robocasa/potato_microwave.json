@@ -1,0 +1,43 @@
+{
+  "schema_version": "agent2policy-task/2",
+  "id": "robocasa_potato_microwave",
+  "language_description": "RoboCasa GR-1 Potato to Microwave: a Fourier GR-1 humanoid with two dexterous hands at a kitchen counter with a potato and a microwave whose door stands open.",
+  "goal": "Pick up the potato, place it into the microwave and close the microwave. The simulator's own check needs, at one control step within 720, the potato's centre inside the microwave and the door closed.",
+  "environment": {
+    "benchmark": "RoboCasa GR-1 Tabletop",
+    "env_name": "PnPPotatoToMicrowaveClose",
+    "adapter": "sim_adapters.backends.benchmark.backend:BenchmarkBackend",
+    "benchmark_package": "robocasa",
+    "benchmark_task": "potato_microwave",
+    "setting": "robocasa_potato_microwave_act",
+    "cameras": [
+      "egoview"
+    ],
+    "camera_width": 512,
+    "camera_height": 512,
+    "control_freq": 20
+  },
+  "privileged_state": {
+    "read_only": true,
+    "scope": "the task's state through the read-only sim.* tools"
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.97,
+    "comparator": ">=",
+    "optimization_target": 1.0,
+    "native_success_only": true,
+    "development_episode_budget": 1500,
+    "splits": {
+      "development": {
+        "seed_start": 9000000,
+        "num_trials": 200,
+        "horizon": 720
+      },
+      "final": {
+        "seed_start": 9100000,
+        "num_trials": 500,
+        "horizon": 720
+      }
+    }
+  }
+}

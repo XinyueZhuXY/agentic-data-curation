@@ -27,6 +27,24 @@ TO_LEROBOT = "{lerobot_py} policies/to_lerobot.py"   # $LEROBOT_PYTHON when the 
 RENDER_224 = ("{py} -m " + R + " --bench mimicgen --task {task} --src {d}/demo.hdf5 --out {d}/images.hdf5 "
               "--size 224 --cameras agentview robot0_eye_in_hand --workers {workers}")
 
+
+def render(bench: str, cameras: tuple, size: int = 224) -> str:
+    """The conversion step that renders the policy cameras from the recorded states."""
+    return ("{py} -m " + R + f" --bench {bench} --task {{task}} --src {{d}}/demo.hdf5 --out {{d}}/images.hdf5 "
+            f"--size {size} --cameras {' '.join(cameras)} --workers {{workers}}")
+
+
+def act_opts(cameras: tuple, proprio: tuple) -> list:
+    """The ACT inputs of a robot other than the single Panda arm of the recipe."""
+    return ["image_keys=" + ",".join(f"{c}_image" for c in cameras), "proprio_keys=" + ",".join(proprio), "student_env=yam"]
+
+
+GR1_HANDS = tuple(f"robot0_{side}_{key}" for side in ("right", "left") for key in ("eef_pos", "eef_quat", "gripper_qpos"))
+TWO_PANDAS = tuple(f"robot{i}_{key}" for i in (0, 1) for key in ("eef_pos", "eef_quat", "gripper_qpos"))
+POURING_CAMERAS = ("agentview", "robot0_eye_in_right_hand", "robot0_eye_in_left_hand")
+DRAWER_CAMERAS = ("agentview", "robot0_eye_in_hand", "robot1_eye_in_hand")
+KITCHEN_CAMERAS = ("robot0_agentview_left", "robot0_agentview_right", "robot0_eye_in_hand")
+
 RSS_OPTS = ["image_keys=zed_left_rgb,left_wrist_rgb,right_wrist_rgb", "proprio_keys=state", "student_env=yam"]
 
 # RoboSimStudio Tape in Drawer, final code data: the code versions (privileged_code/.../final/<version>), the collections
@@ -148,6 +166,33 @@ SETTINGS = {
                     push=["press.press:hand:15"], push_share=1.0)],
         prepare=["{py} -m benchmarks.robotwin.prepare_pi05 {d} --workers 8"], train_input=".",
         steps=40_000, seed=101, checkpoint="last", actions_per_chunk=None, eval_n=250),
+    # ---- new tasks (docs/new_tasks.md): the official recipe; collect.py takes --program and --n for them (no parts)
+    "dexmimicgen_pouring_act": dict(
+        bench="dexmimicgen", task="pouring", policy="act", parts=[],
+        prepare=[render("dexmimicgen", POURING_CAMERAS)], train_input="images.hdf5",
+        opts=act_opts(POURING_CAMERAS, GR1_HANDS),
+        steps=100_000, seed=101, checkpoint="last", actions_per_chunk=None),
+    "dexmimicgen_drawer_cleanup_act": dict(
+        bench="dexmimicgen", task="drawer_cleanup", policy="act", parts=[],
+        prepare=[render("dexmimicgen", DRAWER_CAMERAS)], train_input="images.hdf5",
+        opts=act_opts(DRAWER_CAMERAS, TWO_PANDAS),
+        steps=100_000, seed=101, checkpoint="last", actions_per_chunk=None),
+    "adroit_door_act": dict(
+        bench="adroit", task="door", policy="act", parts=[],
+        prepare=[render("adroit", ("vil_camera", "fixed"))], train_input="images.hdf5",
+        opts=act_opts(("vil_camera", "fixed"), ("hand_qpos",)),
+        steps=100_000, seed=101, checkpoint="last", actions_per_chunk=None),
+    "robocasa_pnp_counter_to_sink_act": dict(
+        bench="robocasa_kitchen", task="pnp_counter_to_sink", policy="act", parts=[],
+        prepare=[render("robocasa_kitchen", KITCHEN_CAMERAS, 128)], train_input="images.hdf5",
+        opts=act_opts(KITCHEN_CAMERAS, ("robot0_base_to_eef_pos", "robot0_base_to_eef_quat", "robot0_base_pos",
+                                        "robot0_base_quat", "robot0_gripper_qpos")),
+        steps=100_000, seed=101, checkpoint="last", actions_per_chunk=None),
+    "robocasa_potato_microwave_act": dict(
+        bench="robocasa", task="potato_microwave", policy="act", parts=[],
+        prepare=[render("robocasa", ("egoview",))], train_input="images.hdf5",
+        opts=act_opts(("egoview",), GR1_HANDS),
+        steps=100_000, seed=101, checkpoint="last", actions_per_chunk=None),
 }
 
 COLUMNS = ("benchmark_data", "initial_code", "final_code")

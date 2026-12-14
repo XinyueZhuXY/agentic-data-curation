@@ -29,6 +29,9 @@ if m:
     pok, pn = map(int, m[-1])
     if pn:
         s.update(perturbed_attempts=pn, perturbed_successes=pok)
+m = re.findall(r"^summary: (.+)$", text, flags=re.M)   # what the benchmark reports beside the success
+if m:
+    s["summary"] = m[-1]
 for line in reversed(text.splitlines()):   # a JSON summary line {"n": A, "successes": K, "failures": {...}}
     line = line.strip()
     if line.startswith("{") and '"successes"' in line and "attempts" not in s:

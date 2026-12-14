@@ -30,10 +30,7 @@ def _worker(job):
     with h5py.File(src, "r") as fi, h5py.File(part, "w") as fo:
         for d in demos:
             states = fi[f"data/{d}/states"][:]
-            model = fi[f"data/{d}"].attrs.get("model_file")
-            if model is not None:  # rebuild the episode's model first, as dataset_states_to_obs does
-                env._rm.reset()
-                env._rm.reset_to({"states": states[0], "model": model})
+            env.restore(fi[f"data/{d}"].attrs, states[0])
             imgs = {c: np.zeros((len(states), size, size, 3), np.uint8) for c in cams}
             for t, s in enumerate(states):
                 env.set_state(s)
@@ -56,6 +53,8 @@ def main():
     p.add_argument("--workers", type=int, default=8)
     a = p.parse_args()
     t0 = time.time()
+    sys.path.insert(0, str(REPO))
+    importlib.import_module(f"benchmarks.{a.bench}.env")   # its process settings reach the workers
     with h5py.File(a.src, "r") as f:
         demos = sorted(f["data"], key=lambda s: int(s.split("_")[-1]))
     W = max(1, min(a.workers, len(demos)))

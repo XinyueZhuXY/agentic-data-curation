@@ -1,0 +1,91 @@
+{
+ "id": "potato_microwave",
+ "language_description": "Pick up the potato, place it into the microwave and close the microwave.",
+ "semantic_entities": {
+  "obj": {
+   "role": "manipulated_object",
+   "body": "obj_main",
+   "geom_prefix": "obj_"
+  },
+  "microwave": {
+   "role": "placement_target",
+   "body": "microwave_main_group_main",
+   "geom_prefix": "microwave_main_group_"
+  },
+  "door": {
+   "role": "articulated_part",
+   "body": "microwave_main_group_door",
+   "geom_prefix": "microwave_main_group_door",
+   "joint": "microwave_main_group_microjoint"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_right_grip_site",
+   "geom_prefix": "gripper0_right_"
+  },
+  "table": {
+   "role": "support_surface",
+   "body": "table_main_group_main",
+   "geom_prefix": "table_main_group_"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task: the potato inside the microwave and the door closed."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "obj_in_right_hand",
+      "relation": "relative_pose",
+      "subject": "obj",
+      "target": "gripper"
+     },
+     {
+      "name": "obj_to_microwave",
+      "relation": "relative_pose",
+      "subject": "obj",
+      "target": "microwave"
+     },
+     {
+      "name": "obj_grasped",
+      "relation": "boolean",
+      "source": "obj.held"
+     },
+     {
+      "name": "right_hand_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "opening_unit": "%",
+  "objects": {
+   "obj": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "microwave",
+   "table"
+  ],
+  "joints": [
+   "door"
+  ],
+  "goal": "microwave"
+ },
+ "data_conventions": [
+  "Robot: a GR-1 humanoid (fixed lower body; waist, head and two 7-joint arms) with six-actuator Fourier dexterous hands (RoboCasa GR-1 tabletop, whole-body mink IK with absolute grip-site targets in the robot's base frame). This analysis tracks the RIGHT hand (the grasping hand) as `gripper`: its opening is 100 x (1 - mean finger curl / 1.5) (0 = fully curled, 100 = open), and 'held' means the thumb and another finger both touch the object. The left hand counts as robot geometry. `obj` is the potato. 20 control steps per second.",
+  "Demos (`demo.hdf5`) store `states` = [time, qpos, qvel] of the episode's own MuJoCo model (`model_file` attribute), `step_index` per step and `step_names`; recorded policy runs store `states` the same way."
+ ]
+}

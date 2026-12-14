@@ -893,7 +893,8 @@ def result(job: dict) -> dict:
     if job["type"] in ("code_check", "collect"):
         s = read(out / ("check_stats.json" if job["type"] == "code_check" else "demo_stats.json"), {})
         r = {k: s.get(k) for k in ("num_demos", "num_frames", "attempts", "successes", "success_rate", "failure_counts",
-                                   "failed_steps", "recorded_episodes", "perturbed_attempts", "perturbed_successes")
+                                   "failed_steps", "recorded_episodes", "perturbed_attempts", "perturbed_successes",
+                                   "summary")
              if k in s}
         qa = read(out / "demo_qa.json")
         if qa:
@@ -916,7 +917,10 @@ def result(job: dict) -> dict:
         return r
     if job["type"] == "submit":   # result.json in the agent's results/heldout/JOB/ (fx status writes it)
         cfg = run_cfg()
-        r = heldout_result(read(out / "eval.json", {}), cfg.get("success_field"), str(cfg.get("task")))
+        s = read(out / "eval.json", {})
+        r = heldout_result(s, cfg.get("success_field"), str(cfg.get("task")))
+        if "summary" in s:
+            r["summary"] = s["summary"]
         return dict(r, num_trials=r["n"], num_success=r["successes"])   # + the names the drivers read
     if job["type"] in ("eval", "submit"):
         s = read(out / "eval.json", {})
@@ -929,6 +933,8 @@ def result(job: dict) -> dict:
             r["success_rate"] = s.get(f"{sf}_success")
         if job["type"] == "eval" and s.get("by_furthest_stage"):
             r["by_furthest_stage"] = s.get("by_furthest_stage")
+        if "summary" in s:
+            r["summary"] = s["summary"]
         return r
     if job["type"] == "video":
         return {"video": job["output"], "exists": out.exists()}

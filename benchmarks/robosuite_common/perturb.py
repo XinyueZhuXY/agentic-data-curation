@@ -7,7 +7,9 @@
   --perturb STEP:hand_left|hand_right:.. bimanual tasks (robot1 = left, robot0 = right, robosuite TwoArm*)
   --perturb-share P                      share of episodes perturbed (default 1)
   --action-noise SIGMA                   execute clean + N(0, SIGMA) on the 6 pose dims of each arm (clipped
-                                         to [-1, 1]); the recorded action stays the clean privileged code command
+                                         to [-1, 1]); the recorded action stays the clean privileged code command.
+                                         Arms commanded by absolute target poses get the same noise in metres and
+                                         radians (1 = 5 cm / 0.5 rad), and a hand push is added to their target
 
 Hand push on OSC_POSE delta control (robosuite: MimicGen, robomimic, LIBERO; Perturber(track=True)): during the
 push's STEPS control steps the position command along the push direction u is replaced by a closed loop on the
@@ -36,6 +38,7 @@ import numpy as np
 
 RAMP = 3
 POS_SCALE = 0.05  # metres per unit of OSC_POSE position action (controller output_max)
+ABSOLUTE_SCALE = np.array([POS_SCALE] * 3 + [0.5] * 3)   # m, rad per unit: the same noise for absolute target poses
 TRACK_GAIN = 2.0   # track mode: the OSC closes about half of a goal offset per control step (measured)
 HANDS = {"hand": 0, "hand_right": 0, "hand_left": 1}
 
@@ -107,6 +110,36 @@ def _osc_drift(v0: float, a0: float, n: int, kp: float = 150.0, control_hz: floa
     return np.array(out)
 
 
+def action_layout(raw_env, adim: int):
+    """[(start, absolute)] per arm: the 6 pose numbers of the arm start at action[start] and are an OSC_POSE delta, or
+    (absolute) a target pose in metres and radians.
+
+    7 numbers per arm (OSC_POSE delta, gripper) unless the robot's controller says otherwise: whole-body inverse
+    kinematics takes two absolute targets, right then left; a mobile base puts the arm's delta where its controller
+    splits the action; two robots with dexterous hands have more than 7 numbers each."""
+    robots = list(getattr(raw_env, "robots", []) or [])
+    controllers = [getattr(r, "composite_controller", None) for r in robots]
+    if any("IK" in type(c).__name__ for c in controllers):
+        return [(0, True), (6, True)]
+    if _on_mobile_base(raw_env):
+        return [(int(controllers[0]._action_split_indexes["right"][0]), False)]
+    stride = adim // len(robots) if len(robots) > 1 else 7
+    return [(stride * i, False) for i in range(max(1, adim // stride))]
+
+
+def _on_mobile_base(raw_env) -> bool:
+    robots = list(getattr(raw_env, "robots", []) or [])
+    return bool(robots) and "MobileBase" in type(getattr(robots[0], "composite_controller", None)).__name__
+
+
+def command_frame(raw_env):
+    """Rotation of the frame an arm's OSC_POSE delta is expressed in: the world, or the arm's base on a mobile robot."""
+    if not _on_mobile_base(raw_env):
+        return np.eye(3)
+    sim = raw_env.sim
+    return np.array(sim.data.site_xmat[sim.model.site_name2id("robot0_right_center")]).reshape(3, 3)
+
+
 def eef_pos(raw_env, arm: int = 0) -> np.ndarray:
     """World position of arm's end-effector site in a robosuite env (1.4: one robot per arm, eef_site_id an int;
     1.5: eef_site_id a dict per arm)."""
@@ -146,7 +179,8 @@ class Perturber:
     def execute(self, action, raw_env, t: int):
         """Return (executed_action, perturbed_this_step)."""
         a = np.array(action, dtype=np.float64)
-        arms = max(1, a.shape[0] // 7)
+        layout = action_layout(raw_env, a.shape[0])
+        arms = len(layout)
         for s, obj in self.pending:
             dx = direction(s.dir, self.rng) * s.mm / 1000.0
             entry = {"step_name": s.step, "kind": s.kind, "mm": s.mm, "dir": s.dir, "t": t,
@@ -155,7 +189,7 @@ class Perturber:
                 arm = min(HANDS[s.kind], arms - 1)
                 w = _weights(s.steps)
                 run = {"arm": arm, "per": [wk * dx / w.sum() / POS_SCALE for wk in w], "k": 0}
-                if self.track:
+                if self.track and not layout[arm][1]:
                     p0 = eef_pos(raw_env, arm)
                     run.update(u=dx / np.linalg.norm(dx), p0=p0, v0=self.last_vel.get(arm, np.zeros(3)), path=_path(s.steps) * dx)
                 self.running.append(run)
@@ -173,23 +207,29 @@ class Perturber:
                 self.last_pos[arm] = p
         pushed = bool(self.running)
         for r in self.running:
-            sl = slice(7 * r["arm"], 7 * r["arm"] + 3)
-            if "u" in r:   # along u: the hand goes to p0 + its unpushed path + the push's path; across u: the privileged code's
+            start, absolute = layout[r["arm"]]
+            sl = slice(start, start + 3)
+            if absolute:   # a target in metres: the push's path so far is added to it
+                a[sl] += np.sum(r["per"][: r["k"] + 1], axis=0) * POS_SCALE
+            elif "u" in r:   # along u: the hand goes to p0 + its unpushed path + the push's path; across u: the privileged code's
                 k, u = r["k"], r["u"]
+                uc = command_frame(raw_env).T @ u   # u in the command's frame
                 if k == 0:   # the unpushed hand's path along u: the privileged code's command at the push's start, held
-                    r["drift"] = _osc_drift(float(r["v0"] @ u), float(np.clip(a[sl] @ u, -1.0, 1.0)), len(r["path"]))
+                    r["drift"] = _osc_drift(float(r["v0"] @ u), float(np.clip(a[sl] @ uc, -1.0, 1.0)), len(r["path"]))
                 goal = r["p0"] + r["drift"][k] * u + r["path"][k]
                 along = TRACK_GAIN * float((goal - eef_pos(raw_env, r["arm"])) @ u) / POS_SCALE
-                a[sl] += (along - float(a[sl] @ u)) * u
+                a[sl] += (along - float(a[sl] @ uc)) * uc
             else:
-                a[sl] += r["per"][r["k"]]
+                a[sl] += command_frame(raw_env).T @ r["per"][r["k"]]
             r["k"] += 1
         self.running = [r for r in self.running if r["k"] < len(r["per"])]
         if self.noise > 0:
-            for arm in range(arms):
-                a[7 * arm: 7 * arm + 6] += self.noise * self.rng.normal(size=6)
-        for arm in range(arms):
-            a[7 * arm: 7 * arm + 6] = np.clip(a[7 * arm: 7 * arm + 6], -1.0, 1.0)
+            for start, absolute in layout:
+                n = self.noise * self.rng.normal(size=6)
+                a[start: start + 6] += n * ABSOLUTE_SCALE if absolute else n
+        for start, absolute in layout:
+            if not absolute:
+                a[start: start + 6] = np.clip(a[start: start + 6], -1.0, 1.0)
         return a, pushed
 
     def attrs(self) -> str:

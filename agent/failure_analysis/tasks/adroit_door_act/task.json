@@ -1,0 +1,31 @@
+{
+ "id": "door",
+ "language_description": "Undo the latch and swing the door open.",
+ "semantic_entities": {
+  "handle": {"role": "articulated_control", "body": "latch", "bodies": ["latch"], "joint": "latch"},
+  "door": {"role": "placement_target", "body": "door", "bodies": ["door"], "joint": "door_hinge"},
+  "gripper": {"role": "end_effector", "frame": "S_grasp", "geom_prefix": "C_"},
+  "table": {"role": "support_surface", "body": "table"}
+ },
+ "stages": [{"id": "task", "objective": "The whole task: turn the handle to undo the latch and swing the door open to a hinge angle of at least 1.35 rad."}],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {"name": "palm_in_handle", "relation": "relative_pose", "subject": "gripper", "target": "handle"},
+     {"name": "handle_held", "relation": "boolean", "source": "handle.held"},
+     {"name": "latch_angle", "relation": "scalar", "source": "handle.joint", "scale_floor": 0.035},
+     {"name": "door_angle", "relation": "scalar", "source": "door.joint", "scale_floor": 0.035},
+     {"name": "hand_open", "relation": "scalar", "source": "gripper.opening", "scale_floor": 5.0}
+    ]
+   }
+  }
+ },
+ "describe": {"opening_unit": "%", "objects": {"door": {"up_axis": 2}}, "surfaces": ["table"], "joints": ["handle", "door"], "goal": "door"},
+ "data_conventions": [
+  "Robot: the ADROIT hand (24-DoF Shadow hand) on a 4-DoF floating arm (forearm slide + 3 rotations) with 2 wrist joints. `gripper` = the palm site S_grasp; its opening is 100 x (1 - mean knuckle/middle flexion of the four fingers / 1.5) (0 = curled, 100 = open), and 'held' means the thumb and another finger both touch the object. The door's latch is turned by the lever handle (latch joint, rad); the door opens about its hinge (door_hinge, rad; success at >= 1.35). 100 control steps per second.",
+  "Demos (`demo.hdf5`) store `states` = [time, qpos, qvel, door position] of the episode's own MuJoCo model (`model_file` attribute, the door position baked in), `step_index` per step and `step_names`; recorded policy runs store `states` the same way."
+ ]
+}

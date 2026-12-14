@@ -13,6 +13,7 @@ backends/         one per simulator family: how an episode is built, which tools
   aloha/            ALOHA sim insertion on the ACT repository's simulator (sims/aloha_sim)
   maniskill/        ManiSkill3 LiftPegUpright (robosuite_shim/ supplies two numpy helpers GaP's servo imports)
   yamlab/           SimScale Put Pot on Cooktop (Isaac Sim)
+  benchmark/        DexMimicGen, Adroit and RoboCasa tasks, whose robots have their own connector (benchmarks/gap_common)
 tasks/            task files per benchmark: environment, cameras, success, splits, tool profile
 profiles.py       the tool profiles (hybrid, vision, privileged), the read-only simulator-tool allowlist, skill registry views
 privileged_spec.py   the privileged sim.* tools every backend implements: names, arguments, results, conditions
@@ -52,7 +53,7 @@ with the cameras and the read-only simulator tools. `python -m sim_adapters.roll
 
 ## Privileged tools
 
-Every backend here implements the same small set of read-only tools, with the same arguments, results and
+Every backend implements the same small set of read-only tools, with the same arguments, results and
 semantics (`privileged_spec.py`; implementation `privileged.py`). It is the surface the core privileged skills read
 the scene through.
 
@@ -81,6 +82,12 @@ fields to a result and read-only tools of its own (RoboTwin: `sim.get_object_joi
 | SimScale | `pot`, `cooktop` | the assets' `asset_size.json` boxes | none | Isaac Lab velocities; grasp = SimScale's per-arm grasp detection; no contact sensors (`touching` is refused) |
 
 A condition that needs an answer the simulator cannot give is refused with an error, never guessed.
+
+The `benchmark` backend uses the connectors of [`benchmarks/gap_common`](../benchmarks/gap_common) instead. Their read-only
+tools are `sim.list_objects`, `sim.get_object_pose`, `sim.get_object_obb`, `sim.get_feature`, `sim.get_articulation`,
+`sim.get_scene_state`, `sim.evaluate_condition` and `sim.get_success`, in the world frame with quaternions `{w, x, y, z}`.
+The workspace prompt holds the tool table and the simulator facts of the task
+(`agent/prompt/reference/<setting>/privileged_code_graph.md`).
 
 ## Skills
 

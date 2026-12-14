@@ -1,0 +1,44 @@
+{
+  "schema_version": "agent2policy-task/2",
+  "id": "adroit_door",
+  "language_description": "Adroit Door (Gymnasium-Robotics 1.4.2): the 24-joint ADROIT hand on a floating arm in front of a door that is held shut by a latch.",
+  "goal": "Turn the lever handle to undo the latch and swing the door open. The simulator's own check needs a door hinge angle of at least 1.35 rad at one control step within 200.",
+  "environment": {
+    "benchmark": "Adroit (Gymnasium-Robotics)",
+    "env_name": "AdroitHandDoor-v1",
+    "adapter": "sim_adapters.backends.benchmark.backend:BenchmarkBackend",
+    "benchmark_package": "adroit",
+    "benchmark_task": "door",
+    "setting": "adroit_door_act",
+    "cameras": [
+      "vil_camera",
+      "fixed"
+    ],
+    "camera_width": 512,
+    "camera_height": 512,
+    "control_freq": 100
+  },
+  "privileged_state": {
+    "read_only": true,
+    "scope": "the task's state through the read-only sim.* tools"
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.97,
+    "comparator": ">=",
+    "optimization_target": 1.0,
+    "native_success_only": true,
+    "development_episode_budget": 1500,
+    "splits": {
+      "development": {
+        "seed_start": 9000000,
+        "num_trials": 200,
+        "horizon": 200
+      },
+      "final": {
+        "seed_start": 9100000,
+        "num_trials": 500,
+        "horizon": 200
+      }
+    }
+  }
+}

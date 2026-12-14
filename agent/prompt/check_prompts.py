@@ -16,7 +16,8 @@ Checks, per setting:
     (code spans and blocks excepted), and no internal
     names ("recipe C", "digital twin", "RSS");
   - every reference file the prompt or the setting's reference docs name (`reference/<path>`, or a bare `<doc>.md`)
-    has a source: prompt/reference/SETTING/; privileged_code_README.md: privileged_code/SETTING/(initial/)README.md;
+    has a source: prompt/reference/SETTING/; privileged_code_README.md: privileged_code/SETTING/(initial/)README.md
+    (not checked for a setting whose initial code is still to be written);
     program_utils.py: benchmarks/robosuite_common/; repair_cards/: agent/repair_cards/; gap/<task>/REPORT.md:
     privileged_code/SETTING/initial/<task>/REPORT.md (`<task>`: every task folder of initial/ has one).
 Exits 1 when any check fails.
@@ -122,6 +123,8 @@ def reference_paths(setting: str, text: str) -> set[str]:
 def has_source(setting: str, path: str) -> bool:
     root = HERE.parents[1]
     if path == "privileged_code_README.md":
+        if not (root / "privileged_code" / setting).is_dir():   # the initial code is still to be written
+            return True
         return any((root / "privileged_code" / setting / sub / "README.md").exists() for sub in ("initial", "."))
     if path == "program_utils.py":
         return (root / "benchmarks" / "robosuite_common" / "program_utils.py").exists()

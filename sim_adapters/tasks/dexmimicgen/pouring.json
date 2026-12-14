@@ -1,0 +1,46 @@
+{
+  "schema_version": "agent2policy-task/2",
+  "id": "dexmimicgen_pouring",
+  "language_description": "DexMimicGen Pouring (robosuite 1.5.1): a Fourier GR-1 humanoid with two dexterous hands stands at a table with a cup that holds a ball, a bowl and a green pad.",
+  "goal": "Pour the ball from the cup into the bowl, then put the bowl on the pad. The simulator's own check needs, at one control step within 400, the ball in contact with the bowl and within 10 cm of its centre, and the bowl upright, in contact with the pad and within 6 cm of the pad's centre.",
+  "environment": {
+    "benchmark": "DexMimicGen",
+    "env_name": "TwoArmPouring",
+    "adapter": "sim_adapters.backends.benchmark.backend:BenchmarkBackend",
+    "benchmark_package": "dexmimicgen",
+    "benchmark_task": "pouring",
+    "setting": "dexmimicgen_pouring_act",
+    "cameras": [
+      "agentview",
+      "robot0_eye_in_right_hand",
+      "robot0_eye_in_left_hand",
+      "frontview"
+    ],
+    "camera_width": 512,
+    "camera_height": 512,
+    "control_freq": 20
+  },
+  "privileged_state": {
+    "read_only": true,
+    "scope": "the task's state through the read-only sim.* tools"
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.97,
+    "comparator": ">=",
+    "optimization_target": 1.0,
+    "native_success_only": true,
+    "development_episode_budget": 1500,
+    "splits": {
+      "development": {
+        "seed_start": 9000000,
+        "num_trials": 200,
+        "horizon": 400
+      },
+      "final": {
+        "seed_start": 9100000,
+        "num_trials": 500,
+        "horizon": 400
+      }
+    }
+  }
+}

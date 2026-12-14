@@ -16,7 +16,8 @@ Vision graphs (`self_learning` set): the graph runs in the environment, camera v
 built from the benchmark's env_args, calibrated RGB-D cameras, vision tool filter), exactly as
 `python -m sim_adapters.rollout` runs it. That env is state-identical to the benchmark's. Recorded observations still come from the lockstep benchmark Env.
 
-The graph runs through GaP's robosuite connector on the benchmark's own environment (`make_env(task)`), seeded
+The graph runs through GaP's robosuite connector, or the connector of the benchmark's robot (`Env.gap_connector`,
+benchmarks/gap_common), on the benchmark's own environment (`make_env(task)`), seeded
 exactly like the scripted privileged code (scene seed SEED_START + i; the connector seeds numpy/random and resets).
 Every control step records the robomimic observation the benchmark's Env reports (what eval.py feeds a policy:
 a second Env stepped in lockstep with the same commands, observed the way eval.py observes), the flat sim state and
@@ -26,9 +27,11 @@ scripted collector and the official demos) or when the graph finishes. Only succ
 Benchmarks whose Env is history-dependent (LIBERO: a reused env re-randomizes its fixtures) set
 `FRESH_ENV_PER_EPISODE = True` in their env module: the recording Env is then built anew for every episode. A
 module may also define `record_obs(obs) -> {key: array}` (the per-step arrays written under obs/, e.g. LIBERO's
-official layout: agentview_rgb / eye_in_hand_rgb stored upside down, ee_states, gripper_states) and
+official layout: agentview_rgb / eye_in_hand_rgb stored upside down, ee_states, gripper_states), and
 `GRAPH_OBS = "image"` (the recording Env renders the policy's camera images live; LIBERO: they are exactly the
-frames eval.py feeds a policy, so no re-render from states is needed).
+frames eval.py feeds a policy, so no re-render from states is needed). An Env may define `episode_attrs() -> {name:
+value}` (extra attributes of each demonstration) and `perturber(specs, active, rng, noise)` (noise and pushes for its
+own action layout).
 
 Privileged code steps are GaP nodes: `step_names` holds the full node ids (`<subgraph>.<node>`) in the order they first
 ran, `step_index` the node running at each step (the innermost node that started last and has not finished).
@@ -41,6 +44,8 @@ or, for a step with none, the free body nearest to the hand.
 
 from __future__ import annotations
 
+import argparse
+import importlib
 import json
 import multiprocessing as mp
 import os
@@ -199,12 +204,14 @@ def _episode(env, obs_env, code_dir: Path, seed, specs, share, noise, trace_root
     lockstep with the same executed commands and gives the recorded observations, exactly as eval.py observes a
     policy (Env.reset(seed), Env.step -> forced observation). The two simulators are checked to stay identical."""
     import gap
-    from gap.connector import robosuite as gap_robosuite
     from benchmarks.robosuite_common.perturb import Perturber
 
     rng = np.random.default_rng(seed)
     active = bool(specs) and rng.random() < share
-    pert = Perturber(specs, active, rng, noise, track=True)   # robosuite OSC: closed-loop hand pushes
+    if hasattr(env, "perturber"):
+        pert = env.perturber(specs, active, rng, noise)
+    else:
+        pert = Perturber(specs, active, rng, noise, track=True)   # robosuite OSC: closed-loop hand pushes
     objects = _step_objects(code_dir)
     raw = env.env
     rec = {"obs": [], "actions": [], "states": [], "step_index": [], "perturbed": [], "rewards": [], "dones": []}
@@ -248,6 +255,7 @@ def _episode(env, obs_env, code_dir: Path, seed, specs, share, noise, trace_root
         return out
 
     gate = _StepGate(raw, on_step)
+    own_connector = hasattr(env, "gap_connector")   # the benchmark's robot has its own connector (benchmarks/gap_common)
     if isinstance(env, _SLEnv):   # vision privileged code: the harness's own camera view, connector and tool filter
         np.random.seed(int(seed))
         random.seed(int(seed))
@@ -257,6 +265,7 @@ def _episode(env, obs_env, code_dir: Path, seed, specs, share, noise, trace_root
             cams = env.cameras
         else:   # privileged profile: the graph sees the raw env, as harness/backends/robosuite/common/backend.py runs it
             view, cams = gate, []
+        from gap.connector import robosuite as gap_robosuite
         connector = gap_robosuite(view, task_completed=env.backend.success,
                                   task_flags=lambda _view: env.backend.task_flags(env.env),
                                   condition_definitions={}, cameras=cams, seed=int(seed),
@@ -265,7 +274,11 @@ def _episode(env, obs_env, code_dir: Path, seed, specs, share, noise, trace_root
         if allowed is not None:
             env.profiles.filter_connector_tools(connector, allowed)
         skills = [str(p) for p in env.profiles.skill_paths(env.task)] or None
+    elif own_connector:
+        connector = env.gap_connector(gate, int(seed))
+        skills = _registries(code_dir) or None
     else:
+        from gap.connector import robosuite as gap_robosuite
         connector = gap_robosuite(gate, task_completed=lambda _e: env.success(), task_flags=None,
                                   condition_definitions={}, cameras=[], seed=int(seed),
                                   max_steps=env.horizon + 1)
@@ -273,7 +286,7 @@ def _episode(env, obs_env, code_dir: Path, seed, specs, share, noise, trace_root
         profiles.filter_connector_tools(connector, profiles.readonly_tool_allowed)   # simulator tools only read
         skills = _registries(code_dir) or None
     connector.reset()   # seeds numpy + random with `seed`, then resets the env: the scene of Env.reset(seed)
-    if not isinstance(env, _SLEnv) or env.profiles.profile_name(env.task) != "vision":
+    if not own_connector and (not isinstance(env, _SLEnv) or env.profiles.profile_name(env.task) != "vision"):
         from sim_adapters.backends.robosuite.common.privileged import install   # the shared privileged tools
         install(connector, raw, env.success, lambda: st["t"])
     env.t = 0
@@ -300,7 +313,8 @@ def _episode(env, obs_env, code_dir: Path, seed, specs, share, noise, trace_root
                     f.unlink(missing_ok=True)
     ok = env.success()
     info = {"seed": int(seed), "success": bool(ok), "steps": st["t"],
-            "error": None if ok else (err or "graph ended without success")[:300]}
+            "error": None if ok else (err or "graph ended without success")[:300],
+            **(obs_env.episode_info() if hasattr(obs_env, "episode_info") else {})}
     return ok, rec, names, pert.attrs(), active, info
 
 
@@ -389,6 +403,8 @@ def _worker_body(job):
             d.attrs["step_names"] = json.dumps(names)
             d.attrs["perturbations"] = pattrs
             d.attrs["model_file"] = obs_env.env.sim.model.get_xml() if hasattr(obs_env.env.sim.model, "get_xml") else ""
+            for k, v in (obs_env.episode_attrs() if hasattr(obs_env, "episode_attrs") else {}).items():
+                d.attrs[k] = v
     return {"attempts": attempts, "kept": kept, "perturbed": perturbed_n, "perturbed_ok": perturbed_ok,
             "perturb_missed": missed, "file": out, "episodes": rows}
 
@@ -436,6 +452,9 @@ def collect(bench_mod, env_args, task, code_dir, n, out, seed_start, specs, shar
     episodes = sorted((e for r in res for e in r["episodes"]), key=lambda e: e["seed"])
     with open(str(out) + ".episodes.json", "w") as f:
         json.dump(episodes, f, indent=0)
+    summary = getattr(importlib.import_module(bench_mod), "episodes_summary", None)
+    if summary:   # what the benchmark reports beside the success, e.g. how many episodes drove the mobile base
+        print(f"summary: {summary(episodes)}")
     if check:
         if recording:
             nrec = merge_records([r["file"] for r in res], record_out, seeds, record)
@@ -457,3 +476,40 @@ def collect(bench_mod, env_args, task, code_dir, n, out, seed_start, specs, shar
     tmp.rmdir()
     print(f"attempts {attempts} kept {kept} ({total} samples, {(time.time() - t0) / 60:.1f} min); "
           f"{pline}")
+
+
+def main(bench: str, doc: str, argv=None):
+    """The command line of a benchmark that collects from GaP graphs only (its collect.py gives its name and help text)."""
+    import subprocess
+    from benchmarks.robosuite_common import perturb
+    from benchmarks.robosuite_common.rsenv import load_task_meta
+    module = f"benchmarks.{bench}.env"
+    env = importlib.import_module(module)
+    p = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("task", choices=sorted(env.HORIZONS))
+    p.add_argument("code_dir")
+    p.add_argument("n", type=int)
+    p.add_argument("out")
+    p.add_argument("--seed-start", type=int, required=True)
+    p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--obs", default="lowdim", choices=["lowdim", "image"],
+                   help="lowdim: states + low-dim obs. image: the same, then camera images rendered from the stored "
+                        "states (render_images.py)")
+    p.add_argument("--cameras", nargs="+", default=None, help="image cameras (default: the policy's cameras)")
+    p.add_argument("--size", type=int, default=getattr(env, "IMAGE_SIZE", 224), help="image size (with --obs image)")
+    p.add_argument("--check", action="store_true", help="program check: N attempts, report success, write nothing")
+    perturb.add_args(p)
+    perturb.add_check_args(p)
+    a = p.parse_args(argv)
+    for s in a.perturb:
+        perturb.Spec.parse(s)
+    image = a.obs == "image" and not a.check
+    out = a.out + ".lowdim.hdf5" if image else a.out
+    collect(module, load_task_meta(REPO / "benchmarks" / bench, a.task), a.task, a.code_dir, a.n, out, a.seed_start,
+            a.perturb, a.perturb_share, a.action_noise, a.workers, check=a.check,
+            **(perturb.check_kwargs(a, a.out) if a.check else {}))
+    if image:
+        subprocess.run([sys.executable, "-m", "benchmarks.robosuite_common.render_images", "--bench", bench, "--task", a.task,
+                        "--src", out, "--out", a.out, "--size", str(a.size), "--workers", str(a.workers),
+                        "--cameras", *(a.cameras or env.CAMERAS[a.task])], cwd=REPO, check=True)
+        os.remove(out)

@@ -1,0 +1,83 @@
+{
+ "run_id": "RUN_ID",
+ "bench": "adroit",
+ "task": "door",
+ "arch": "act",
+ "python": "$SIM_PYTHON",
+ "policy_python": "$POLICY_PYTHON",
+ "code": "$RUN_ROOT/code",
+ "task_meta": {
+  "train_file": "images.hdf5",
+  "train_episodes": 1000,
+  "stock_steps": 100000,
+  "steps_per_epoch": 100,
+  "collect_workers": 8,
+  "check_workers": 8,
+  "eval_workers": 8,
+  "submit_workers": 8,
+  "auto_eval_workers": 4,
+  "train_cpus": 8,
+  "train_slots": "one",
+  "policy_eval_gpu": "half",
+  "prepare_workers": 8,
+  "prepare": [
+   "{py} -m benchmarks.robosuite_common.render_images --bench {bench} --task {task} --src {d}/demo.hdf5 --out {d}/images.hdf5 --size 224 --cameras vil_camera fixed --workers {workers}"
+  ],
+  "recipe": {
+   "image_keys": "vil_camera_image,fixed_image",
+   "proprio_keys": "hand_qpos",
+   "student_env": "yam"
+  },
+  "stills": {
+   "cameras": "vil_camera:224,fixed:224",
+   "third": "vil_camera:448"
+  },
+  "probe_frac": 0.25,
+  "visibility": {
+   "setting": "adroit_door_act",
+   "backend": "robosuite",
+   "cameras": "vil_camera:224,fixed:224",
+   "python": "$ANALYSIS_PYTHON"
+  }
+ },
+ "caps": {
+  "collect_flags": [
+   "check",
+   "perturb",
+   "seeds",
+   "record"
+  ],
+  "eval_flags": [
+   "n-action-steps"
+  ],
+  "eval_records": "npz"
+ },
+ "gpus": [],
+ "heldout_n": 200,
+ "success_field": null,
+ "eval_python": "",
+ "renderer_jobs": false,
+ "env_source": "",
+ "check_script": "",
+ "failure_analysis_python": "",
+ "disabled": [],
+ "seeds": {
+  "heldout": 2000000,
+  "dev": 1000000,
+  "check": 4000000,
+  "precheck": 4500000,
+  "demo_block": 50000,
+  "demo_span": 1000000,
+  "demo0": 125000000
+ },
+ "recipe_locked": true,
+ "fixed_data": null,
+ "env_extra": "",
+ "max_train_demos": 1000,
+ "budget": {
+  "demos_total": 10000,
+  "steps_total": 4000000,
+  "submissions_total": 3,
+  "steps_per_training": 100000
+ }
+}

@@ -102,6 +102,21 @@ def test_pinned_policy_sensor_model():
         assert hashlib.sha256(f.read_bytes()).hexdigest() == sha, rel
 
 
+def test_new_tasks_are_complete():
+    """The new tasks: run configuration, prompt, failure analysis and authoring task."""
+    from scripts.write_initial_code import TASKS
+    new = [n for n in SETTINGS if n not in {s["setting"] for s in MANIFEST["settings"]}]
+    assert len(new) == 5
+    for s in new:
+        run = json.loads((ROOT / "agent" / "controller" / "runs" / f"{s}.json").read_text())
+        assert (run["bench"], run["task"], run["arch"]) == tuple(SETTINGS[s][k] for k in ("bench", "task", "policy"))
+        for f in (f"prompt/tasks/{s}.md", f"prompt/generated/{s}.md", f"prompt/reference/{s}/privileged_code_graph.md",
+                  f"failure_analysis/tasks/{s}/scene.py", f"failure_analysis/tasks/{s}/task.json"):
+            assert (ROOT / "agent" / f).exists(), f
+        task = json.loads((ROOT / "sim_adapters" / "tasks" / TASKS[s][0]).read_text())["environment"]
+        assert (task["benchmark_package"], task["benchmark_task"], task["setting"]) == (run["bench"], run["task"], s)
+
+
 def test_agent_run_configs_name_existing_code():
     """Every module (-m) and repository file ({code}/...) a run config's commands name exists."""
     import re

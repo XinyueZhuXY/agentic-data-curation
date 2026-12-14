@@ -92,6 +92,9 @@ def run_config(a, s: dict, run_root: Path) -> tuple[dict, dict]:
     for k in ("python", "policy_python", "eval_python", "failure_analysis_python"):
         if tpl.get(k) in sub:
             tpl[k] = sub[tpl[k]]
+    vis = tpl["task_meta"].get("visibility", {})
+    if vis.get("python") in sub:
+        vis["python"] = sub[vis["python"]]
     tpl.update(run_id=a.run_id, code=str(run_root / "code"), gpus=a.gpu_list)
     if s["bench"] not in GAP_ELSEWHERE:   # privileged code runs under the hybrid profile (sim_adapters/profiles.py)
         tpl.setdefault("graph_profile", "hybrid")
@@ -119,6 +122,17 @@ def fx_config(a, s: dict, run_cfg: dict, run_root: Path, ctrl: Path) -> dict:
             "local_collect": "" if a.host else str(run_root / "code" / "benchmarks" / s["bench"] / "collect.py")}
 
 
+def write_stats(data: Path) -> None:
+    """demo_stats.json of a demonstration folder, from which the tools read its size."""
+    demos, stats = data / "demo.hdf5", data / "demo_stats.json"
+    if not demos.exists() or stats.exists():
+        return
+    import h5py
+    with h5py.File(demos, "r") as f:
+        frames = [len(f["data"][k]["actions"]) for k in f["data"]]
+    write_json(stats, {"num_demos": len(frames), "num_frames": sum(frames)}, False)
+
+
 def build(a) -> dict:
     s = SETTINGS[a.setting]
     work = Path(a.work).resolve()
@@ -126,6 +140,10 @@ def build(a) -> dict:
     for p in (run_root, ws, ctrl):
         if p.exists() and not a.dry_run:
             raise SystemExit(f"{p} exists: choose another --run-id")
+    initial = Path(a.initial_program).resolve() if a.initial_program else ROOT / "privileged_code" / a.setting / "initial"
+    if not initial.is_dir():
+        raise SystemExit(f"{initial}: no such privileged code folder; write the code with scripts/write_initial_code.py "
+                         "(docs/new_tasks.md) or name a folder with --initial-program")
     run_cfg, ledger = run_config(a, s, run_root)
     say(f"== run folder {run_root}")
     excl = " ".join(f"--exclude {shlex.quote(e)}" for e in CODE_EXCLUDE)
@@ -134,9 +152,6 @@ def build(a) -> dict:
     run(f"rsync -a {excl} {shlex.quote(str(ROOT))}/ {shlex.quote(str(run_root / 'code'))}/", a.dry_run)
     write_json(run_root / "run.json", run_cfg, a.dry_run)
     write_json(run_root / "ledger.json", ledger, a.dry_run)
-    initial = Path(a.initial_program).resolve() if a.initial_program else ROOT / "privileged_code" / a.setting / "initial"
-    if not initial.is_dir():
-        raise SystemExit(f"{initial}: no such privileged code folder")
     run(["cp", "-r", str(initial), str(run_root / "privileged_code" / "base")], a.dry_run)
     # initial code data and initial policy
     data0, run0 = run_root / "data" / "initial", run_root / "runs" / "initial_s101"
@@ -154,6 +169,8 @@ def build(a) -> dict:
         run(["cp", "-r", str(Path(a.initial_run).resolve()), str(run0)], a.dry_run)
     else:
         raise SystemExit("give --initial-data and --initial-run, or --make-initial")
+    if not a.dry_run:
+        write_stats(data0)
     # workspace
     say(f"== workspace {ws}")
     run(["mkdir", "-p", str(ws / "privileged_code"), str(ws / "tools"), str(ws / "results"), str(ctrl)], a.dry_run)

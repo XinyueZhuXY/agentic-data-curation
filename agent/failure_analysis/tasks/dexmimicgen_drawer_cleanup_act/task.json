@@ -1,0 +1,94 @@
+{
+ "id": "drawer_cleanup",
+ "language_description": "Put the mug into the drawer and close the drawer.",
+ "semantic_entities": {
+  "mug": {
+   "role": "manipulated_object",
+   "body": "cleanup_object_main",
+   "geom_prefix": "cleanup_object_"
+  },
+  "drawer": {
+   "role": "placement_target",
+   "body": "DrawerObject_drawer_link",
+   "geom_prefix": "DrawerObject_",
+   "joint": "DrawerObject_goal_slidey"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper1_right_grip_site",
+   "geom_prefix": "gripper1_"
+  },
+  "table": {
+   "role": "support_surface",
+   "frame": "table_top",
+   "geom": "table_collision"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task: the mug in the drawer, touching its floor, and the drawer closed."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "mug_in_drawer_pose",
+      "relation": "relative_pose",
+      "subject": "mug",
+      "target": "drawer"
+     },
+     {
+      "name": "mug_in_left_hand",
+      "relation": "relative_pose",
+      "subject": "mug",
+      "target": "gripper"
+     },
+     {
+      "name": "mug_grasped",
+      "relation": "boolean",
+      "source": "mug.held"
+     },
+     {
+      "name": "mug_on_table",
+      "relation": "boolean",
+      "source": "mug.supported.table"
+     },
+     {
+      "name": "left_hand_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "opening_unit": "%",
+  "objects": {
+   "mug": {
+    "up_axis": 2
+   },
+   "drawer": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "drawer",
+   "table"
+  ],
+  "joints": [
+   "drawer"
+  ],
+  "goal": "drawer"
+ },
+ "data_conventions": [
+  "Robot: two Panda arms (7 joints each) with six-actuator Inspire dexterous hands; robot0 = right, robot1 = left. This analysis tracks the LEFT hand (robot1, the mug hand) as `gripper`: its opening is 100 x (1 - mean finger curl / 1.5) (0 = fully curled, 100 = open), and 'held' means the index or middle finger and the ring or little finger both touch the object (the mug hangs on the curled fingers). The right hand (drawer handle) counts as robot geometry. 20 control steps per second.",
+  "Demos (`demo.hdf5`) store `states` = [time, qpos, qvel] of the episode's own MuJoCo model (`model_file` attribute), `step_index` per step and `step_names`; recorded policy runs store `states` the same way."
+ ]
+}

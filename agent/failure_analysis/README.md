@@ -66,12 +66,14 @@ demonstrations) are split at gripper close/open events (`gripper_phases.py`).
 ## Task files (`tasks/<setting>/`)
 
 - `task.json`: the objects (`semantic_entities`: which bodies/geoms each is, its role, articulated joints), the
-  quantities compared in every node (`ood_localization`), followed object, surfaces, joints and goal (`describe`),
-  and the data conventions printed in section 6. Optional `states_from` (e.g. `["obs/state", "states"]`): the
+  quantities compared in every node (`ood_localization`), followed object, surfaces, joints and goal (`describe`;
+  `opening_unit` is the unit of the gripper opening, mm by default and % for a dexterous hand), and the data
+  conventions printed in section 6. Optional `states_from` (e.g. `["obs/state", "states"]`): the
   recorded simulator state of a frame is these datasets side by side (`run` writes views of the demos and rollouts
   with that `states` under `inputs/` first; the RoboSimStudio twins record the robot and the objects apart).
 - `scene.py`: how to rebuild a recorded episode's scene, write a recorded state into it, and which geoms are the
-  fingers and the robot (see `scene_base.py`). MuJoCo scenes rebuild from the episode's `model_file`; RoboTwin,
+  fingers and the robot (see `scene_base.py`). MuJoCo scenes rebuild from the episode's `model_file`
+  (`recorded_scene.py` is their base class for the robots of DexMimicGen, Adroit and RoboCasa); RoboTwin,
   SimScale, VABAR and ManiSkill scenes go through the benchmark adapter in `benchmarks/<bench>/`. The RoboSimStudio twin scenes
   (`rss_*`) load the twin's own native MuJoCo model of each episode seed (`core/randomize.py` of the twin under
   `$FTD_SL`); the twins themselves are not part of this repository.

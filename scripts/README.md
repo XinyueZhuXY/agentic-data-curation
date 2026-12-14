@@ -1,7 +1,7 @@
 # Scripts
 
 Uniform entry points over the benchmark adapters (`benchmarks/`) and the policy trainers (`policies/`). Every
-setting id of the paper is defined in `settings.py`: benchmark, task, policy, recipe options and the choices of the
+setting id is defined in `settings.py`: benchmark, task, policy, recipe options and the choices of the
 final run (data collections, training length and seed, evaluated checkpoint, actions per chunk). Run from the
 repository root with the benchmark's environment active (see `benchmarks/<bench>/README.md`).
 

@@ -1,0 +1,87 @@
+{
+ "id": "pnp_sink",
+ "language_description": "Pick the apple from the counter and place it in the sink.",
+ "semantic_entities": {
+  "obj": {
+   "role": "manipulated_object",
+   "body": "obj_main",
+   "geom_prefix": "obj_"
+  },
+  "sink": {
+   "role": "placement_target",
+   "body": "sink_island_group_main",
+   "geom_prefix": "sink_island_group_"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_right_grip_site",
+   "geom_prefix": "gripper0_right_"
+  },
+  "counter": {
+   "role": "support_surface",
+   "body": "island_counter_island_group_main",
+   "geom_prefix": "island_counter_island_group_"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task: the apple inside the sink basin and the gripper more than 25 cm from it."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "obj_in_gripper",
+      "relation": "relative_pose",
+      "subject": "obj",
+      "target": "gripper"
+     },
+     {
+      "name": "obj_to_sink",
+      "relation": "relative_pose",
+      "subject": "obj",
+      "target": "sink"
+     },
+     {
+      "name": "obj_grasped",
+      "relation": "boolean",
+      "source": "obj.held"
+     },
+     {
+      "name": "obj_on_counter",
+      "relation": "boolean",
+      "source": "obj.supported.counter"
+     },
+     {
+      "name": "gripper_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "objects": {
+   "obj": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "sink",
+   "counter"
+  ],
+  "joints": [],
+  "goal": "sink"
+ },
+ "data_conventions": [
+  "Robot: RoboCasa PandaOmron, a 7-joint Panda arm with a parallel gripper on an Omron mobile base with a torso lift (robosuite 1.5.1 composite controller). `gripper` is the Panda gripper; its opening is the two finger joints' separation in mm, and 'held' means both fingers touch the object. The mobile base and torso count as robot geometry. `obj` is the apple. 20 control steps per second.",
+  "Demos (`demo.hdf5`) store `states` = [time, qpos, qvel] of the episode's own MuJoCo model (`model_file` attribute; RoboCasa rebuilds the kitchen per scene), `ep_meta` (RoboCasa's episode metadata: layout, style, the sampled object instances), `step_index` per step and `step_names`; recorded policy runs store `states` the same way."
+ ]
+}

@@ -7,6 +7,7 @@ benchmark's code under `third_party/`.
 
 - Linux with an NVIDIA GPU
 - [uv](https://docs.astral.sh/uv/) and git
+- `unzip` for the two RoboCasa benchmarks
 - FFmpeg (e.g. `apt install ffmpeg`)
 - a coding agent CLI (e.g. [Claude Code](https://docs.anthropic.com/en/docs/claude-code)) for the agent scripts
 
@@ -35,6 +36,9 @@ the installation.
 | [RoboTwin 2.0](#robotwin-20) | 1; π0.5 needs 48 GB to evaluate, 4 × 80 GB to fine-tune | `robotwin_pick_dual_bottles_dp`<br>`robotwin_5task_pi05` |
 | [VABAR](#vabar) | 1 with RT cores | `vabar_scissor_hanging_act` |
 | [SimScale](#simscale) | 1, RTX-class | `yamlab_put_pot_on_cooktop_dp` |
+| [DexMimicGen](#dexmimicgen) | 1, 24 GB | `dexmimicgen_pouring_act`<br>`dexmimicgen_drawer_cleanup_act` |
+| [Adroit](#adroit) | 1, 24 GB | `adroit_door_act` |
+| [RoboCasa](#robocasa) | 1, 24 GB | `robocasa_pnp_counter_to_sink_act`<br>`robocasa_potato_microwave_act` |
 
 In every block, the lines marked `# every new shell` are the ones to repeat when you open a new shell. The
 interpreter on the last line is the one that runs the scripts of that benchmark's settings.
@@ -150,10 +154,55 @@ python scripts/check_env.py --setting yamlab_put_pot_on_cooktop_dp
 - **Environment.** `envs/yamlab.env` puts the Isaac Sim `python` on the path. Set `HF_TOKEN` if the download of the
   SimScale assets is rate limited.
 
+### DexMimicGen
+
+```bash
+bash setup/dexmimicgen.sh
+envs/dexmimicgen/bin/python scripts/write_initial_code.py --setting dexmimicgen_pouring_act \
+    --out work/check_dexmimicgen --briefing-seeds 4 --build-only
+```
+
+- Nothing to set in a new shell.
+- The policy trains in the same environment.
+
+### Adroit
+
+```bash
+bash setup/adroit.sh
+envs/adroit/bin/python scripts/write_initial_code.py --setting adroit_door_act \
+    --out work/check_adroit --briefing-seeds 4 --build-only
+```
+
+- Nothing to set in a new shell.
+- The policy trains in the same environment.
+
+### RoboCasa
+
+```bash
+# Pick Counter to Sink (RoboCasa v0.2 kitchens)
+bash setup/robocasa_kitchen.sh
+export PYTHONHASHSEED=0                                    # every new shell
+envs/robocasa_kitchen/bin/python scripts/write_initial_code.py --setting robocasa_pnp_counter_to_sink_act \
+    --out work/check_robocasa_kitchen --briefing-seeds 4 --build-only
+
+# Potato to Microwave (RoboCasa GR-1 tabletop tasks)
+bash setup/robocasa.sh
+export PYTHONHASHSEED=0                                    # every new shell
+envs/robocasa/bin/python scripts/write_initial_code.py --setting robocasa_potato_microwave_act \
+    --out work/check_robocasa --briefing-seeds 4 --build-only
+```
+
+- **Environments.** The two settings use two RoboCasa versions, so each has its own environment. The policy trains in the
+  same environment.
+- **Assets.** The scripts download RoboCasa's assets (13 GB) and share them. Set `ROBOCASA_ASSETS=/path/to/assets` before
+  the script to keep or reuse them in another folder.
+
 ## 4. Check the installation
 
 The last line of each block above is the check. It runs the released privileged code on fixed scenes and compares
-the result with a stored reference. Exit code 0 means the same scenes were solved as in the reference.
+the result with a stored reference. Exit code 0 means the same scenes were solved as in the reference. For DexMimicGen, Adroit and
+RoboCasa the last line starts the simulator and builds the workspace in which an agent writes the initial code
+([new_tasks.md](new_tasks.md)).
 
 ```bash
 envs/mimicgen/bin/python scripts/check_env.py --setting mimicgen_coffee_act
@@ -205,6 +254,9 @@ Every version is pinned in its setup script. Policies run under LeRobot 0.4.4 un
 | RoboTwin 2.0 | RoboTwin `stable_2.0` 13c3c47, sapien 3.0.0b1, mplib 0.2.1, CuRobo v0.7.8, Python 3.10, torch 2.4.1+cu121. Policies are RoboTwin's DP and π0.5 in RoboTwin's openpi fork. |
 | VABAR | VABAR c421a21 on RoboSimStudio 39b7a6e (Newton, Warp 1.18), GaP 06dd619, open-robot-skills b15859a, CUDA 12.8 toolkit |
 | SimScale | SimScale ec0455d, Isaac Sim 5.1.0, Isaac Lab f4aa17f8, Python 3.11, torch 2.7.0+cu128 |
+| DexMimicGen | dexmimicgen 940e8a1, robosuite 1.5.1 (51cc017), robomimic 9ce0651, mujoco 3.2.6, mink 0.0.5, Python 3.10, torch 2.10.0. The policy runs in the same environment. |
+| Adroit | gymnasium-robotics 1.4.2, gymnasium 1.4.0, mujoco 3.17.0, robomimic 9ce0651 (training), Python 3.10, torch 2.10.0. The policy runs in the same environment. |
+| RoboCasa | Pick Counter to Sink: robocasa 0.2 (756598a), robosuite 1.5.1 (51cc017), numpy 1.23.5. Potato to Microwave: robocasa-gr1-tabletop-tasks 4840e67, robosuite a071383, mink 0.0.5. Both: mujoco 3.2.6, robomimic 9ce0651 (training), Python 3.10, torch 2.10.0. The policy runs in the same environment. |
 
 ### Changes to the benchmarks
 
@@ -224,4 +276,7 @@ script applies. Each benchmark's `benchmarks/<name>/README.md` has the details.
 | ManiSkill3 | numpy helpers for GaP's servo without robosuite | `sim_adapters/backends/maniskill/robosuite_shim/` |
 | LIBERO | 500 generated held-out scenes (sampler seeds 7,300,000 + 50 task + j) | `benchmarks/libero/env.py` |
 | SimScale | evaluation environment wrapper (success latch, cameras with depth) and a GaP connector with YAM kinematics | `benchmarks/yamlab/yam_env.py`, `sim_adapters/backends/yamlab/` |
+| DexMimicGen, Adroit, RoboCasa | GaP connectors for dexterous hands, whole-body inverse kinematics and the mobile base | `benchmarks/gap_common/`, each `benchmarks/<b>/gap_connector.py` |
+| DexMimicGen, RoboCasa GR-1 Tabletop | environments built from the released datasets' `env_args` | `benchmarks/*/tasks/*.env.json` |
+| RoboCasa | one fixed kitchen and one object category for Pick Counter to Sink; start scenes in which the object leaves the counter while the robot holds still are replaced by the next valid scene | `benchmarks/robocasa_kitchen/tasks/`, `benchmarks/robocasa_common/env.py` |
 | camera programs (vision, hybrid) | perception-error presets (camera calibration and depth noise) | `sim_adapters/perturb/` |

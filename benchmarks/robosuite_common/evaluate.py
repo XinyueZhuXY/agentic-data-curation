@@ -1,4 +1,4 @@
-"""Shared evaluation for robosuite-family benchmarks (robomimic, MimicGen).
+"""Shared evaluation for robosuite-family benchmarks and the benchmarks with their own Env class.
 
     eval.py --task TASK --arch ARCH --ckpt PATH --split dev|heldout --n 200 [--start 0] [--record K]
             [--video DIR [--n-videos K]] [--workers W] [--n-action-steps K] [--device cpu|cuda] --out RESULT.json
@@ -15,7 +15,11 @@ Records (dev split only; the held-out split keeps nothing but the result): every
 agent/controller/npz_to_rollouts.py turns into <out dir>/rollouts/shard_00.hdf5 for the failure analysis (and fx video,
 which renders from the states); --record K additionally renders an agentview mp4 of the first K episodes
 (<out stem>_record/seed<S>_{ok,fail}.mp4). --video DIR renders the same agentview mp4 of the first --n-videos K
-episodes of either split into DIR. Videos are rendered after each step and do not change the rollout or its result.
+episodes of either split into DIR (for a benchmark with its own Env class, the first policy camera). Videos are rendered
+after each step and do not change the rollout or its result.
+
+An Env may define `scene_valid()`, a check of the start scene that uses no policy. A scene that fails it is left out for
+every policy (`excluded_seeds` in the result); the held-out split runs the next valid scene after its last one instead.
 Every file is written under a temporary name and renamed when complete.
 """
 
@@ -123,6 +127,15 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def _make_env(bench, bench_dir, task, horizon, needs_mimicgen, **kw):
+    """The benchmark's own Env (needs_mimicgen None), or the one built from the dataset's env_args."""
+    if needs_mimicgen is None:
+        import importlib
+        return importlib.import_module(f"benchmarks.{bench}.env").make_env(task, **kw)
+    from benchmarks.robosuite_common.rsenv import Env, load_task_meta
+    return Env(task, load_task_meta(bench_dir, task), horizon, needs_mimicgen=needs_mimicgen, **kw)
+
+
 def _worker(job):
     (bench, bench_dir, task, horizon, needs_mimicgen, arch, ckpt, seeds, record, rec_dir, video_dir, stored) = job
     os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -130,15 +143,19 @@ def _worker(job):
     import torch
     torch.set_num_threads(1)
     sys.path.insert(0, str(REPO))
-    from benchmarks.robosuite_common.rsenv import Env, load_task_meta
     policy, env_kw = POLICY_LOADERS[arch](ckpt)
     video = record & set(seeds)          # --record K / --n-videos K: these episodes get an agentview mp4 (rendering only for them)
-    env = Env(task, load_task_meta(bench_dir, task), horizon, needs_mimicgen=needs_mimicgen,
-              render=bool(video), **env_kw)
+    env = _make_env(bench, bench_dir, task, horizon, needs_mimicgen, render=bool(video), **env_kw)
+    video_camera = "agentview" if needs_mimicgen is not None else env.cameras[0]
     out = []
     for seed in seeds:
         rec = rec_dir is not None        # low-dim record of every dev episode
         vid = seed in video
+        if stored is None and hasattr(env, "scene_valid"):
+            env.reset(seed)
+            if not env.scene_valid():
+                out.append({"seed": int(seed), "excluded": True})
+                continue
         np.random.seed(seed % (2 ** 32))
         torch.manual_seed(seed)
         obs = env.reset(seed)
@@ -146,10 +163,10 @@ def _worker(job):
         if stored is not None:   # --scenes: the stored initial state (and MuJoCo model) of this scene
             ref, xml = stored[seed]
             cur = env.get_state()
-            same_model = _sha(env.env.sim.model.get_xml()) == _sha(xml)
+            same_model = not xml or _sha(env.env.sim.model.get_xml()) == _sha(xml)
             match = bool(same_model and cur.shape == ref.shape and np.allclose(cur, ref, rtol=0, atol=1e-9))
             if not match:
-                env._rm.reset_to({"states": ref} if same_model else {"model": xml, "states": ref})
+                env.reset_to({"states": ref} if same_model else {"model": xml, "states": ref})
                 obs = env.observation()
         policy.start_episode()
         frames, states, actions = [], [env.get_state()], []
@@ -158,7 +175,7 @@ def _worker(job):
             a = policy(ob=obs)
             obs, done, info = env.step(a)
             if vid:
-                frames.append(env.render("agentview", 256, 256))
+                frames.append(env.render(video_camera, 256, 256))
             if rec:
                 states.append(env.get_state())
                 actions.append(np.asarray(a))
@@ -170,6 +187,8 @@ def _worker(job):
         row = {"seed": int(seed), "success": bool(ok), "steps": int(steps), "sec": round(time.time() - t0, 2)}
         if match is not None:
             row["scene_match"] = match
+        if hasattr(env, "episode_info"):
+            row.update(env.episode_info())
         out.append(row)
         if rec:
             os.makedirs(rec_dir, exist_ok=True)
@@ -209,7 +228,7 @@ SUCCESS = "the task's success check (robomimic EnvRobosuite.is_success()['task']
 
 def _versions() -> dict:
     out = {}
-    for m in ("robosuite", "robomimic", "mimicgen", "mujoco", "numpy"):
+    for m in ("robosuite", "robomimic", "mimicgen", "gymnasium_robotics", "mujoco", "numpy"):
         try:
             out[m] = __import__(m).__version__
         except Exception:  # noqa: BLE001
@@ -218,20 +237,19 @@ def _versions() -> dict:
 
 
 def export_scenes(bench, bench_dir, task, horizon, needs_mimicgen, seeds, out, setting=None):
-    """The initial simulator state (sim.get_state().flatten() right after the seeded reset) and the MuJoCo model XML
-    hash of every scene."""
+    """The initial simulator state (Env.get_state() right after the seeded reset) of every scene and, for the environments
+    built from a dataset's env_args, its MuJoCo model XML and hash."""
     import numpy as np
     sys.path.insert(0, str(REPO))
     from benchmarks import scenes as S
-    from benchmarks.robosuite_common.rsenv import Env, load_task_meta
-    env = Env(task, load_task_meta(bench_dir, task), horizon, needs_mimicgen=needs_mimicgen)
+    env = _make_env(bench, bench_dir, task, horizon, needs_mimicgen)
     states, xml_sha, xmls = [], [], []
     for seed in seeds:
         env.reset(seed)
         states.append(env.get_state())
-        xml = env.env.sim.model.get_xml()
-        xml_sha.append(S.sha256_text(xml))
-        xmls.append(xml)
+        if needs_mimicgen is not None:
+            xmls.append(env.env.sim.model.get_xml())
+            xml_sha.append(S.sha256_text(xmls[-1]))
     meta = {"setting": setting, "benchmark": bench, "task": task, "split": "heldout", "n": len(seeds),
             "seeds": f"{seeds[0]:,}-{seeds[-1]:,}", "horizon": horizon, "success": SUCCESS,
             "env_args": f"benchmarks/{bench}/tasks/{task}.env.json", "versions": _versions(),
@@ -241,11 +259,16 @@ def export_scenes(bench, bench_dir, task, horizon, needs_mimicgen, seeds, out, s
                        "model_xml_sha256": "sha256 of env.sim.model.get_xml() of each scene",
                        "model_xml": "str [N]: env.sim.model.get_xml() of each scene (restore with EnvRobosuite.reset_to"
                                     "({'model': xml, 'states': state}) when the seeded reset builds another model)"}}
-    p = S.save(out, seeds, meta, states=np.stack(states), model_xml_sha256=np.array(xml_sha), model_xml=np.array(xmls))
+    arrays = {"states": np.stack(states), "model_xml_sha256": np.array(xml_sha), "model_xml": np.array(xmls)}
+    if not xmls:
+        arrays = {"states": arrays["states"]}
+        meta["reset"] = f"Env.reset(seed) (benchmarks/{bench}/env.py)"
+        meta["arrays"] = {"states": "float64 [N, D]: Env.get_state() right after the seeded reset; restore with Env.reset_to"}
+    p = S.save(out, seeds, meta, **arrays)
     print(f"wrote {len(seeds)} scenes -> {p}")
 
 
-def main(bench: str, bench_dir: str, horizons: dict, needs_mimicgen: bool, argv=None):
+def main(bench: str, bench_dir: str, horizons: dict, needs_mimicgen: bool | None = None, argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--task", required=True, choices=sorted(horizons))
     p.add_argument("--arch", required=True, choices=sorted(POLICY_LOADERS))
@@ -286,7 +309,7 @@ def main(bench: str, bench_dir: str, horizons: dict, needs_mimicgen: bool, argv=
             p.error(f"{a.scenes} holds scenes of task {sc['meta'].get('task')}, not {a.task}")
         idx = S.select(sc, a.start, a.n)
         seeds = [int(sc["seeds"][i]) for i in idx]
-        stored = {int(sc["seeds"][i]): (sc["states"][i], str(sc["model_xml"][i])) for i in idx}
+        stored = {int(sc["seeds"][i]): (sc["states"][i], str(sc["model_xml"][i]) if "model_xml" in sc else "") for i in idx}
     # dev: every episode's low-dim record (+ videos of the first --record K); heldout: no records at all
     record = set(seeds[: a.record]) if a.split != "heldout" else set()
     rec_dir = str(Path(a.out).with_suffix("")) + "_record" if a.split != "heldout" else None
@@ -295,23 +318,38 @@ def main(bench: str, bench_dir: str, horizons: dict, needs_mimicgen: bool, argv=
         record, video_dir = set(seeds[: a.n_videos]), os.path.abspath(a.video)
     horizon = horizons[a.task]
     W = max(1, min(a.workers, len(seeds)))
-    chunks = [seeds[i::W] for i in range(W)]
-    jobs = [(bench, bench_dir, a.task, horizon, needs_mimicgen, a.arch, os.path.abspath(a.ckpt), c,
-             record, rec_dir, video_dir, None if stored is None else {sd: stored[sd] for sd in c}) for c in chunks]
+
+    def run(seeds):
+        chunks = [c for c in (seeds[i::W] for i in range(W)) if c]
+        jobs = [(bench, bench_dir, a.task, horizon, needs_mimicgen, a.arch, os.path.abspath(a.ckpt), c,
+                 record, rec_dir, video_dir, None if stored is None else {sd: stored[sd] for sd in c}) for c in chunks]
+        with mp.get_context("spawn").Pool(len(jobs)) as pool:
+            return [e for part in pool.map(_worker, jobs) for e in part]
     t0 = time.time()
-    with mp.get_context("spawn").Pool(W) as pool:
-        eps = [e for part in pool.map(_worker, jobs) for e in part]
-    eps.sort(key=lambda e: e["seed"])
+    rows = run(seeds)
+    spare = base + HELDOUT_SCENES   # held-out split: the scenes that replace excluded ones
+    while a.split == "heldout" and (missing := a.n - sum("success" in e for e in rows)):
+        rows += run(list(range(spare, spare + missing)))
+        spare += missing
+    excluded = sorted(e["seed"] for e in rows if e.get("excluded"))
+    eps = sorted((e for e in rows if "success" in e), key=lambda e: e["seed"])
+    if not eps:
+        raise SystemExit(f"no scene to evaluate: scene_valid() excludes {excluded}")
     k = sum(e["success"] for e in eps)
     result = {"benchmark": bench, "task": a.task, "arch": a.arch, "ckpt": os.path.abspath(a.ckpt),
               "split": a.split, "n": len(eps), "success": round(k / len(eps), 4), "successes": k,
-              "seeds": [seeds[0], seeds[-1]], "horizon": horizon, "per_episode": eps,
+              "seeds": [eps[0]["seed"], eps[-1]["seed"]], "excluded_seeds": excluded, "horizon": horizon, "per_episode": eps,
               "eval_gpu": _eval_gpu(),
               "n_action_steps": a.n_action_steps or (20 if a.arch == "act" else None),
               "policy_device": a.device if a.arch not in ("bcrnn", "bctransformer") else "cpu",
               "date": datetime.date.today().isoformat(), "scenes": a.scenes and os.path.abspath(a.scenes),
               "scene_mismatches": None if stored is None else sum(not e.get("scene_match", True) for e in eps),
               "wall_min": round((time.time() - t0) / 60, 1)}
+    if needs_mimicgen is None:
+        import importlib
+        summary = getattr(importlib.import_module(f"benchmarks.{bench}.env"), "episodes_summary", None)
+        if summary:   # what the benchmark reports beside the success
+            result["summary"] = summary(eps)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     json.dump(result, open(a.out, "w"), indent=1)
     print(f"{bench}/{a.task} {a.arch} {a.split}: {k}/{len(eps)} = {k / len(eps):.3f}  ({result['wall_min']} min)")

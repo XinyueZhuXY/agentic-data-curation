@@ -44,6 +44,11 @@ TASKS = {
     "maniskill_lift_peg_upright_act": ("maniskill/lift_peg_upright.json", "vision"),
     "yamlab_put_pot_on_cooktop_dp": ("yamlab/put_pot_on_cooktop.json", "vision"),
     "libero_long_smolvla": ("libero/libero10_t{k}.json", "vision"),
+    "dexmimicgen_pouring_act": ("dexmimicgen/pouring.json", "hybrid"),
+    "dexmimicgen_drawer_cleanup_act": ("dexmimicgen/drawer_cleanup.json", "hybrid"),
+    "adroit_door_act": ("adroit/door.json", "hybrid"),
+    "robocasa_pnp_counter_to_sink_act": ("robocasa/pnp_counter_to_sink.json", "hybrid"),
+    "robocasa_potato_microwave_act": ("robocasa/potato_microwave.json", "hybrid"),
 }
 ROBOTWIN_5 = ("click_bell", "turn_switch", "move_can_pot", "pick_dual_bottles", "blocks_ranking_size")
 ELSEWHERE = {"vabar_scissor_hanging_act", "robosimstudio_insert_plate_act", "robosimstudio_tape_in_drawer_act"}

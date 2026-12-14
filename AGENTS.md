@@ -14,7 +14,7 @@ The final policy is evaluated on held-out scenes.
 ### 🧭 Common requests
 
 Run everything from the repository root. `PY` below is the benchmark's interpreter, `envs/<benchmark>/bin/python`
-(MimicGen: `envs/mimicgen/bin/python`).
+(MimicGen: `envs/mimicgen/bin/python`). The two RoboCasa settings also need `export PYTHONHASHSEED=0`.
 
 | Request | Commands |
 |---|---|
@@ -25,7 +25,7 @@ Run everything from the repository root. `PY` below is the benchmark's interpret
 | Evaluate a released policy | `PY scripts/download.py --setting S --column final_code`, then `PY scripts/eval.py --setting S --run downloads/S/final_code --out S.json` |
 | Reproduce a policy | `PY scripts/collect.py --setting S --out data/S`, `PY scripts/train.py --setting S --data data/S --out runs/S`, `PY scripts/eval.py --setting S --run runs/S --out S_repro.json` |
 | Another benchmark | its block in [`docs/install.md`](docs/install.md), then `PY scripts/check_env.py --setting S` |
-| A new task | `PY scripts/write_initial_code.py --setting S --out WORKSPACE`, then `PY scripts/improve.py --setting S --gpus <id> --make-initial` |
+| A new task | `PY scripts/write_initial_code.py --setting S --out WORKSPACE`, then `PY scripts/improve.py --setting S --gpus <id> --make-initial`; for DexMimicGen, Adroit and RoboCasa see [`docs/new_tasks.md`](docs/new_tasks.md) |
 | List the settings | `PY scripts/eval.py --help` (ids defined in `scripts/settings.py`) |
 
 More: [`docs/reproduction.md`](docs/reproduction.md), [`scripts/README.md`](scripts/README.md),

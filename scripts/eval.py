@@ -8,8 +8,8 @@
 --checkpoint and --actions-per-chunk default to the choices of the table column (scripts/settings.py: the final run
 for final_code, the official recipe's for benchmark_data / initial_code). --column defaults to the column named
 in the --run path (downloads/<setting>/<column>/...), else final_code. --run may also be a checkpoint file or a
-downloaded column folder. --video DIR saves agentview mp4s of the first --n-videos episodes (robomimic and MimicGen
-settings). --split heldout runs the held-out scene file evaluation/heldout_scenes/<setting>.npz when it exists
+downloaded column folder. --video DIR saves mp4s of the first --n-videos episodes (robomimic, MimicGen,
+DexMimicGen, Adroit and RoboCasa settings). --split heldout runs the held-out scene file evaluation/heldout_scenes/<setting>.npz when it exists
 (--scenes FILE to choose another, --scenes none for the seeded scenes). Dispatches to benchmarks/<bench>/eval.py.
 """
 import argparse
@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.settings import COLUMNS, SETTINGS, for_column, policy_python  # noqa: E402
 
 ROBOSUITE = ("robomimic", "mimicgen")
+VIDEO = ROBOSUITE + ("dexmimicgen", "adroit", "robocasa", "robocasa_kitchen")   # evaluated by robosuite_common/evaluate.py
 ARCH = {"dp_robotwin": "dp"}   # adapter --arch names that differ from the policy name
 
 
@@ -112,13 +113,14 @@ def main():
     p.add_argument("--actions-per-chunk", type=int, default=None)
     p.add_argument("--workers", type=int, default=0)
     p.add_argument("--video", default=None, metavar="DIR",
-                   help="save agentview mp4s of the first --n-videos episodes in DIR (robomimic and MimicGen settings)")
+                   help="save mp4s of the first --n-videos episodes in DIR (robomimic, MimicGen, DexMimicGen, Adroit and "
+                        "RoboCasa settings)")
     p.add_argument("--n-videos", type=int, default=3, help="episodes rendered with --video (default 3)")
     p.add_argument("--out", required=True)
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
-    if a.video and SETTINGS[a.setting]["bench"] not in ROBOSUITE:
-        p.error("--video is available for the robomimic and MimicGen settings")
+    if a.video and SETTINGS[a.setting]["bench"] not in VIDEO:
+        p.error("--video is available for the robomimic, MimicGen, DexMimicGen, Adroit and RoboCasa settings")
     a.video = a.video and str(Path(a.video).resolve())
     a.column = column_of(a.run, a.column)
     s = for_column(SETTINGS[a.setting], a.column)

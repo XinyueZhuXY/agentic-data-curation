@@ -1,0 +1,46 @@
+{
+  "schema_version": "agent2policy-task/2",
+  "id": "dexmimicgen_drawer_cleanup",
+  "language_description": "DexMimicGen Drawer Cleanup (robosuite 1.5.1): two Panda arms with Inspire dexterous hands, a cabinet with one sliding drawer and a mug on a table.",
+  "goal": "Put the mug into the drawer and close the drawer. The simulator's own check needs, at one control step within 550, the drawer closed and the mug in contact with the drawer's floor.",
+  "environment": {
+    "benchmark": "DexMimicGen",
+    "env_name": "TwoArmDrawerCleanup",
+    "adapter": "sim_adapters.backends.benchmark.backend:BenchmarkBackend",
+    "benchmark_package": "dexmimicgen",
+    "benchmark_task": "drawer_cleanup",
+    "setting": "dexmimicgen_drawer_cleanup_act",
+    "cameras": [
+      "agentview",
+      "robot0_eye_in_hand",
+      "robot1_eye_in_hand",
+      "frontview"
+    ],
+    "camera_width": 512,
+    "camera_height": 512,
+    "control_freq": 20
+  },
+  "privileged_state": {
+    "read_only": true,
+    "scope": "the task's state through the read-only sim.* tools"
+  },
+  "evaluation": {
+    "acceptance_success_rate": 0.97,
+    "comparator": ">=",
+    "optimization_target": 1.0,
+    "native_success_only": true,
+    "development_episode_budget": 1500,
+    "splits": {
+      "development": {
+        "seed_start": 9000000,
+        "num_trials": 200,
+        "horizon": 550
+      },
+      "final": {
+        "seed_start": 9100000,
+        "num_trials": 500,
+        "horizon": 550
+      }
+    }
+  }
+}

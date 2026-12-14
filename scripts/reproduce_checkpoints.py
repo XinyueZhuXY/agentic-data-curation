@@ -85,7 +85,10 @@ def main() -> int:
     p.add_argument("--not-after", help="UTC time HH:MM after which no new evaluation starts (GPU reserved later)")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
-    man = {s["setting"]: s for s in json.loads((ROOT / "evaluation" / "results" / "manifest.json").read_text())["settings"]}[a.setting]
+    man = {s["setting"]: s for s in json.loads((ROOT / "evaluation" / "results" / "manifest.json").read_text())["settings"]}
+    if a.setting not in man:
+        raise SystemExit(f"{a.setting}: no released checkpoints")
+    man = man[a.setting]
     cols = a.column or [c for c in COLUMNS if (a.downloads / a.setting / c).is_dir()]
     a.out.mkdir(parents=True, exist_ok=True)
     for col in cols:

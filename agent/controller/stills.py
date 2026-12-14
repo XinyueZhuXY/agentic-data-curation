@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 os.environ.setdefault("MUJOCO_GL", "egl")
@@ -77,7 +78,9 @@ class Renderer:
                 xml = re.sub(r'"[^"]*?/robosuite/models/assets/', f'"{assets}/', xml)
             if os.environ.get("LIBERO_ASSETS"):   # LIBERO scene meshes of the recording machine (e.g. ~/.cache/libero/assets)
                 xml = re.sub(r'"[^"]*?/libero/assets/', f'"{os.environ["LIBERO_ASSETS"]}/', xml)
-            self.model = mujoco.MjModel.from_xml_string(xml)
+            sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+            from agent.failure_analysis.recorded_scene import local_assets
+            self.model = mujoco.MjModel.from_xml_string(local_assets(xml))
             self.opt.geomgroup[0] = 0            # collision meshes hidden, as in the official robosuite frames
         # offscreen framebuffer must hold the largest render (LIBERO models ship 480 px; the third view asks 512)
         self.model.vis.global_.offwidth = max(self.model.vis.global_.offwidth, 1024)

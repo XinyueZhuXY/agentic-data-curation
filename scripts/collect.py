@@ -61,6 +61,8 @@ def main():
     s = SETTINGS[a.setting]
     program = Path(a.program or ROOT / "privileged_code" / a.setting / "final").resolve()
     out = Path(a.out).resolve()
+    if not program.is_dir():
+        sys.exit(f"{program}: no such privileged code folder; name one with --program")
     if not a.dry_run:
         out.mkdir(parents=True, exist_ok=True)
     parts = s["parts"]

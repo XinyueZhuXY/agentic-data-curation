@@ -1,11 +1,13 @@
 # robosuite_common
 
-Shared code of the robomimic and MimicGen adapters (both robosuite-based).
+Shared code of the robomimic and MimicGen adapters. The DexMimicGen, Adroit and RoboCasa adapters use its collection,
+perturbation, rendering and evaluation with their own `Env` and GaP connector
+([`gap_common`](../gap_common), [`robocasa_common`](../robocasa_common)).
 
 | file | role |
 |---|---|
 | `rsenv.py` | `Env`: the environment built from the dataset's `env_args`; `reset(seed)` seeds the scene |
-| `graph_collect.py` | runs privileged code (a GaP program, `workflow/workflow.json`) and records successful demos |
+| `graph_collect.py` | runs privileged code (a GaP program, `workflow/workflow.json`) and records successful demos; `main` is the command line of the adapters that collect from GaP programs only |
 | `scripted_collect.py` | runs privileged code written as a plain Python program (`program.py` with `make_program(env)`); merges per-worker parts |
 | `perturb.py` | noise injection (`--action-noise`) and state disturbances (`--perturb`, `--perturb-share`) |
 | `program_utils.py` | controller helpers for scripted programs |

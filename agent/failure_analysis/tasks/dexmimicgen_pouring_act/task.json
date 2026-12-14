@@ -1,0 +1,106 @@
+{
+ "id": "pouring",
+ "language_description": "Pour the ball from the cup into the bowl, then put the bowl on the pad.",
+ "semantic_entities": {
+  "cup": {
+   "role": "manipulated_object",
+   "body": "cup_main",
+   "geom_prefix": "cup_"
+  },
+  "ball": {
+   "role": "manipulated_object",
+   "body": "ball_obj_main",
+   "geom_prefix": "ball_obj_"
+  },
+  "bowl": {
+   "role": "placement_target",
+   "body": "bowl_main",
+   "geom_prefix": "bowl_"
+  },
+  "pad": {
+   "role": "placement_target",
+   "body": "pad_main",
+   "geom_prefix": "pad_"
+  },
+  "gripper": {
+   "role": "end_effector",
+   "frame": "gripper0_left_grip_site",
+   "geom_prefix": "gripper0_left_"
+  },
+  "table": {
+   "role": "support_surface",
+   "frame": "table_top",
+   "geom": "table_collision"
+  }
+ },
+ "stages": [
+  {
+   "id": "task",
+   "objective": "The whole task: the ball in the bowl and the bowl upright on the pad."
+  }
+ ],
+ "ood_localization": {
+  "schema_version": "stage-knn-ood/1",
+  "stages": {
+   "task": {
+    "kind": "task",
+    "features": [
+     {
+      "name": "cup_in_left_hand",
+      "relation": "relative_pose",
+      "subject": "cup",
+      "target": "gripper"
+     },
+     {
+      "name": "ball_to_bowl",
+      "relation": "relative_pose",
+      "subject": "ball",
+      "target": "bowl"
+     },
+     {
+      "name": "bowl_to_pad",
+      "relation": "relative_pose",
+      "subject": "bowl",
+      "target": "pad"
+     },
+     {
+      "name": "cup_grasped",
+      "relation": "boolean",
+      "source": "cup.held"
+     },
+     {
+      "name": "left_hand_open",
+      "relation": "scalar",
+      "source": "gripper.opening",
+      "scale_floor": 5.0
+     }
+    ]
+   }
+  }
+ },
+ "describe": {
+  "opening_unit": "%",
+  "objects": {
+   "cup": {
+    "up_axis": 2
+   },
+   "bowl": {
+    "up_axis": 2
+   },
+   "ball": {
+    "up_axis": 2
+   }
+  },
+  "surfaces": [
+   "bowl",
+   "pad",
+   "table"
+  ],
+  "joints": [],
+  "goal": "pad"
+ },
+ "data_conventions": [
+  "Robot: a GR-1 humanoid (fixed lower body; waist, head and two 7-joint arms) with six-actuator Fourier dexterous hands. This analysis tracks the LEFT hand (the cup hand) as `gripper`: its opening is 100 x (1 - mean finger curl / 1.5) (0 = fully curled, 100 = open), and 'held' means the thumb and another finger both touch the object. The right hand (bowl) counts as robot geometry. 20 control steps per second.",
+  "Demos (`demo.hdf5`) store `states` = [time, qpos, qvel] of the episode's own MuJoCo model (`model_file` attribute), `step_index` per step and `step_names`; recorded policy runs store `states` the same way."
+ ]
+}

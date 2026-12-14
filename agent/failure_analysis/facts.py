@@ -45,7 +45,7 @@ CANON = 0.5           # an event belongs to a node when the privileged code does
 MIN_N = 10            # failed and successful policy runs needed at a moment to compare them
 MAX_Q = 2             # quantities reported per moment
 MIN_AUC = 0.65        # a quantity is reported only if it separates failed from successful runs at least this well
-FLOOR = {"mm": 2.0, "deg": 2.0}   # smallest bin width per unit
+FLOOR = {"mm": 2.0, "deg": 2.0, "%": 2.0}   # smallest bin width per unit
 NEAR = 0.10           # "tolerance seen": failure rate within 10 points of the in-range rate
 PROFILE = (40, 20, 10, 0)         # steps before the event for the approach profile
 STILL_FRAC = 0.25     # still = hand slower than 25% of the privileged code's normal moving speed, gripper and wrist not moving
@@ -56,7 +56,7 @@ MAX_MODES = 2         # mode features reported per node
 
 
 def unit(qn):
-    return "mm" if "(mm)" in qn else "deg" if "(deg)" in qn else ""
+    return next((u for u in FLOOR if f"({u})" in qn), "")
 
 
 # ---------------------------------------------------------------- per-step signals

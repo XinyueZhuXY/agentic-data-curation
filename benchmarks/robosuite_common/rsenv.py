@@ -11,6 +11,7 @@ global numpy RNG (robosuite 1.4.1 and 1.5.1 alike), so `reset(seed)` seeds numpy
 
 from __future__ import annotations
 
+import importlib
 import json
 import os
 import random
@@ -33,13 +34,13 @@ class Env:
     `<camera>_image` as HxWx3 uint8 when obs="image")."""
 
     def __init__(self, task: str, env_meta: dict, horizon: int, obs: str = "lowdim",
-                 cameras=None, size: int = 84, render: bool = False, needs_mimicgen: bool = False,
+                 cameras=None, size: int = 84, render: bool = False, needs_mimicgen: bool | str = False,
                  policy_obs: bool = False):
-        if needs_mimicgen:
-            import mimicgen  # noqa: F401  registers the MimicGen environments
+        if needs_mimicgen:   # the package that registers the environments: mimicgen, or the one named
+            importlib.import_module("mimicgen" if needs_mimicgen is True else needs_mimicgen)
         import robomimic.utils.env_utils as EnvUtils
         self.task, self.horizon, self.obs_mode = task, int(horizon), obs
-        self.match_dataset_render = needs_mimicgen  # see _match_dataset_render
+        self.match_dataset_render = needs_mimicgen is True  # see _match_dataset_render
         self.policy_obs = policy_obs  # True: robomimic-processed obs (images CHW float in [0,1]) for robomimic policies
         meta = json.loads(json.dumps(env_meta))
         image = obs == "image"
@@ -102,6 +103,16 @@ class Env:
     def set_state(self, s):
         self._rm.reset_to({"states": np.asarray(s)})
 
+    def reset_to(self, state: dict):
+        """Load {"states": flat state, "model": scene XML (optional)}."""
+        self._rm.reset_to(state)
+
+    def restore(self, demo, state):
+        """Load the scene of a recorded demonstration (its HDF5 attributes) at a recorded state."""
+        if demo.get("model_file") is not None:   # rebuild the episode's model first, as dataset_states_to_obs does
+            self._rm.reset()
+            self._rm.reset_to({"states": state, "model": demo["model_file"]})
+
     def privileged(self) -> dict:
         """World poses of every non-robot body: {name: {"pos": [3], "quat_wxyz": [4]}}."""
         sim = self.env.sim
@@ -120,6 +131,9 @@ class Env:
     @property
     def action_dim(self) -> int:
         return int(self.env.action_dim)
+
+    def close(self) -> None:
+        self.env.close()
 
 
 def load_task_meta(bench_dir: str | Path, task: str) -> dict:

@@ -358,6 +358,8 @@ READONLY_SIM_TOOLS = SPEC_TOOLS | VISION_ALLOWED_SIM_TOOLS | frozenset({
     "sim.list_regions", "sim.get_region_obb", "sim.get_particle_state", "sim.get_rgbd", "sim.get_collision_world",
     "sim.get_object_bounds", "sim.check_grasp", "sim.get_states", "sim.query", "sim.list_relations",
     "sim.clearance", "sim.grasp_candidates", "sim.get_fixture_layout",
+    # the connectors of benchmarks/gap_common
+    "sim.get_scene_state", "sim.get_microwave",
 })
 
 

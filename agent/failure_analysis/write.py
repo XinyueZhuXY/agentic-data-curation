@@ -36,7 +36,7 @@ def pct(n, d):
 
 
 def unit(q):
-    return " mm" if "(mm)" in q else "°" if "(deg)" in q else ""
+    return " mm" if "(mm)" in q else "°" if "(deg)" in q else "%" if "(%)" in q else ""
 
 
 def fmt(x, q):
@@ -210,7 +210,7 @@ def main():
         w("None found.\n")
 
     def shown(r):
-        if r["policy_runs_with"] < RISK_N:
+        if r["policy_runs_with"] < RISK_N or not r["policy_runs_without"]:
             return False
         return r["fail_with"] >= RISK_RATIO * max(r["fail_without"], 1e-9)
 
@@ -246,11 +246,12 @@ def main():
       "demo and policy run (policy groups also link their recorded `states`).")
     w(f"- Privileged-code demos: `{rel(run['demos'])}`; recorded runs: " + ", ".join(f"`{rel(v['dir'])}`" for v in run["groups"].values()) + ".")
     w("")
+    unit_of_opening = load(f"{view}/node_view.json")["describe"].get("opening_unit", "mm")
     w("Data conventions (tracks):\n")
     w("- World frame, metres, z up. Positions `tracks/pos/<entity>` (x, y, z); rotations `tracks/rot/<entity>` "
       "(3×3, columns = the entity's x, y, z axes in the world frame). `gripper` is the hand that handles the objects.")
     w("- `tracks/booleans/<object>.held` (both fingers touch it), `<object>.supported.<surface>`; "
-      "`tracks/scalars/gripper.opening` (mm); `tracks/joints` (that arm's joints, rad); articulated parts in "
+      f"`tracks/scalars/gripper.opening` ({unit_of_opening}); `tracks/joints` (that arm's joints, rad); articulated parts in "
       "`tracks/scalars/<name>.joint`.")
     for line in run.get("conventions", []):
         w(f"- {line}")

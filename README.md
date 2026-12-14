@@ -31,6 +31,7 @@
 
 ---
 ### 📰 News
+- **[2026/12/14]** Code, prompts and harness for five new tasks on humanoids, dexterous hands and mobile manipulators are now available! See the [**new tasks**](docs/new_tasks.md).
 - **[2026/12/02]** 🔥 Initial release of code, checkpoints and demonstrations! Get started [**here**](#-try-it).
 
 ## 🚀 Try it
@@ -91,6 +92,12 @@ We welcome new tasks, benchmarks and better policies. Fork this repository, add 
 Hugging Face repository, linked from the pull request. See [CONTRIBUTING.md](.github/CONTRIBUTING.md), or open a
 **Task request** issue to suggest what to cover next.
 
+## 🧩 Tasks
+
+Agentic Data Curation has been tested on **30 tasks** from **12 benchmarks**.
+
+<p align="center"><img src="docs/assets/media/task-wall.webp" alt="Policies trained with Agentic Data Curation on 30 tasks from 12 benchmarks" width="100%"></p>
+
 ## 🙏 Acknowledgements
 
 Agentic Data Curation is built on [Graph-as-Policy](https://github.com/graph-robots/graph-as-policy),
@@ -103,6 +110,10 @@ Agentic Data Curation is built on [Graph-as-Policy](https://github.com/graph-rob
 [ManiSkill3](https://github.com/haosulab/ManiSkill),
 [RoboSimStudio](https://github.com/robosimstudio/robosimstudio),
 [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO),
+[DexMimicGen](https://github.com/NVlabs/dexmimicgen),
+[Gymnasium-Robotics](https://github.com/Farama-Foundation/Gymnasium-Robotics) (Adroit),
+[RoboCasa](https://github.com/robocasa/robocasa),
+[RoboCasa GR-1 Tabletop Tasks](https://github.com/robocasa/robocasa-gr1-tabletop-tasks),
 [LeRobot](https://github.com/huggingface/lerobot) and
 [openpi](https://github.com/Physical-Intelligence/openpi).
 Thanks to their authors.
