@@ -156,25 +156,24 @@ def contact_pose_envelopes(task, scene, demo_states_file, stages, fit, calib, te
     with h5py.File(demo_states_file, "r") as h:
         grp = h["data"]
         bys = {int(grp[k].attrs["seed"]): k for k in grp if "states" in grp[k]}
-        def rows_of(eps, s, pr):
-            rows, tnode = [], Counter()
-            for e in eps:
+        rows, tnodes = {(s, part): [] for s in readers for part in ("fit", "test")}, {s: Counter() for s in readers}
+        for part, eps in (("fit", fit + calib), ("test", test)):
+            for e in eps:   # all stages of an episode together: each episode can have its own model to load
                 k = bys.get(e.seed)
                 if k is None:
                     continue
                 st = grp[k]["states"][()]
-                a0, b0 = e.stage_window(s)
-                t, body = pr.contact("demo", e.seed, st, a0, b0)
-                rows.append(None if t is None else pr.pose(st[t], body))
                 nd = labels.get(e.seed)
-                if t is not None and nd is not None and t < len(nd[0]) and nd[0][t] >= 0:
-                    tnode[nd[1][nd[0][t]]] += 1
-            return rows, tnode
-        for s, pr in readers.items():
-            rows, tnode = rows_of(fit + calib, s, pr)
-            trows, tn2 = rows_of(test, s, pr); tnode += tn2
-            fitc = [r for r in rows if r]; tst = [r for r in trows if r]
-            if len(fitc) < 0.5 * max(len(rows), 1):
+                for s, pr in readers.items():
+                    a0, b0 = e.stage_window(s)
+                    t, body = pr.contact("demo", e.seed, st, a0, b0)
+                    rows[s, part].append(None if t is None else pr.pose(st[t], body))
+                    if t is not None and nd is not None and t < len(nd[0]) and nd[0][t] >= 0:
+                        tnodes[s][nd[1][nd[0][t]]] += 1
+        for s in readers:
+            rows_s, trows, tnode = rows[s, "fit"], rows[s, "test"], tnodes[s]
+            fitc = [r for r in rows_s if r]; tst = [r for r in trows if r]
+            if len(fitc) < 0.5 * max(len(rows_s), 1):
                 continue
             my, mt = axial_mean([r[0] for r in fitc]), float(np.median([r[1] for r in fitc]))
             dy = np.abs(wrap90(np.array([r[0] for r in fitc]) - my)); dt = np.abs(np.array([r[1] for r in fitc]) - mt)
@@ -188,23 +187,25 @@ def contact_pose_envelopes(task, scene, demo_states_file, stages, fit, calib, te
 def placement_envelopes(task, scene, demo_states_file, stages, fit_calib, cfg):
     """Privileged code envelope of the held object's offset from its target at first contact, per stage."""
     place = {}
-    for s in stages:
-        pr = PlacementReader(task, scene, s)
-        if not pr.pair or not pr.sub or not pr.tgt:
-            continue
-        vals = []
-        with h5py.File(demo_states_file, "r") as h:
-            grp = h["data"]; keys = sorted(grp, key=lambda k: int(k.split("_")[1]))[:260]
-            bys = {int(grp[k].attrs["seed"]) if "seed" in grp[k].attrs else int(json.loads(grp[k].attrs.get("outcome", "{}")).get("seed", -1)): k for k in keys}
-            for e in fit_calib:
-                k = bys.get(e.seed)
-                if k is None:
-                    continue
+    readers = {s: PlacementReader(task, scene, s) for s in stages}
+    readers = {s: pr for s, pr in readers.items() if pr.pair and pr.sub and pr.tgt}
+    offsets = {s: [] for s in readers}
+    with h5py.File(demo_states_file, "r") as h:
+        grp = h["data"]; keys = sorted(grp, key=lambda k: int(k.split("_")[1]))[:260]
+        bys = {int(grp[k].attrs["seed"]) if "seed" in grp[k].attrs else int(json.loads(grp[k].attrs.get("outcome", "{}")).get("seed", -1)): k for k in keys}
+        for e in fit_calib:   # all stages of an episode together, as above
+            k = bys.get(e.seed)
+            if k is None:
+                continue
+            st = grp[k]["states"][()]
+            for s, pr in readers.items():
                 a0, b0 = e.stage_window(s)
-                t0 = pr.first_contact("demo", e.seed, grp[k]["states"][()], a0, b0, cfg.placement_stride)
+                t0 = pr.first_contact("demo", e.seed, st, a0, b0, cfg.placement_stride)
                 off = offset_at(e, pr.pair, t0)
                 if off is not None:
-                    vals.append(off)
+                    offsets[s].append(off)
+    for s, pr in readers.items():
+        vals = offsets[s]
         if len(vals) < 20:
             continue
         tau = max(float(np.quantile(vals, 1 - cfg.alpha)), 0.001)

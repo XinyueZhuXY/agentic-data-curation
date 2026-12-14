@@ -72,6 +72,7 @@ class MujocoSceneBackend(Backend):
         self.hide0 = bool(int(cfg.opts.get("hide_group0", self.HIDE_GROUP0)))
         run_dir = write_sources(cfg.work, cfg.sources)
         self.scene = load_scene_class(cfg.code, cfg.setting)(run_dir)
+        self.scene.textures = True
         self.model = None
         self.rend = {}
 

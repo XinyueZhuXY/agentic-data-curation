@@ -33,11 +33,18 @@ def local_assets(xml: str) -> str:
     return xml
 
 
+def without_textures(xml: str) -> str:
+    """The model without its textures, which only rendering uses and which take most of its loading time and memory."""
+    xml = re.sub(r"<texture\b[^>]*/>", "", xml)
+    return re.sub(r'(<material\b[^>]*?) texture="[^"]*"', r"\1", xml)
+
+
 class RecordedScene(SceneBase):
     GRIP_SITE = ""          # the tracked hand's grip site
     ARM = ()                # its arm's joints
     ARM_LIMITS = None       # their ranges (None: the model's)
     FINGER_JOINTS = ()      # the joints `gripper_opening_mm` reads
+    textures = False        # load them too (the visibility report, which renders images, sets this)
 
     def __init__(self, run_dir):
         super().__init__(run_dir)
@@ -66,7 +73,8 @@ class RecordedScene(SceneBase):
         xml = xml.decode() if isinstance(xml, bytes) else xml
         if xml == self._xml:
             return
-        m = mujoco.MjModel.from_xml_string(local_assets(xml))
+        source = local_assets(xml)
+        m = mujoco.MjModel.from_xml_string(source if self.textures else without_textures(source))
         self._xml, self.model, self.data = xml, m, mujoco.MjData(m)
         arm = [m.joint(n).id for n in self.ARM]
         self.arm_qpos = [int(m.jnt_qposadr[j]) for j in arm]
