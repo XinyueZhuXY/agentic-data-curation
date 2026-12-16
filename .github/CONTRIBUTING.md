@@ -45,4 +45,4 @@ To suggest a task without code, open an issue with the **Task request** form.
 - Name data and checkpoints `initial_code` and `final_code`, as in the released settings.
 
 Accepted settings are added to the results and to the coverage board on the
-[project page](https://xinyuezhu.com/agentic-data-curation/).
+[project page](https://yolandaxzhu.com/agentic-data-curation/).

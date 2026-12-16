@@ -4,7 +4,7 @@
 
 <h3>Coding Agents Can Train Policies to Privileged-Code Success Rates</h3>
 
-<a href="https://xinyuezhu.com/">Yolanda X. Zhu</a><sup>1</sup> &nbsp;·&nbsp;
+<a href="https://yolandaxzhu.com/">Yolanda X. Zhu</a><sup>1</sup> &nbsp;·&nbsp;
 <a href="https://ehehee.github.io/">Shuangyu Xie</a><sup>1</sup> &nbsp;·&nbsp;
 <a href="https://keplerc.github.io/">Kaiyuan Chen</a><sup>1</sup> &nbsp;·&nbsp;
 <a href="https://uksangyoo.github.io/">Uksang Yoo</a><sup>1</sup> &nbsp;·&nbsp;
@@ -17,7 +17,7 @@
 
 <br>
 
-<a href="https://xinyuezhu.com/agentic-data-curation/"><img src="docs/assets/buttons/project.svg" alt="Project page" height="40"></a>
+<a href="https://yolandaxzhu.com/agentic-data-curation/"><img src="docs/assets/buttons/project.svg" alt="Project page" height="40"></a>
 <a href="https://arxiv.org/abs/2612.06252"><img src="docs/assets/buttons/paper.svg" alt="Paper (PDF)" height="40"></a>
 <a href="https://huggingface.co/xinyue-zhu/agentic-data-curation"><img src="docs/assets/buttons/checkpoints.svg" alt="Checkpoints on Hugging Face" height="40"></a>
 <a href="https://huggingface.co/datasets/xinyue-zhu/agentic-data-curation-demos"><img src="docs/assets/buttons/demonstrations.svg" alt="Demonstrations on Hugging Face" height="40"></a>
