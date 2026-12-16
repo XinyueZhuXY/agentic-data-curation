@@ -4,7 +4,7 @@
 
 <h3>Coding Agents Can Train Policies to Privileged-Code Success Rates</h3>
 
-<a href="https://xinyuezhu.com/">Xinyue Zhu</a><sup>1</sup> &nbsp;·&nbsp;
+<a href="https://xinyuezhu.com/">Yolanda X. Zhu</a><sup>1</sup> &nbsp;·&nbsp;
 <a href="https://ehehee.github.io/">Shuangyu Xie</a><sup>1</sup> &nbsp;·&nbsp;
 <a href="https://keplerc.github.io/">Kaiyuan Chen</a><sup>1</sup> &nbsp;·&nbsp;
 <a href="https://uksangyoo.github.io/">Uksang Yoo</a><sup>1</sup> &nbsp;·&nbsp;
@@ -125,7 +125,7 @@ Thanks to their authors.
 ```bibtex
 @article{agenticdatacuration2026,
   title  = {Agentic Data Curation: Coding Agents Can Train Policies to Privileged-Code Success Rates},
-  author = {Zhu, Xinyue and Xie, Shuangyu and Chen, Kaiyuan and Yoo, Uksang and
+  author = {Zhu, Yolanda X. and Xie, Shuangyu and Chen, Kaiyuan and Yoo, Uksang and
             Zhu, Yuke and Fan, Linxi and Huang, Spencer and Goldberg, Ken},
   url    = {https://arxiv.org/abs/2612.06252},
   year   = {2026}
