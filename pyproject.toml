@@ -20,7 +20,7 @@ dependencies = [
 
 [project.urls]
 "Homepage" = "https://xinyuezhu.com/agentic-data-curation/"
-"Repository" = "https://github.com/XinyueZhuXY/agentic-data-curation"
+"Repository" = "https://github.com/YolandaXZhu/agentic-data-curation"
 "Graph-as-Policy" = "https://github.com/graph-robots/graph-as-policy"
 
 [build-system]

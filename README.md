@@ -47,7 +47,7 @@ Agentic Data Curation has been tested on **30 tasks** from **12 benchmarks**.
 **1. Evaluate a policy trained with Agentic Data Curation**
 
 ```bash
-git clone https://github.com/XinyueZhuXY/agentic-data-curation.git && cd agentic-data-curation
+git clone https://github.com/YolandaXZhu/agentic-data-curation.git && cd agentic-data-curation
 bash try.sh
 ```
 

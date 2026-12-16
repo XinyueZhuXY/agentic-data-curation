@@ -16,7 +16,7 @@ No setup script needs root.
 ## 2. Get the repository
 
 ```bash
-git clone https://github.com/XinyueZhuXY/agentic-data-curation.git
+git clone https://github.com/YolandaXZhu/agentic-data-curation.git
 cd agentic-data-curation       # run every command below from this folder
 ```
 
