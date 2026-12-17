@@ -259,7 +259,9 @@ class RoboTwinBackend(SubprocessBackend):
                 f"free slot). One episode takes roughly 30-120 s of wall clock.\n")
 
     def rollout_env(self) -> str:
-        return ""
+        # RoboTwin's variables (ROBOTWIN_ROOT, the CUDA and Vulkan paths), as setup/robotwin.sh wrote them
+        env_file = Path(self.python).parent.parent.with_suffix(".env")
+        return f'source "{env_file}"\n' if env_file.is_file() else ""
 
     def helper_scripts(self, workspace: Path) -> dict[str, str]:
         envs = " ".join(f"{k}={json.dumps(str(v))}" for k, v in (site.get("backends.robotwin.env", {}) or {}).items())

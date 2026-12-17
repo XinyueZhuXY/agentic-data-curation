@@ -74,6 +74,14 @@ TASKS: dict[str, dict[str, Any]] = {
         state=lambda u: {"peg_pose": _np(u.peg.pose.raw_pose)[0], "box_pose": _np(u.box.pose.raw_pose)[0],
                          "box_hole_pose": _np(u.box_hole_pose.raw_pose)[0], "peg_half_size": _np(u.peg_half_sizes)[0],
                          "box_hole_radius": float(_np(u.box_hole_radii).reshape(-1)[0])},
+        success={"source": "mani_skill/envs/tasks/tabletop/peg_insertion_side.py: PegInsertionSideEnv.evaluate()",
+                 "predicate": "success = has_peg_inserted()",
+                 "terms": {"peg_head_pos_at_hole": "the centre of the peg's head end (the orange end) expressed in "
+                                                   "the hole frame (x = hole axis)",
+                           "x_flag": "peg_head_pos_at_hole.x >= -0.015 m",
+                           "y_flag": "|peg_head_pos_at_hole.y| <= the hole radius (peg half width + 0.003 m)",
+                           "z_flag": "|peg_head_pos_at_hole.z| <= the hole radius"},
+                 "note": "success = x_flag and y_flag and z_flag, read once when the graph has finished."},
         state_keys={"peg_pose": "peg centre", "box_pose": "box with hole",
                     "box_hole_pose": "hole centre frame (x = hole axis)", "peg_half_size": "[L, r, r]",
                     "box_hole_radius": "r + 0.003 clearance", "task_flags": "native success and peg_head_pos_at_hole"},
@@ -85,6 +93,13 @@ TASKS: dict[str, dict[str, Any]] = {
         objects=("peg",), movable=("peg",),
         half=lambda u, name: np.array([u.peg_half_length, u.peg_half_width, u.peg_half_width]),
         summary=_lift_peg_summary,
+        success={"source": "mani_skill/envs/tasks/tabletop/lift_peg_upright.py: LiftPegUprightEnv.evaluate()",
+                 "predicate": "success = is_peg_upright and close_to_table",
+                 "terms": {"is_peg_upright": "| |euler_XYZ(peg quaternion).z| - pi/2 | < 0.08 rad, i.e. the peg's long "
+                                             "(local x) axis is vertical; either end may be down",
+                           "close_to_table": "| peg centre z - peg_half_length (0.12 m) | < 0.005 m, i.e. the peg "
+                                             "stands on the table top (z = 0)"},
+                 "note": "Read once, when the graph has finished."},
         state=lambda u: {"peg_pose": _np(u.peg.pose.raw_pose)[0],
                          "peg_half_size": np.array([u.peg_half_length, u.peg_half_width, u.peg_half_width])},
         state_keys={"peg_pose": "peg centre (long axis = local x)", "peg_half_size": "[0.12, 0.025, 0.025]",
@@ -466,7 +481,36 @@ LIFT_PEG_NOTES = (
     "robot base, 0.6 m up) looking back towards the robot at world (-0.1, 0, 0.1), 90 deg field of view, with metric "
     "depth. The robot base frame (world shifted by +0.615 m in x) is the connector world; the table top is at z = 0. "
     "The scene of a seed is reproducible bit for bit (same seed and actions give identical simulation states), so one "
-    "run per candidate and seed is enough. There is no measured briefing for this simulator: measure what you need.")
+    "run per candidate and seed is enough.")
+
+
+class _BriefingView:
+    """The state the briefing measures, in the robot base frame (the frame of every robot.* and sim.* tool):
+    `bodies` (task objects as 4x4 poses), `joints` (arm and finger positions), `eef_pose` (public TCP),
+    `task_flags`, plus the task's size entries."""
+
+    def __init__(self, backend: "ManiSkillBackend", env: Any):
+        self.backend = backend
+        self.env = env
+
+    def reset(self, env: Any, seed: int | None = None) -> Any:
+        return self.backend.reset(env, seed)
+
+    def state(self, env: Any, observation: Any, timestep: int) -> dict[str, Any]:
+        u = getattr(env, "unwrapped", env)
+        base_from_world = np.linalg.inv(_pose_matrix(_np(u.agent.robot.pose.raw_pose)[0]))
+        bodies = {name: base_from_world @ _pose_matrix(_np(raw)[0])
+                  for name, raw in self.backend.spec["bodies"](u).items()}
+        T_tcp = base_from_world @ _pose_matrix(_np(u.agent.tcp.pose.raw_pose)[0])
+        eef = np.eye(4)
+        eef[:3, :3] = T_tcp[:3, :3] @ RZ90
+        eef[:3, 3] = T_tcp[:3, 3] + T_tcp[:3, :3] @ TCP_OFFSET
+        joints = list(u.agent.robot.get_active_joints())
+        qpos = _np(u.agent.robot.get_qpos()).reshape(-1)
+        sizes = {key: value for key, value in self.backend.spec["state"](u).items()
+                 if "half_size" in key or "radius" in key}
+        return {"bodies": bodies, "joints": {j.name: float(qpos[i]) for i, j in enumerate(joints)},
+                "eef_pose": {"tcp": eef}, "task_flags": self.backend._summary(u), "sizes": sizes}
 
 
 class ManiSkillBackend(InProcessBackend):
@@ -557,13 +601,173 @@ class ManiSkillBackend(InProcessBackend):
             "hand_camera on the hand; both with metric depth. The robot base frame (world shifted by +0.615 m in x) is the "
             "connector world; the table top is at z = 0. The scene of a seed is reproducible bit for bit (measured: same "
             "seed and actions give identical simulation states across processes and camera settings), so one run per "
-            "candidate and seed is enough. There is no measured briefing for this simulator: measure what you need.")
+            "candidate and seed is enough.")
 
     def default_workers(self) -> int:
         return 8
 
     def render(self, env: Any, camera: str, width: int, height: int) -> Any:
         return None
+
+    # --- the measured briefing ------------------------------------------------------------------
+
+    def measure(self, env: Any, briefing_seeds: int, determinism_seeds: int) -> dict[str, Any]:
+        """Measured on the installed simulator: the action-to-motion law, the tool surface, the arm, what the reset
+        randomizes and whether episodes repeat. Rendered by `sim_adapters.briefing.render`."""
+        from sim_adapters.backends.robosuite.common.statefacts import reset_distribution
+
+        start = int(self.task["evaluation"]["splits"]["development"]["seed_start"])
+        view = _BriefingView(self, env)
+        briefing: dict[str, Any] = {"schema_version": "agent2policy-briefing/1", "task": self.task["id"],
+                                    "environment": self.env_id}
+        briefing["control"] = self._control_digest(env, start)
+        briefing["success"] = dict(self.spec["success"])
+        briefing["graph_runtime"] = self._runtime_digest(env, start)
+        briefing["embodiment"] = self._embodiment_digest(env, start)
+        reset = reset_distribution(view, env, range(start, start + max(1, int(briefing_seeds))), scopes=None)
+        reset["frame"] = "robot base frame (the connector world: ManiSkill world shifted by +0.615 m in x)"
+        reset["note"] = ("Positions are in the robot base frame, the frame every robot.* and sim.* tool uses. "
+                         + reset["note"])
+        briefing["reset_distribution"] = reset
+        if determinism_seeds > 0:
+            briefing["determinism"] = self._determinism(view, env, range(start, start + int(determinism_seeds)))
+        return briefing
+
+    def _gap_env(self, env: Any, seed: int) -> ManiSkillGapEnv:
+        gap_env = ManiSkillGapEnv(env, task_completed=self.success, camera_names=[], max_steps=10 ** 6, seed=seed)
+        gap_env.reset(seed)
+        return gap_env
+
+    def _control_digest(self, env: Any, seed: int, steps: int = 10) -> dict[str, Any]:
+        """Full-scale commands from the start pose of `seed`: TCP travel per control step, and gripper closing."""
+        import time
+
+        def drive(axis: int, value: float) -> tuple[list[float], list[float], float]:
+            gap_env = self._gap_env(env, seed)
+            pos, quat = gap_env._eef_pose()
+            R0 = Rotation.from_quat(np.roll(quat, -1))
+            moves, turns = [], []
+            t = time.time()
+            for _ in range(steps):
+                action = np.zeros(7)
+                action[axis] = value
+                action[6] = -1.0   # gripper open
+                gap_env.apply_policy_action(action)
+                new_pos, new_quat = gap_env._eef_pose()
+                R1 = Rotation.from_quat(np.roll(new_quat, -1))
+                moves.append(float(np.linalg.norm(new_pos - pos)))
+                turns.append(float((R1 * R0.inv()).magnitude()))
+                pos, R0 = new_pos, R1
+            return moves, turns, (time.time() - t) / steps
+
+        move_x, _, step_s = drive(0, 1.0)
+        _, turn_z, _ = drive(5, 1.0)
+        gap_env = self._gap_env(env, seed)
+        finger = [float(gap_env._current_obs["robot0_gripper_qpos"][0])]
+        for _ in range(steps):
+            gap_env.apply_policy_action(np.array([0, 0, 0, 0, 0, 0, 1.0]))   # close (empty gripper)
+            finger.append(float(gap_env._current_obs["robot0_gripper_qpos"][0]))
+        settled = next((i for i in range(1, len(finger)) if abs(finger[i] - finger[-1]) < 1e-4), len(finger) - 1)
+        u = getattr(env, "unwrapped", env)
+        control_hz = float(u.control_freq)
+        sim_hz = float(getattr(u, "sim_freq", 0.0) or 0.0)
+        return {
+            "controller": ("7-d normalized arm action [dx, dy, dz, dax, day, daz, gripper] in the robot base frame, "
+                           "mapped to ManiSkill's normalized pd_ee_delta_pose action (pos = 0.5 * a[0:3], "
+                           "rot = -5 * a[3:6] norm-clipped to 1, grip = -a[6])"),
+            "control_delta": True,
+            "control_freq_hz": control_hz,
+            "sim_steps_per_action": int(round(sim_hz / control_hz)) if sim_hz else None,
+            "law": (f"Measured from the start pose of seed {seed}, gripper open, no contact. {steps} full-scale "
+                    f"translation commands (a[0] = 1, +x) moved the TCP "
+                    + ", ".join(f"{v * 1000:.1f}" for v in move_x)
+                    + f" mm in successive control steps ({sum(move_x) * 1000:.0f} mm in all). {steps} full-scale "
+                    f"rotation commands (a[5] = 1) turned it "
+                    + ", ".join(f"{np.degrees(v):.2f}" for v in turn_z)
+                    + f" deg. One control step took {step_s:.3f} s of wall clock."),
+            "gripper": (f"From fully open, a full close command (a[6] = 1, empty gripper) moved one finger from "
+                        f"{finger[0]:.4f} m to {finger[-1]:.4f} m; it was within 0.1 mm of its final opening after "
+                        f"{settled} control steps (per step: "
+                        + ", ".join(f"{v:.4f}" for v in finger[:settled + 1]) + " m)."),
+        }
+
+    def _runtime_digest(self, env: Any, seed: int) -> dict[str, Any]:
+        """The tools a graph of this profile can call, read off the connector the rollout builds."""
+        gap_env = self._gap_env(env, seed)
+        cameras = profiles.cameras(self.task, "base_camera")
+        gap_env.camera_names = list(cameras)
+        connector = self._connector(gap_env, cameras, seed, False)
+        allowed = self.tool_allowed()
+        if allowed is not None:
+            profiles.filter_connector_tools(connector, allowed)
+        connector.reset()
+        if self.profile != "vision":
+            from sim_adapters.backends.maniskill.privileged import install
+            install(connector, gap_env, self.spec, self.success)
+        registry = connector.tool_registry
+        tools = {name: "available; " + (str(getattr(spec, "summary", "") or "").strip() or "registered")
+                 for name, spec in sorted(registry._tools.items()) if allowed is None or allowed(name)}
+        contract = [
+            "The connector world is the robot base frame: ManiSkill world shifted by +0.615 m in x, axis-aligned; "
+            "the table top is at z = 0.",
+            "robot.get_ee_pose and the robot.* motion tools use the public TCP: ManiSkill's TCP link pose "
+            "p + R @ [0, 0, -0.107], orientation R @ Rz(pi/2), expressed in the robot base frame.",
+            "Camera poses are camera-to-base in OpenCV axes (x right, y down, z forward); depth is metric (0 = "
+            "no return).",
+        ]
+        if self.profile == "vision":
+            contract.append("Vision profile: no sim.* tool is registered and the preflight rejects a graph that "
+                            "names one; object poses must come from the cameras.")
+        else:
+            contract.append(f"{self.profile.capitalize()} profile: the read-only sim.* tools "
+                            "(sim_adapters/privileged_spec.py) over the task's objects; they never move anything.")
+        return {"pose_contract": contract, "tools": tools,
+                "checkpoints": ["Skill bundles register their own tools when the graph starts; the same profile "
+                                "rule applies to them."]}
+
+    def _embodiment_digest(self, env: Any, seed: int) -> dict[str, Any]:
+        self.reset(env, seed)
+        u = getattr(env, "unwrapped", env)
+        joints = list(u.agent.robot.get_active_joints())
+        qpos = _np(u.agent.robot.get_qpos()).reshape(-1)
+        return {
+            "note": (f"One Franka Panda (ManiSkill robot `{self.spec['robot']}`, 7 arm joints plus two finger "
+                     "joints; fingers open to 0.04 m each). `starts at` is the reset pose of the first development "
+                     "seed; each seed adds small joint noise around the task's nominal pose."),
+            "robots": {self.spec["robot"]: {
+                "model": "Panda", "base_body": "panda_link0",
+                "joints": [{"name": j.name, "range_rad": [float(x) for x in _np(j.get_limits()).reshape(-1)[:2]]}
+                           for j in joints],
+                "rest_qpos": [float(x) for x in qpos[:len(joints)]],
+            }},
+        }
+
+    def _determinism(self, view: "_BriefingView", env: Any, seeds: Any, steps: int = 40) -> dict[str, Any]:
+        """The same seed and the same action sequence, twice; the largest difference in the final state."""
+        from sim_adapters.backends.robosuite.common.statefacts import _probe_action, flatten_state
+
+        seeds = list(seeds)
+        runs = []
+        for _ in range(2):
+            digests = {}
+            for seed in seeds:
+                gap_env = self._gap_env(env, seed)
+                for step in range(steps):
+                    gap_env.apply_policy_action(_probe_action((7,), step))
+                flat = flatten_state(view.state(env, None, steps), None)
+                digests[seed] = np.concatenate([flat[key] for key in sorted(flat)])
+            runs.append(digests)
+        worst = max(float(np.max(np.abs(runs[0][s] - runs[1][s]))) for s in seeds)
+        return {
+            "seeds": seeds, "steps_per_seed": steps, "max_state_difference": worst,
+            "deterministic": bool(worst == 0.0),
+            "implication": (
+                "Identical bytes on identical seeds give identical results, so a change in a measured score is "
+                "caused by your edit, not by sampling noise: run each candidate once per seed, and screen on a "
+                "small fixed seed set before spending a full split." if worst == 0.0 else
+                "Repeated runs diverge, so a score difference may be noise. Compare candidates on the same seeds "
+                "and treat small differences as unresolved."),
+        }
 
     # --- episodes ----------------------------------------------------------------------------
 
