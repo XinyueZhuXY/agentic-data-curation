@@ -44,6 +44,9 @@ def main() -> None:
                         help="graph mode: start workflow/ as a copy of this graph (workflow.json + scripts/)")
     parser.add_argument("--seed-note", type=Path, metavar="FILE",
                         help="text for the prompt's 'Starting graph' section (what the given graph does)")
+    parser.add_argument("--prompt", choices=("clean", "legacy"), default="clean",
+                        help="graph mode: the prompt (default clean; legacy = the prompt the released initial "
+                             "privileged code was written with)")
     parser.add_argument("--relock", type=Path, metavar="ROOT",
                         help="only refresh the isolation rules of the workspaces under ROOT")
     args = parser.parse_args()
@@ -64,7 +67,8 @@ def main() -> None:
                             perception=args.perception, briefing_seeds=args.briefing_seeds,
                             determinism_seeds=args.determinism_seeds, isolate=False,
                             seed_graph=args.seed_graph,
-                            seed_note=args.seed_note.read_text() if args.seed_note else "")
+                            seed_note=args.seed_note.read_text() if args.seed_note else "",
+                            prompt_style=args.prompt)
             print(f"wrote agent workspace to {output}")
     except (TaskSpecError, RuntimeError, ValueError) as error:
         raise SystemExit(str(error)) from error

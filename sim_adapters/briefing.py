@@ -249,3 +249,27 @@ def render(briefing: Mapping[str, Any]) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+
+
+PARTS = {
+    "control": _render_control,
+    "success": _render_success,
+    "graph_runtime": _render_graph_runtime,
+    "embodiment": _render_embodiment,
+    "reset_distribution": _render_reset,
+    "determinism": _render_determinism,
+    "kinematics": _render_kinematics,
+}
+
+
+def part(briefing: Mapping[str, Any] | None, key: str) -> str:
+    """One section of `render(briefing)`, without its `## ` heading ("" when the briefing has no such block).
+
+    `graph_runtime` keeps its `### ` sub-headings. The text is the same `render` writes to `briefing.md`."""
+    digest = (briefing or {}).get(key)
+    if not digest:
+        return ""
+    out: list[str] = []
+    PARTS[key](digest, out)
+    lines = out[1:] if out and out[0].startswith("## ") else out
+    return "\n".join(lines).strip()

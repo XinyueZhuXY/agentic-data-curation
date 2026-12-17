@@ -136,6 +136,7 @@ class Backend(ABC):
             "show_graph.sh": f"""#!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+[ -f "$ROOT/workflow/workflow.json" ] || {{ echo "no graph yet: write $ROOT/workflow/workflow.json" >&2; exit 1; }}
 {python} - "$ROOT" <<'PY'
 import sys
 from gap.viz import to_text

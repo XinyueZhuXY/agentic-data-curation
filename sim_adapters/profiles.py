@@ -254,7 +254,7 @@ def authored_profile(graph: Path) -> str | None:
         raw = None
     if raw:
         return str(raw.get("name") if isinstance(raw, Mapping) else raw).lower()
-    if surface_violations(graph, vision_tool_allowed, "vision"):
+    if surface_violations(graph, vision_tool_allowed, "vision", escapes=False):
         return "privileged"
     return None
 
@@ -511,9 +511,61 @@ def _script_calls(path: Path) -> tuple[set[str], list[int]]:
     return literals, dynamic
 
 
+#: Modules a vision program's scripts may not import: the simulators (a handle on the live scene), this harness, and
+#: the interpreter introspection that could reach the connector's objects.
+VISION_FORBIDDEN_IMPORTS = frozenset({
+    "mujoco", "robosuite", "mimicgen", "robosuite_task_zoo", "libero", "dm_control", "sapien", "mani_skill",
+    "isaacsim", "isaaclab", "omni", "pxr", "envs", "sim_adapters", "gc", "ctypes", "inspect",
+    # the simulators and benchmark code of this repository's other backends
+    "robocasa", "dexmimicgen", "gymnasium_robotics", "aloha_sim", "yam_env", "rt_common", "newton", "warp",
+    "robosimstudio", "robosimstudio_bench", "benchmarks",
+})
+#: Attribute names a vision program's scripts may use although they start with an underscore.
+_PUBLIC_DUNDERS = frozenset({"__name__", "__doc__"})
+
+
+def script_escapes(path: Path) -> list[str]:
+    """Ways a script could reach simulator state without a tool call: importing a simulator, this harness or
+    interpreter introspection, and private attributes (`ctx._tool_registry`, `fn.__self__`, ...), also through
+    `getattr` with a literal name. A static guard for the vision profile, not a sandbox."""
+    try:
+        tree = ast.parse(path.read_text())
+    except (OSError, SyntaxError):
+        return []
+    # a helper module of the program itself (a sibling script) is scanned on its own; its private names are allowed
+    siblings = {child.stem for child in path.parent.glob("*.py")} | {
+        child.name for child in path.parent.iterdir() if child.is_dir() and (child / "__init__.py").is_file()}
+    local = {alias.asname or alias.name for node in ast.walk(tree) if isinstance(node, ast.Import)
+             for alias in node.names if alias.name in siblings}
+    found: list[str] = []
+    for node in ast.walk(tree):
+        line = int(getattr(node, "lineno", 0))
+        names: list[str] = []
+        if isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names = [node.module]
+        for name in names:
+            if name.split(".")[0] in VISION_FORBIDDEN_IMPORTS:
+                found.append(f"{line}: import of {name!r}")
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "__import__":
+            found.append(f"{line}: __import__ call")
+        attr = None
+        if isinstance(node, ast.Attribute) and not (isinstance(node.value, ast.Name) and node.value.id in local):
+            attr = node.attr
+        elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+              and node.func.id in {"getattr", "setattr", "hasattr", "delattr"} and len(node.args) > 1
+              and isinstance(node.args[1], ast.Constant) and isinstance(node.args[1].value, str)):
+            attr = node.args[1].value
+        if attr and attr.startswith("_") and attr not in _PUBLIC_DUNDERS:
+            found.append(f"{line}: private attribute {attr!r}")
+    return found
+
+
 def surface_violations(graph: Path, allowed: Callable[[str], bool], profile: str,
-                       registry: Any | None = None) -> list[str]:
-    """Every tool a workflow names that `allowed` refuses, plus dynamic tool calls.
+                       registry: Any | None = None, escapes: bool = True) -> list[str]:
+    """Every tool a workflow names that `allowed` refuses, plus dynamic tool calls; under vision (with `escapes`)
+    also every `script_escapes` finding.
 
     Every script under `scripts/` is scanned, referenced or not: a node can be pointed
     at any of them later, and an unreferenced one is still in the artifact.
@@ -535,6 +587,9 @@ def surface_violations(graph: Path, allowed: Callable[[str], bool], profile: str
         violations.extend(
             f"{path.relative_to(root)}:{line}: dynamic ctx.tool call is forbidden by the {profile} profile"
             for line in dynamic)
+        if profile == "vision" and escapes:
+            violations.extend(f"{path.relative_to(root)}:{where} is forbidden by the vision profile (a program "
+                              "sees only cameras and proprioception)" for where in script_escapes(path))
     if registry is not None:
         for subgraph_name, subgraph in (workflow.get("subgraphs") or {}).items():
             skill = subgraph.get("skill") if isinstance(subgraph, Mapping) else None

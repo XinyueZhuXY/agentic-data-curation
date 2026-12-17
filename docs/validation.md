@@ -80,7 +80,7 @@ scripts above (`setup/{mimicgen,robomimic,libero,aloha,maniskill,robotwin}.sh`).
 
 | Check | Command | Result |
 |---|---|---|
-| unit tests (profiles, registry views, the shared privileged tools on a mock scene and a mocked SimScale episode, the visibility report's accounting and a mock backend) | `python -m pytest tests` | 38 passed |
+| unit tests (profiles, registry views, the shared privileged tools on a mock scene and a mocked SimScale episode, the visibility report's accounting, a mock backend, the graph prompt and the authoring workspace under every profile) | `python -m pytest tests` | 57 passed |
 | every released program loads and validates | `python tests/check_programs.py` | pass, 0 errors |
 | prompt templates fill for all settings | `python agent/prompt/check_prompts.py` | 16/16 pass |
 | released code (final and initial) on 3 fixed scenes, under their recorded profile and with `GAP_GRAPH_PROFILE=hybrid` | the `scripts/check_env.py` collection call | robomimic, MimicGen (3), LIBERO-Long, ALOHA, ManiSkill3: same scenes solved, same episode lengths, same actions under both profiles; RoboTwin 2.0: same scenes solved under both profiles |

@@ -19,7 +19,7 @@ from typing import Any, Mapping
 
 from sim_adapters.backends.robosuite.common import state as rs
 from sim_adapters.backends.robosuite.mimicgen import MimicGenBackend
-from sim_adapters.profiles import camera_size, cameras
+from sim_adapters.profiles import camera_size, cameras, uses_cameras
 
 
 def arm_controller(robot: Any) -> Any:
@@ -51,8 +51,6 @@ class RobomimicBackend(MimicGenBackend):
 
     def make_env(self, *, render: bool, camera: str, width: int, height: int, render_gpu: int,
                  env_name: str | None = None) -> Any:
-        if self.profile == "vision":
-            raise RuntimeError("robomimic tasks support the privileged and hybrid graph profiles only")
         try:
             import robosuite
         except ImportError as error:
@@ -65,12 +63,12 @@ class RobomimicBackend(MimicGenBackend):
         # robomimic 0.3.1 EnvRobosuite(render=False, render_offscreen=render, use_image_obs=False)
         kwargs.update(has_renderer=False, has_offscreen_renderer=bool(render), ignore_done=True,
                       use_object_obs=True, use_camera_obs=False, camera_depths=False)
-        if self.profile == "hybrid":   # the cameras render the scene and do not change the simulation
+        if uses_cameras(self.task):   # vision and hybrid: the cameras render the scene and do not change the simulation
             camera_width, camera_height = camera_size(self.task, width, height)
             kwargs.update(has_offscreen_renderer=True, use_camera_obs=True, camera_depths=True,
                           camera_names=cameras(self.task, camera), camera_widths=camera_width,
                           camera_heights=camera_height)
-        if render or self.profile == "hybrid":
+        if render or uses_cameras(self.task):
             kwargs["render_gpu_device_id"] = int(render_gpu)
         env = robosuite.make(env_name or meta["env_name"], **kwargs)
         for name in env.observation_names:

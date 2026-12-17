@@ -26,6 +26,7 @@ python scripts/eval.py --setting mimicgen_coffee_act --run runs/coffee --split h
 | `download.py` | `--setting`, `--what checkpoints\|demos`, `--column`, `--with-images`, `--out`: fetch released files |
 | `reproduce_table.sh` | `[SETTING ...]`: collect, train and evaluate each setting on its held-out scenes (default: the eleven single-task settings) |
 | `mix.py` | `OUT.hdf5 PATH[:N] ...`: one data set linking the first N demos of each input |
+| `write_initial_code.py` | `--setting`, `--out WS`, `--task-index K`, `--profile hybrid\|vision\|privileged`, `--prompt clean\|legacy` (`legacy`: the prompt the released initial privileged code was written with), `--briefing-seeds N`, `--model`, `--max-turns`, `--build-only`, `--dry-run` |
 | `adc.py` | `status\|run\|write\|improve --setting S [--gpus IDS] [--work DIR]`: writes the initial privileged code (`write_initial_code.py`), then, at ≥97% held-out, runs `improve.py --make-initial`; `status` prints the next command |
 
 `--dry-run` prints the underlying adapter and trainer commands. Push spec: `STEP:hand|object:MM[:DIR[:STEPS]]`.

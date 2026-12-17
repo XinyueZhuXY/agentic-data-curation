@@ -2,17 +2,24 @@
 """Write initial privileged code (a GaP program) for a setting with a coding agent (step 1 of the paper).
 
     python scripts/write_initial_code.py --setting ID --out WORKSPACE [--task-index K] [--profile hybrid|vision|privileged]
-                                   [--briefing-seeds 64] [--model MODEL] [--max-turns N] [--build-only] [--dry-run]
+                                   [--prompt clean|legacy] [--briefing-seeds 64] [--model MODEL] [--max-turns N]
+                                   [--build-only] [--dry-run]
 
 Builds an isolated agent workspace for the setting's task (sim_adapters.workspace: the authoring prompt
-sim_adapters/prompts/graph.md filled with the task, the measured simulator briefing, the tool surface of the chosen
-profile, the skill catalog and the helper scripts rollout_dev.sh / validate.sh / show_graph.sh), then runs the
-coding agent in it with the Claude Code CLI (`claude -p`, the prompt in WORKSPACE/prompt.md). The agent writes
+sim_adapters/prompts/graph.md filled with the task, what the program observes under the chosen profile, the rules,
+how to build and check the graph, and pointers to the workspace's reference files -- the measured simulator briefing,
+the tool contract tools.md, the skill catalog -- plus the helper scripts rollout_dev.sh / validate.sh /
+show_graph.sh), then runs the coding agent in it with the Claude Code CLI (`claude -p`, the prompt in WORKSPACE/prompt.md). The agent writes
 WORKSPACE/workflow/ (workflow.json + scripts/) and checks it on development scenes with ./rollout_dev.sh; the
 program is accepted when it succeeds on at least 97% of the held-out scenes (./rollout_final.sh, run once).
 
 Copy the accepted WORKSPACE/workflow/ to privileged_code/<setting>/initial/workflow/ to start the improvement loop
 (scripts/improve.py) from it.
+
+--prompt legacy uses sim_adapters/prompts/graph_legacy.md instead, the prompt the released initial privileged code was
+written with (the task JSON, observation schema and briefing inline). Under every prompt and profile the program is
+checked against the profile's tool rule; hybrid and privileged programs read the simulator state through the
+read-only sim.* tools.
 
 --build-only writes the workspace and stops (run the agent yourself); --dry-run prints what would run and writes
 nothing. Building the workspace needs the setting's simulator (the briefing measures it; --briefing-seeds 0 skips
@@ -70,7 +77,7 @@ def agent_command(ws: Path, model: str, max_turns: int) -> list[str]:
     claude = os.environ.get("CLAUDE_BIN", "claude")
     return [claude, "-p", f"Read {ws / 'prompt.md'} and do the task it describes. Work only inside {ws}.",
             "--model", model, "--max-turns", str(max_turns), "--output-format", "stream-json", "--verbose",
-            "--permission-mode", "acceptEdits"]
+            "--permission-mode", "bypassPermissions"]   # the workspace deny rules still apply
 
 
 def main() -> int:
@@ -81,6 +88,9 @@ def main() -> int:
     p.add_argument("--profile", choices=("hybrid", "vision", "privileged"), default="hybrid",
                    help="what the program may observe (default hybrid = RGB-D cameras, proprioception and the "
                         "read-only sim.* tools; vision = RGB-D cameras and proprioception only)")
+    p.add_argument("--prompt", choices=("clean", "legacy"), default="clean",
+                   help="the graph prompt (default clean; legacy = the prompt the released initial privileged code "
+                        "was written with)")
     p.add_argument("--briefing-seeds", type=int, default=64, help="reset samples for the measured briefing (0: none)")
     p.add_argument("--model", default=os.environ.get("MODEL", "claude-opus-5-5"))
     p.add_argument("--max-turns", type=int, default=400)
@@ -94,7 +104,7 @@ def main() -> int:
     profile = a.profile
     ws = a.out.resolve()
     build = (f"sim_adapters.workspace.build_workspace({task!r}, {str(ws)!r}, mode='graph', profile={profile!r}, "
-             f"briefing_seeds={a.briefing_seeds}); sim_adapters.isolation.write_settings({str(ws)!r})")
+             f"prompt_style={a.prompt!r}, briefing_seeds={a.briefing_seeds}); sim_adapters.isolation.write_settings({str(ws)!r})")
     cmd = agent_command(ws, a.model, a.max_turns)
     print(f"+ build workspace: {build}")
     if not a.build_only:
@@ -107,7 +117,7 @@ def main() -> int:
     from sim_adapters.spec import task_path
     from sim_adapters.workspace import build_workspace
     build_workspace(task_path(task), ws, mode="graph", profile=profile, briefing_seeds=a.briefing_seeds,
-                    isolate=False)
+                    isolate=False, prompt_style=a.prompt)
     print(f"wrote workspace {ws} (isolation rules: {isolation.write_settings(ws)})")
     if a.build_only:
         return 0

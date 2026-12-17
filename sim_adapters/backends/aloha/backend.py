@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import subprocess
 import time
 from pathlib import Path
@@ -45,7 +46,7 @@ RUNTIME_FACTS = (
 class AlohaBackend(SubprocessBackend):
     def __init__(self, task: Mapping[str, Any]):
         super().__init__(task)
-        self.python = site.path("backends.aloha.python")
+        self.python = site.path("backends.aloha.python", sys.executable)
         self.act_repo = str(site.path("backends.aloha.act_repo"))
         self.cli = Path(__file__).resolve().parent / "runtime.py"
         self.devices = site.gpus()

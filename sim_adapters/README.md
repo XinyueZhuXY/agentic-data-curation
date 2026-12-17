@@ -21,7 +21,8 @@ privileged.py     their one implementation, over a small per-backend scene provi
 spec.py           task-file loading (task_path resolves names relative to tasks/)
 rollout.py        run a graph on development or held-out scenes:  python -m sim_adapters.rollout --help
 workspace.py      build an authoring workspace (used by scripts/write_initial_code.py)
-prompt.py, prompts/   the authoring prompt (graph.md) and how it is filled; briefing.py renders measured simulator facts
+prompt.py, prompts/   the authoring prompt (graph.md; graph_legacy.md) and how it is filled; briefing.py renders
+                  measured simulator facts
 evidence.py, graph_report.py, episodes.py   per-step evidence, per-node trace summaries, episode pools
 perturb/          perception-error presets for camera programs (vision and hybrid)
 site.py           machine-specific settings (all optional; copy example.toml to sim_adapters.toml at the repository root)
@@ -45,11 +46,28 @@ at call time and reported by the trace audit (the episode then counts as failed)
 (`prompts/graph.md`) states the hybrid rule as: "Your program may use both the cameras (vision tools) and the
 simulator's state (object poses and other `sim.*` tools); use whichever serves the task best."
 
+Under `vision` the static check also refuses, in the program's scripts, imports of a simulator, of this package or of
+interpreter introspection (`profiles.VISION_FORBIDDEN_IMPORTS`) and private attributes such as `ctx._tool_registry`
+(`profiles.script_escapes`); the program's own helper modules are scanned in turn. Under `hybrid` and `privileged`
+the program reads the simulator state as above. Under every profile the development reports carry the simulator's
+privileged state for debugging.
+
 A released program records the profile it was written under (`gap_program.json`, `self_learning.profile`; a task
 file without `graph_profile` runs as `privileged`) and the collectors run it under that profile. `$GAP_GRAPH_PROFILE`
 overrides it: the improvement loop (`scripts/improve.py`) sets it to `hybrid`, so every code version runs
 with the cameras and the read-only simulator tools. `python -m sim_adapters.rollout --graph-profile P` and
 `scripts/write_initial_code.py --profile P` choose the profile explicitly.
+
+## Authoring prompt
+
+`workspace.py` writes the workspace's reference files (`task.json`, `briefing.md` / `briefing.json`,
+`state_schema.json`, `tools.md`, `skill_catalog.md` and `skills/`, `graph_task.md`, `policy_surface.json`, a
+backend's own files such as `randomization.md`, `README.md`) and then `prompt.md` from `prompts/graph.md`, in five
+parts: the task, the robot and what the program observes under its profile, the rules, how to build the graph, and how
+to test and finish; it names the reference files rather than repeating them. `--prompt legacy`
+(`scripts/write_initial_code.py`, `python -m sim_adapters.runner`) writes `prompts/graph_legacy.md` instead, the
+prompt the released initial privileged code was written with (the task JSON, observation schema and briefing inline).
+The workspace's `rollout_final.sh` runs the held-out split once (it stops when `final.json` exists).
 
 ## Privileged tools
 
