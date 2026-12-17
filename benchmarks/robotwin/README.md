@@ -20,6 +20,7 @@ Environment: `ROBOTWIN_ROOT` (RoboTwin checkout), `OPENPI_ROOT` (default `$ROBOT
 Seeds: held-out = the first 200 seeds from 2,000,000 that RoboTwin's own scripted solution solves (`splits/pick_dual_bottles_heldout.json`);
 dev = the same from 1,000,000 (built on first use). Multi-task: held-out = `splits/<task>_heldout50.json` (50 per task from
 9,000,000), dev = `<task>_dev50.json` (from 9,100,000). Code checks start at 4,000,000.
+Authoring privileged code (`scripts/write_initial_code.py`, `sim_adapters/tasks/robotwin/`): development = `splits/<task>_gapdev.json` (200 scenes), held-out = `splits/<task>_gapfinal.json` (500 scenes), the seeds that RoboTwin's own scripted solution solves.
 
 ```bash
 # Diffusion Policy, pick_dual_bottles
