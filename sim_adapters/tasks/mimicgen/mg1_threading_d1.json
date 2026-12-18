@@ -7,6 +7,9 @@
   "benchmark": "MimicGen",
   "env_name": "Threading_D1",
   "adapter": "sim_adapters.backends.robosuite.mimicgen_tasks.threading:ThreadingBackend",
+  "benchmark_package": "mimicgen",
+  "benchmark_task": "threading_d1",
+  "setting": "mimicgen_threading_bctransformer",
   "env_args": {
    "env_name": "Threading_D1",
    "env_version": "1.4.1",
